@@ -30,10 +30,12 @@ const materialLabels: Record<Resource['kind'],string> = {
 };
 const materialPreviewCount=4;
 const pdfReaderPreference = 'studyhub.pdfjs-reader';
+const desktopPrototype = process.env.NEXT_PUBLIC_STUDY_HUB_DESKTOP_PROTOTYPE === '1';
 const splitMin = 30;
 const splitMax = 70;
 
 function prefersPdfJs() {
+  if(desktopPrototype)return true;
   try { return window.localStorage.getItem(pdfReaderPreference) === 'enabled'; }
   catch { return false; }
 }
@@ -277,7 +279,7 @@ export function PdfWorkspace({ pdf, session, opening, items, course, resource, r
               {pdfJsFailed ? 'Retry PDF.js' : 'Try PDF.js'}
             </button>}
             {!minimized&&<button type="button" className="btn secondary small pdf-toggle-study" title={studyOpen?'Hide Study Mode':'Show Study Mode'} aria-label={studyOpen?'Hide Study Mode sidebar':'Show Study Mode sidebar'} aria-expanded={studyOpen} onClick={()=>setStudyOpen(value=>!value)}>{studyOpen?<PanelRightClose size={17}/>:<PanelRightOpen size={17}/>}<span>Study panel</span></button>}
-            {!minimized&&usePdfJs&&<details className="pdfjs-options" ref={optionsRef}>
+            {!desktopPrototype&&!minimized&&usePdfJs&&<details className="pdfjs-options" ref={optionsRef}>
               <summary className="btn secondary small" aria-label="Reader options" title="Reader options"><Ellipsis size={17} aria-hidden="true"/></summary>
               <div className="pdfjs-options-popover"><button type="button" className="btn secondary small" onClick={changeViewer}><ExternalLink size={15} aria-hidden="true"/> Use browser viewer</button></div>
             </details>}
@@ -386,12 +388,12 @@ function PdfPane({ id, pdf, primary, compact, toolbarHost, onPrimaryFailure, onP
 }) {
   const [failed,setFailed] = useState(false);
   const fallback = useCallback(()=>setFailed(true),[]);
-  useEffect(()=>{if(failed&&primary)onPrimaryFailure();},[failed,primary,onPrimaryFailure]);
+  useEffect(()=>{if(failed&&primary&&!desktopPrototype)onPrimaryFailure();},[failed,primary,onPrimaryFailure]);
   return <div id={id} className="pdfjs-pane" data-active={primary} data-pdf-title={pdf.title} inert={compact&&!primary}>
     {failed ? <>
-      <p className="pdfjs-fallback" role="status">PDF.js couldn’t display this document. The browser viewer is open.</p>
+      <p className="pdfjs-fallback" role="status">{desktopPrototype?'PDF.js couldn’t display this document.':'PDF.js couldn’t display this document. The browser viewer is open.'}</p>
       <button type="button" className="btn secondary small" onClick={()=>setFailed(false)}>Retry PDF.js</button>
-      <iframe className="pdfjs-split-fallback" title={pdf.title} src={`${pdf.url}#page=${pdf.page}`}/>
+      {!desktopPrototype&&<iframe className="pdfjs-split-fallback" title={pdf.title} src={`${pdf.url}#page=${pdf.page}`}/>}
     </> : <PdfReader toolbarHost={toolbarHost} url={pdf.url} title={pdf.title} initialPage={pdf.page} initialZoom={pdf.zoom} compact={compact}
       onZoom={zoom=>onZoom(pdf.key,zoom)} marks={pdf.marks} autoFocus={primary}
       marksStatus={pdf.marksStatus} onLoadMarks={()=>onLoadMarks(pdf.key)}

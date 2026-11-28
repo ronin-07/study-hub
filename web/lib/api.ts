@@ -13,8 +13,19 @@ export class ApiRequestError extends Error {
   }
 }
 
+const desktopPrototype = process.env.NEXT_PUBLIC_STUDY_HUB_DESKTOP_PROTOTYPE === '1';
 // '/' means same-origin requests: Vercel Services routes /api/* to FastAPI.
-const BASE = (process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'production' ? '/' : 'http://127.0.0.1:8000')).replace(/\/$/, '');
+const BASE = desktopPrototype ? 'http://127.0.0.1:8766' :
+  (process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'production' ? '/' : 'http://127.0.0.1:8000')).replace(/\/$/, '');
+
+async function requestApi(route: string, init: RequestInit) {
+  if (!desktopPrototype) return fetch(BASE + route, init);
+
+  const { fetch: desktopFetch } = await import('@tauri-apps/plugin-http');
+  const headers = new Headers(init.headers);
+  headers.set('X-Study-Hub-Desktop', 'prototype-5.5a');
+  return desktopFetch(BASE + route, { ...init, headers, connectTimeout: 3000, maxRedirections: 0 });
+}
 export async function api<T>(route: string, user: User | null, options?: { method?: string; body?: unknown; timeoutMs?: number; signal?: AbortSignal }): Promise<T> {
   const token = user ? await user.getIdToken() : null;
   const controller = options?.timeoutMs ? new AbortController() : null;
@@ -24,7 +35,7 @@ export async function api<T>(route: string, user: User | null, options?: { metho
   if (controller && externalSignal?.aborted) abort();
   if (controller) externalSignal?.addEventListener('abort', abort, { once: true });
   try {
-    const res = await fetch(BASE + route, {
+    const res = await requestApi(route, {
       method: options?.method || 'GET',
       headers: { ...(options?.body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: options?.body !== undefined ? JSON.stringify(options.body) : undefined,
@@ -50,7 +61,7 @@ export async function api<T>(route: string, user: User | null, options?: { metho
 export async function pdfBlob(route: string, user: User | null, signal?: AbortSignal, cached?: CachedPdf): Promise<{ blob: Blob; etag: string | null }> {
   const token = user ? await user.getIdToken() : null;
   signal?.throwIfAborted();
-  const res = await fetch(BASE + route, {
+  const res = await requestApi(route, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(cached ? { 'If-None-Match': cached.etag } : {}),
@@ -61,8 +72,11 @@ export async function pdfBlob(route: string, user: User | null, signal?: AbortSi
   const etag = res.headers.get('etag');
   if (res.status === 304 && cached && etag === cached.etag) return cached;
   if (!res.ok) throw new ApiRequestError(`PDF retrieval failed (${res.status})`, res.status);
-  const body = await res.blob();
+  const received = await res.blob();
   signal?.throwIfAborted();
+  // The native HTTP response exposes headers separately from its Blob body.
+  const nativeType = desktopPrototype ? res.headers.get('content-type') : null;
+  const body = nativeType ? received.slice(0, received.size, nativeType) : received;
   if (!body.type.toLowerCase().startsWith('application/pdf')) throw new Error('Unexpected file type');
   const verified = etag && /^"sha256-[a-f0-9]{64}"$/.test(etag) && Number(res.headers.get('content-length')) === body.size;
   return { blob: body, etag: verified ? etag : null };

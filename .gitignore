@@ -22,6 +22,9 @@ client_secret*.json
 **/node_modules/
 **/.next/
 /web/public/pdfjs/
+/web/desktop-out/
+/web/src-tauri/gen/
+/web/src-tauri/target/
 **/__pycache__/
 **/.pytest_cache/
 **/.venv/
