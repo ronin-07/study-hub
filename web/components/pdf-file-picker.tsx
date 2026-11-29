@@ -21,6 +21,7 @@ type Props = {
   onRetryDrive: () => void;
   onClose: () => void;
   onChoose: (choice: PdfChoice) => void;
+  onAddLocalPdfs?: () => void;
 };
 const scopes = [
   { id: 'all', label: 'All PDFs' },
@@ -29,7 +30,7 @@ const scopes = [
 ] as const;
 
 export function PdfFilePicker({ resources, courses, indexed, tabs, currentCourseId, driveConnected, driveLoading,
-  driveError, user, onRetryDrive, onClose, onChoose }: Props) {
+  driveError, user, onRetryDrive, onClose, onChoose, onAddLocalPdfs }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const [scope, setScope] = useState<PdfLibraryScope>('all');
@@ -73,11 +74,12 @@ export function PdfFilePicker({ resources, courses, indexed, tabs, currentCourse
           onChange={event => setQuery(event.target.value)}/>
       </form>
       <nav className="pdf-picker-scopes" aria-label="PDF sources">
-        {scopes.filter(option => option.id !== 'course' || currentCourseId).map(option =>
+        {scopes.filter(option => (option.id !== 'course' || currentCourseId) && (option.id !== 'drive' || !onAddLocalPdfs)).map(option =>
           <button key={option.id} type="button" className="btn secondary small" aria-pressed={scope === option.id}
             onClick={() => { setScope(option.id); setBrowseFolders(false); }}>
             {option.id === 'drive' && <HardDrive size={14} aria-hidden="true"/>}{option.label}
           </button>)}
+        {onAddLocalPdfs && <button type="button" className="btn secondary small" onClick={onAddLocalPdfs}>Add local PDFs</button>}
       </nav>
       {scope === 'drive' && driveConnected && <button type="button" className="btn secondary small pdf-picker-folder-toggle"
         onClick={() => { setQuery(''); setBrowseFolders(value => !value); }}>
@@ -91,7 +93,7 @@ export function PdfFilePicker({ resources, courses, indexed, tabs, currentCourse
             {choice.openKey ? <BookOpen size={17} aria-hidden="true"/> : <FileText size={17} aria-hidden="true"/>}
             <span><strong>{choice.title}</strong><small>{choice.location}</small></span>
             {choice.openKey && <small className="pdf-picker-open">Open tab</small>}
-            {choice.fileId ? <ChevronRight size={15} aria-hidden="true"/> : <ArrowUpRight size={15} aria-label="Opens in browser"/>}
+            {choice.fileId || choice.resource?.source === 'local' ? <ChevronRight size={15} aria-hidden="true"/> : <ArrowUpRight size={15} aria-label="Opens in browser"/>}
           </button>)}
           {scope !== 'course' && driveLoading && <p role="status">Loading Drive PDFs…</p>}
           {scope !== 'course' && driveError && <p role="alert">Could not load Drive PDFs. <button type="button" className="text-button" onClick={onRetryDrive}>Retry</button></p>}

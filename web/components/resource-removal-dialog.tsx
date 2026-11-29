@@ -24,6 +24,9 @@ export function ResourceRemovalDialog({resource,user,busy,run,onClose}:Props){
   const panelRef=useRef<HTMLDivElement>(null);
   const closeCallback=useRef(onClose);closeCallback.current=onClose;
   const disabled=busy||submitting;
+  const imported=resource.local_mode==='copy';
+  const source=preview?.source||resource.source;
+  const sourceLabel=source==='local'?(imported?'Imported copy':'Linked original'):source==='drive'?'Google Drive':source==='dtu'?'DTU Learn':'External link';
   useEffect(()=>{
     const previous=document.activeElement as HTMLElement|null;
     closeRef.current?.focus();
@@ -64,12 +67,12 @@ export function ResourceRemovalDialog({resource,user,busy,run,onClose}:Props){
   return <div className="dialog-backdrop" role="presentation"><div ref={panelRef} tabIndex={-1} className="dialog planner-dialog planner-delete-course-dialog planner-resource-removal-dialog" role="dialog" aria-modal="true" aria-labelledby="resource-removal-title">
     <button ref={closeRef} className="dialog-close" disabled={disabled} onClick={onClose} aria-label="Close removal dialog"><X size={18}/></button>
     <div className="planner-delete-course-heading"><Unlink size={23}/><h2 id="resource-removal-title">{preview?.affected_count?'Remove linked resource?':'Remove resource?'}</h2></div>
-    <div className="planner-resource-removal-file"><FileText size={22}/><div><strong>{preview?.title||resource.title}</strong><small>{(preview?.source||resource.source)==='drive'?'Google Drive':(preview?.source||resource.source)==='dtu'?'DTU Learn':'External link'}</small></div></div>
+    <div className="planner-resource-removal-file"><FileText size={22}/><div><strong>{preview?.title||resource.title}</strong><small>{sourceLabel}</small></div></div>
     {error?<div className="planner-delete-course-warning" role="alert"><p>{error}</p><button type="button" className="btn secondary small" disabled={disabled} onClick={reload}>Check again</button></div>:!preview?<p role="status" className="planner-save-status"><LoaderCircle size={15} className="spin"/> Checking linked activities…</p>:<>
       <p>{preview.affected_count?`This resource is linked to ${preview.affected_count} study ${preview.affected_count===1?'activity':'activities'}. Removing it will clear these file links.`:'This resource has no linked study activities.'}</p>
       {!!preview.activities.length&&<div className="planner-resource-removal-list"><strong>Affected activities</strong><div className="planner-resource-removal-scroll" tabIndex={0} role="region" aria-label="Affected activities">{preview.activities.map(item=><div key={item.id}><BookOpen size={15}/><span><strong>{item.title}</strong><small>{preview.course_code} · {item.week_number===null?'Course-wide':`Week ${item.week_number}`}</small></span></div>)}</div></div>}
       {preview.paired_paper_title&&<p>This solution is paired with “{preview.paired_paper_title}”. The question paper and its attempts will be kept.</p>}{preview.blockers.length>0&&<div className="planner-delete-course-warning" role="alert">{preview.blockers.map(reason=><p key={reason}>{reason}</p>)}</div>}
-      <div className="planner-resource-removal-safe"><ShieldCheck size={20}/><p>Only the Study Hub resource entry and its links are removed. Your original file, activities, completion progress, dates, notes and Focus history will be kept. Any saved page bookmark on this resource will be removed with it.</p></div>
+      <div className="planner-resource-removal-safe"><ShieldCheck size={20}/><p>{imported?'The imported copy will be removed from Study Hub.':'Only the Study Hub resource entry and its links are removed.'} Your original file, activities, completion progress, dates, notes and Focus history will be kept. Any saved page bookmark on this resource will be removed with it.</p></div>
     </>}
     <div className="form-actions"><button type="button" className="btn secondary" disabled={disabled} onClick={onClose}>Cancel</button><button type="button" className="btn planner-delete-course-confirm" disabled={disabled||!preview||preview.resource_id!==resource.id||!!preview.blockers.length} aria-busy={submitting} onClick={()=>void remove()}>{submitting?<><LoaderCircle size={15} className="spin"/> Removing…</>:preview?.affected_count?'Unlink and remove':'Remove resource'}</button></div>
   </div></div>;

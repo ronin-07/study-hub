@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod backend;
+mod local_files;
 
 use backend::Backend;
 use std::{
@@ -16,9 +17,11 @@ use tauri::{Manager, RunEvent};
 
 #[tauri::command]
 async fn desktop_backend(app: tauri::AppHandle) -> Result<String, String> {
-    tauri::async_runtime::spawn_blocking(move || app.state::<Backend>().session())
-        .await
-        .map_err(|error| error.to_string())?
+    tauri::async_runtime::spawn_blocking(move || {
+        app.state::<Backend>().session().map(|keys| keys.session)
+    })
+    .await
+    .map_err(|error| error.to_string())?
 }
 
 fn main() {
@@ -32,7 +35,8 @@ fn main() {
     };
     tauri::Builder::default()
         .plugin(tauri_plugin_http::init())
-        .invoke_handler(tauri::generate_handler![desktop_backend])
+        .plugin(tauri_plugin_dialog::init())
+        .invoke_handler(tauri::generate_handler![desktop_backend, local_files::desktop_pick_pdfs, local_files::desktop_open_data_folder])
         .setup(move |app| {
             if let Some(report) = report {
                 let (signal, snapshot) = mpsc::channel();

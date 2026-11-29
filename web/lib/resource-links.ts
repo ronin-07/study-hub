@@ -1,5 +1,10 @@
 import type { Item, Resource } from './types';
 
+export function resourcePdfId(resource: Resource): string | undefined {
+  if (resource.source === 'local') return `local:${resource.id}`;
+  return resource.source === 'drive' ? resource.drive_file_id ?? undefined : undefined;
+}
+
 /** Both historical reference directions are supported. Each record appears once. */
 export function activityResources(item: Item, resources: Resource[]): Resource[] {
   return resources.filter(r => r.course_id === item.course_id && (r.week_number == null || r.week_number === item.week_number)
@@ -31,7 +36,7 @@ export function pairedSolutions(paper: Resource, resources: Resource[]): Resourc
 export function readerMaterials(current: Resource | undefined, week: number | undefined, items: Item[], resources: Resource[]): Resource[] {
   if (!current) return [];
   const candidates = resources.filter(resource => resource.id !== current.id && resource.course_id === current.course_id
-    && ((resource.source === 'drive' && resource.drive_file_id) || resource.url));
+    && (resourcePdfId(resource) || resource.url));
   if (current.kind === 'exam_paper') return pairedSolutions(current, candidates);
   if (current.kind === 'exam_solution') {
     return candidates.filter(resource => resource.kind === 'exam_paper' && resource.id === current.exam_paper_id);

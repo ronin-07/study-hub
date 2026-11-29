@@ -22,11 +22,12 @@ def packaged_environment() -> dict[str, str]:
 @contextmanager
 def run_backend(executable: Path, data: Path):
     token = secrets.token_hex(32)
+    picker = secrets.token_hex(32)
     started = monotonic()
     with subprocess.Popen([str(executable), '--data-dir', str(data)], env=packaged_environment(),
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as child:
         try:
-            child.stdin.write(token + '\n')
+            child.stdin.write(token + '\n' + picker + '\n')
             child.stdin.flush()
             status = Queue()
             reader = Thread(target=lambda: status.put(child.stdout.readline().strip()), daemon=True)
@@ -35,7 +36,7 @@ def run_backend(executable: Path, data: Path):
             if ready != 'READY':
                 raise RuntimeError(ready or 'The bundled backend stopped before it was ready.')
             print(f'Bundled backend ready in {monotonic() - started:.2f}s.')
-            yield token
+            yield token, picker
         finally:
             child.stdin.close()
             try:
@@ -53,32 +54,74 @@ def check_backend(executable: Path, data: Path) -> None:
     base = 'http://127.0.0.1:8766'
     origin = 'http://tauri.localhost' if os.name == 'nt' else 'tauri://localhost'
     caller = {'Origin': origin, 'X-Study-Hub-Desktop': 'prototype-5.5a'}
-    with run_backend(executable, data) as token:
+    def call(path, headers, *, method='GET', body=None, status=200, raw=False):
+        request = Request(base + '/api' + path, method=method, headers={**caller, **headers, 'Content-Type': 'application/json'},
+                          data=json.dumps(body).encode('utf-8') if body is not None else None)
         try:
-            opener.open(Request(base + '/api/snapshot', headers=caller), timeout=3).close()
+            response = opener.open(request, timeout=6)
         except HTTPError as error:
-            assert error.code == 403, error
-            error.close()
-        else:
-            raise RuntimeError('The bundled API accepted a request without its session key.')
+            response = error
+        with response:
+            assert response.status == status, (path, response.status, response.read())
+            if raw:
+                assert response.headers.get_content_type() == 'application/pdf'
+                return response.read()
+            return json.load(response) if status != 204 else None
 
-        headers = {**caller, 'X-Study-Hub-Session': token, 'Content-Type': 'application/json'}
-        with opener.open(Request(base + '/api/snapshot', headers=headers), timeout=3) as response:
-            sample = json.load(response)['resources'][0]['drive_file_id']
-        with opener.open(Request(base + f'/api/drive/files/{sample}/pdf', headers=headers), timeout=3) as response:
-            assert response.headers.get_content_type() == 'application/pdf'
-            assert response.read(5) == b'%PDF-'
-        complete = Request(base + '/api/items/prototype-check/with-successor', method='PATCH',
-                           data=b'{"done": true}', headers=headers)
-        with opener.open(complete, timeout=3) as response:
-            assert response.status == 200
+    with run_backend(executable, data) as (token, picker):
+        headers = {'X-Study-Hub-Session': token}
+        native = {**headers, 'X-Study-Hub-Picker': picker}
+        call('/snapshot', {}, status=403)
+        assert not call('/desktop/setup', headers)['initialized']
+        assert call('/desktop/setup', headers, method='POST', body={'mode': 'sample'})['initialized']
+        resources = call('/snapshot', headers)['resources']
+        sample = resources[0]['drive_file_id']
+        pdf = call(f'/drive/files/{sample}/pdf', headers, raw=True)
+        assert pdf.startswith(b'%PDF-')
+        call('/items/prototype-check/with-successor', headers, method='PATCH', body={'done': True})
 
-    # Reopening exercises the same persistent test workspace with a fresh key.
-    with run_backend(executable, data) as token:
-        request = Request(base + '/api/items', headers={**caller, 'X-Study-Hub-Session': token})
-        with opener.open(request, timeout=3) as response:
-            assert any(item['id'] == 'prototype-check' and item['done'] for item in json.load(response))
-    print('Bundled PDF, task persistence, session validation, and shutdown passed.')
+        original, second = data / 'Original study PDF.pdf', data / 'Second PDF.pdf'
+        for path in (original, second):
+            path.write_bytes(pdf)
+        batch = {'paths': [str(original), str(second)], 'mode': 'link', 'course_id': 'prototype-course', 'week_number': 1}
+        call('/desktop/pdfs', headers, method='POST', body=batch, status=403)
+        assert call('/desktop/pdfs', native, method='POST', body=batch)['added'] == 2
+        assert call('/desktop/pdfs', native, method='POST', body=batch)['skipped'] == 2
+        assert not (data / 'pdfs').exists()
+        assert call('/desktop/pdfs', native, method='POST',
+                    body={**batch, 'paths': [str(original)], 'mode': 'copy'})['added'] == 1
+        resources = call('/snapshot', headers)['resources']
+        candidates = [entry for entry in resources if entry['source'] == 'local' and entry['title'] == original.name]
+        linked, copied = (next(entry['id'] for entry in candidates if entry['local_mode'] == mode) for mode in ('link', 'copy'))
+        edited = pdf + b'\n% replacement\n'
+        original.write_bytes(edited)
+        assert call(f'/desktop/pdfs/{linked}', headers, raw=True) == edited
+        assert call(f'/desktop/pdfs/{copied}', headers, raw=True) == pdf
+        call(f'/resources/{linked}/reading-position', headers, method='PATCH', body={'page': 3})
+        call(f'/resources/{linked}/pdf-mark', headers, method='PATCH', body={'page': 3, 'bookmarked': True})
+
+        moved = original.with_name('Moved original.pdf')
+        original.rename(moved)
+        call(f'/desktop/pdfs/{linked}', headers, status=404)
+        call(f'/desktop/pdfs/{linked}/relink', native, method='POST', body={'path': str(moved)})
+        assert call(f'/desktop/pdfs/{linked}', headers, raw=True) == edited
+        call(f'/resources/{copied}', headers, method='DELETE', status=204)
+        assert not (data / 'pdfs' / f'{copied}.pdf').exists() and moved.read_bytes() == edited
+
+    with run_backend(executable, data) as (token, _):
+        headers = {'X-Study-Hub-Session': token}
+        assert call('/desktop/setup', headers)['initialized']
+        assert any(item['id'] == 'prototype-check' and item['done'] for item in call('/items', headers))
+        assert any(entry['id'] == linked and entry['last_page'] == 3 for entry in call('/snapshot', headers)['resources'])
+        assert call(f'/resources/{linked}/pdf-marks', headers)[0]['bookmarked']
+
+    with run_backend(executable, data / 'blank-profile') as (token, _):
+        headers = {'X-Study-Hub-Session': token}
+        assert not call('/desktop/setup', headers)['initialized']
+        assert call('/desktop/setup', headers, method='POST', body={'mode': 'blank'})['initialized']
+        assert call('/snapshot', headers)['courses'] == []
+        assert not (data / 'blank-profile' / 'samples').exists()
+    print('Bundled backend, first-run choices, PDF linking and copying, relinking, persistence, and shutdown passed.')
 
 
 def check_app(executable: Path, scratch: Path) -> None:

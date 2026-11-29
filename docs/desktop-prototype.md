@@ -1,6 +1,6 @@
 # Study Hub desktop prototype (5.5A)
 
-For the one-click installers, see the [5.5B desktop guide](desktop-install.md).
+For the one-click installers, see the [5.5B–D desktop guide](desktop-install.md).
 This page describes the earlier 5.5A test artifacts.
 
 The Windows x64 and Apple Silicon Mac test builds use Study Hub’s existing interface

@@ -5,12 +5,13 @@ import { FileText, LoaderCircle, RotateCcw } from 'lucide-react';
 type OpeningProps = {
   title: string; status: 'loading'|'error'; error?: string; requestId: number; compact?: boolean;
   onCancel: () => void; onRetry: () => void;
+  local?: boolean; onLocate?: () => void; locating?: boolean;
 };
 
 /** Shown as soon as Preview is clicked, before the authorized download starts.
  * Chrome's native PDF viewer gives us no accurate byte-level render progress.
  */
-export function PdfOpeningOverlay({ title, status, error, requestId, compact, onCancel, onRetry }: OpeningProps) {
+export function PdfOpeningOverlay({ title, status, error, requestId, compact, local, onLocate, locating, onCancel, onRetry }: OpeningProps) {
   const [slow,setSlow] = useState(false);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -42,12 +43,15 @@ export function PdfOpeningOverlay({ title, status, error, requestId, compact, on
       <h2>{status==='error'?'Could not open this PDF':'Opening your PDF'}</h2>
       <strong className="pdf-opening-filename" title={title}>{title}</strong>
       {status==='loading'?<>
-        <p role="status">{slow?'This document is taking longer than usual. You can cancel safely.':'Retrieving your document from Google Drive…'}</p>
+        <p role="status">{slow?'This document is taking longer than usual. You can cancel safely.':local?'Reading your PDF from this device…':'Retrieving your document from Google Drive…'}</p>
         <span className="pdf-opening-indicator" aria-hidden="true"/>
       </>:<p role="alert">{error||'Please try again.'}</p>}
       <div className="pdf-opening-actions">
         <button ref={cancelRef} type="button" className="btn secondary" onClick={onCancel}>{status==='loading'?'Cancel':'Close'}</button>
-        {status==='error'&&<button type="button" className="btn primary" onClick={onRetry}><RotateCcw size={16}/> Retry</button>}
+        {status==='error'&&onLocate&&<button type="button" className="btn primary" disabled={locating} onClick={onLocate}>
+          {locating?'Choosing file…':'Locate file'}
+        </button>}
+        {status==='error'&&<button type="button" className={`btn ${onLocate?'secondary':'primary'}`} disabled={locating} onClick={onRetry}><RotateCcw size={16}/> Retry</button>}
       </div>
     </div>
   </div>;

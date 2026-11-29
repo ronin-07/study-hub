@@ -5,6 +5,8 @@
   "windows": ["main"],
   "permissions": [
     "allow-desktop-backend",
+    "allow-desktop-pick-pdfs",
+    "allow-desktop-open-data-folder",
     {
       "identifier": "http:default",
       "allow": [{ "url": "http://127.0.0.1:8766/api/*" }]

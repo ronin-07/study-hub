@@ -19,6 +19,7 @@ import uvicorn
 from fastapi import FastAPI, Header, HTTPException, Request, Response
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
 HOST = '127.0.0.1'
 PORT = 8766
@@ -47,7 +48,7 @@ def validate_pdfs(paths: list[Path]) -> list[Path]:
     return files
 
 
-def seed_workspace(store, fixtures: dict[str, Path]) -> None:
+def seed_workspace(tx, fixtures: dict[str, Path]) -> None:
     from app.models import Course, Item, Resource, Week
     from app.workspace_models import Semester
 
@@ -62,12 +63,13 @@ def seed_workspace(store, fixtures: dict[str, Path]) -> None:
                             title=path.name[:240], kind='slides', source='drive', drive_file_id=file_id)
         documents.append(('resources', resource))
     for collection, document in documents:
-        if store.get('local-owner', collection, document.id) is None:
-            store.put('local-owner', collection, document.model_dump(mode='json'))
+        if tx.get(collection, document.id) is None:
+            tx.put(collection, document.model_dump(mode='json'))
 
 
 def create_app(files: list[Path], scratch: Path, snapshot_read: Event | None = None,
-               *, session_token: str | None = None) -> FastAPI:
+               *, session_token: str | None = None, picker_token: str | None = None,
+               sample_directory: Path | None = None) -> FastAPI:
     if os.getenv('VERCEL'):
         raise RuntimeError('The desktop prototype requires a local test environment.')
     if 'app.main' in sys.modules:
@@ -77,14 +79,40 @@ def create_app(files: list[Path], scratch: Path, snapshot_read: Event | None = N
     fixtures = {f'prototype-{hashlib.sha256(os.fsencode(path)).hexdigest()}': path for path in files}
     fixture_key = hashlib.sha256('\0'.join(sorted(fixtures)).encode()).hexdigest()[:16]
     scratch.mkdir(parents=True, exist_ok=True)
+    prototype_database = scratch / f'desktop-prototype-{fixture_key}.sqlite3'
+    legacy_profile = picker_token is not None and prototype_database.is_file()
+    database = prototype_database if picker_token is None or legacy_profile else scratch / 'workspace.sqlite3'
     os.environ.update(STUDY_HUB_AUTH_MODE='local', STORAGE_BACKEND='sqlite',
-                      SQLITE_PATH=str(scratch / f'desktop-prototype-{fixture_key}.sqlite3'), CORS_ORIGINS='')
-    from app.main import app as workspace, app_store
+                      SQLITE_PATH=str(database), CORS_ORIGINS='')
+    from app.main import app as workspace, app_store, create_resource_in_workspace
 
     fixture_routes = {f'/api/drive/files/{file_id}/pdf' for file_id in fixtures}
-    seed_workspace(app_store, fixtures)
     prototype = FastAPI(title='Study Hub Desktop Prototype', docs_url=None, redoc_url=None, openapi_url=None)
     prototype.add_middleware(TrustedHostMiddleware, allowed_hosts=[HOST])
+    desktop = None
+    if picker_token is None:
+        app_store.workspace_atomic('local-owner', lambda tx: seed_workspace(tx, fixtures))
+    else:
+        from desktop_workspace import DesktopWorkspace
+
+        if sample_directory is None:
+            raise ValueError('The desktop installer is missing the sample directory.')
+
+        def seed_sample_workspace(tx):
+            for target in files:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if not target.exists():
+                    pending = target.with_suffix('.tmp')
+                    pending.write_bytes((sample_directory / target.name).read_bytes())
+                    pending.replace(target)
+            seed_workspace(tx, fixtures)
+
+        desktop = DesktopWorkspace(app_store, scratch, picker_token, seed_sample_workspace,
+                                   create_resource_in_workspace, legacy_profile=legacy_profile)
+        desktop.reclaim_copies()
+        if snapshot_read is not None:
+            desktop.setup('sample')
+        prototype.include_router(desktop.router)
 
     @prototype.middleware('http')
     async def gate_local_client(request: Request, call_next):
@@ -105,6 +133,12 @@ def create_app(files: list[Path], scratch: Path, snapshot_read: Event | None = N
         elif path != '/health':
             return JSONResponse({'detail': 'Not found'}, status_code=404)
         response = await call_next(request)
+        if desktop and response.status_code < 300 and (
+            request.method == 'DELETE' and path.startswith('/api/resources/')
+            or request.method == 'POST' and (path.startswith('/api/resources/') and path.endswith('/remove')
+                                             or path.startswith('/api/courses/') and path.endswith('/permanent-delete'))
+        ):
+            await run_in_threadpool(desktop.reclaim_copies)
         if snapshot_read is not None and path == '/api/snapshot':
             if response.status_code == 200:
                 snapshot_read.set()

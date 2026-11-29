@@ -31,7 +31,7 @@ export function pdfLibraryChoices(
   const knownFiles = new Set<string>();
   for (const resource of resources) {
     const fileId = resource.source === 'drive' ? resource.drive_file_id ?? undefined : undefined;
-    if (!fileId && !directPdf(resource.url)) continue;
+    if (resource.source !== 'local' && !fileId && !directPdf(resource.url)) continue;
     const course = courseById.get(resource.course_id);
     const section = resource.kind === 'exam_paper' || resource.kind === 'exam_solution' ? 'Exam prep' :
       resource.week_number == null ? 'Course library' : `Week ${resource.week_number}`;

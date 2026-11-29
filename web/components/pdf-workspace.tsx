@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Columns2, Ellipsis, ExternalLink, Files, FileText, LoaderCircle, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Plus, RotateCcw, Timer, X } from 'lucide-react';
 import type { Course, Item, Resource } from '@/lib/types';
-import { activityResources, isExamResource, readerMaterials } from '@/lib/resource-links';
+import { activityResources, isExamResource, readerMaterials, resourcePdfId } from '@/lib/resource-links';
 import { examName } from '@/lib/exam-prep';
 import { sortWeeklyActivities } from '@/lib/task-view';
 import { activityReference } from '@/lib/activity-display';
@@ -220,14 +220,15 @@ export function PdfWorkspace({ pdf, session, opening, items, course, resource, r
     aria-label="Open PDF" title="Open PDF" onClick={onOpenPicker}><Plus size={15} aria-hidden="true"/><span>Open PDF</span></button>;
   const materialRow=(entry:Resource)=>{
     const name=entry.kind==='exam_paper'?examName(entry):entry.title;
-    const Icon=entry.source==='drive'&&entry.drive_file_id?BookOpen:ExternalLink;
+    const pdfId=resourcePdfId(entry);
+    const Icon=pdfId?BookOpen:ExternalLink;
     return <div className="pdf-related-row" key={entry.id}>
       <button type="button" className="pdf-related" title={entry.title} onClick={()=>onOpenResource(entry)}>
         <FileText size={16} aria-hidden="true"/>
         <span className="pdf-related-copy"><strong>{name}</strong><small>{materialLabels[entry.kind]}</small></span>
         <Icon size={14} aria-hidden="true"/>
       </button>
-      {usePdfJs&&entry.source==='drive'&&entry.drive_file_id&&entry.id!==pdf.resourceId&&
+      {usePdfJs&&pdfId&&entry.id!==pdf.resourceId&&
         <button type="button" className="btn secondary small pdf-open-beside" aria-label={`Open ${name} beside current PDF`}
           onClick={()=>onOpenResource(entry,true)}><Columns2 size={14} aria-hidden="true"/> Open beside</button>}
     </div>;

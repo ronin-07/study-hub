@@ -8,7 +8,9 @@ import {
   Cloud, ExternalLink, FileText, Folder, GraduationCap, Home, Link2, ListTodo, LoaderCircle, FolderCheck, ScanSearch,
   Pause, Play, Plus, RotateCcw, Square, Timer, X, Sparkles, Sun, Moon, Target, AlertTriangle, BarChart3, LogOut, PanelLeftClose, PanelLeftOpen, Pencil, Search
 } from 'lucide-react';
-import { api, pdfBlob } from '@/lib/api';
+import { api, ApiRequestError, pdfBlob } from '@/lib/api';
+import { desktopBuild, pickDesktopPdfs, type DesktopDestination, type DesktopSetup } from '@/lib/desktop';
+import { DesktopLibrary, DesktopWelcome } from '@/components/desktop-library';
 import { formatLocalClock, formatLocalDate } from '@/lib/clock';
 import { applyMutation, bulkMutationRows, resourceRemovalRows, resourceDetachRows, preserveWorkspaceChanges, type MutationHint } from '@/lib/snapshot-cache';
 import { createSnapshotCoordinator, describeSnapshotFailure, fetchSnapshotWithRetry, type SnapshotLoadProblem } from '@/lib/snapshot-loading';
@@ -41,7 +43,7 @@ import { isActionable, isOverdue, todayPriorities, upcomingDeadlines, focusTasks
 import { bulkPdfLimit, selectListedPdfs } from '@/lib/bulk-resources';
 import { fileSuggestion } from '@/lib/filename-matching';
 import { activityReference } from '@/lib/activity-display';
-import {activityResources,availableExamPapers,isExamResource} from '@/lib/resource-links';
+import {activityResources,availableExamPapers,isExamResource,resourcePdfId} from '@/lib/resource-links';
 import {BulkResourceLinker} from '@/components/bulk-resource-linker';
 import { todayStudyCourses, completedHomePriorities, nextSevenDays, nextDeadlineDays, agendaForDate } from '@/lib/home-view';
 import { firebaseAuth, onAuthStateChanged, signIn, signOutUser, useFirebase } from '@/lib/auth';
@@ -54,7 +56,7 @@ type DriveRead = 'status' | 'index' | 'folder';
 type ReadState = 'idle' | 'loading' | 'ready' | 'error';
 const empty: Snapshot = {courses:[], weeks:[], items:[], resources:[], sessions:[], semesters:[]};
 type PdfOpenContext = { weekNumber?: number; beside?: string; activity?: Item };
-type PdfOpening = {requestId:number;fileId:string;title:string;resourceId?:string;page:number;context:PdfOpenContext;status:'loading'|'error';message?:string};
+type PdfOpening = {requestId:number;fileId:string;title:string;resourceId?:string;page:number;context:PdfOpenContext;status:'loading'|'error';message?:string;canRelink?:boolean};
 type OpenPdf = StudyPdf & {
   Workspace:typeof import('@/components/pdf-workspace').PdfWorkspace;
 };
@@ -82,6 +84,9 @@ export default function Page() {
   const [snapshotReady,setSnapshotReady] = useState(false);
   const [refreshing,setRefreshing] = useState(false);
   const [snapshotIssue,setSnapshotIssue] = useState<SnapshotLoadProblem|null>(null);
+  const [desktopSetup,setDesktopSetup] = useState<DesktopSetup|null>(null);
+  const [desktopDestination,setDesktopDestination] = useState<DesktopDestination>({});
+  const [relinking,setRelinking] = useState(false);
   const loadedUserRef=useRef<string|null>(null);
   const [snapshotCoordinator]=useState(createSnapshotCoordinator);
   const [busy,setBusy] = useState(false);
@@ -387,6 +392,12 @@ export default function Page() {
         setData(empty);setSnapshotReady(false);setSnapshotIssue(null);setLoading(true);setRefreshing(false);
       } else setRefreshing(true);
       try {
+        if (desktopBuild && !hadSnapshot) {
+          const setup = await api<DesktopSetup>('/api/desktop/setup',null,{timeoutMs:15000,signal});
+          if (signal.aborted) return false;
+          setDesktopSetup(setup);
+          if (!setup.initialized) return false;
+        }
         const snap=await fetchSnapshotWithRetry(
           ()=>api<Snapshot>(`/api/snapshot?compact=true&week_start=${weekStart}`,user,{timeoutMs:15000,signal}),
           undefined,signal,
@@ -417,7 +428,7 @@ export default function Page() {
         return true;
       } catch(e) {
         if (signal.aborted) return false;
-        const issue=describeSnapshotFailure(e,process.env.NEXT_PUBLIC_STUDY_HUB_DESKTOP_BUILD==='1');
+        const issue=describeSnapshotFailure(e,desktopBuild);
         setSnapshotIssue(issue);
         if (hadSnapshot) setError(`Refresh failed: ${issue.title}. Your last loaded data is still displayed.`);
         else setError('');
@@ -879,7 +890,7 @@ export default function Page() {
     },()=>setDriveIndexState('error'));
   },[readDrive]);
   const resourcesActive=tab==='library'&&snapshotReady&&authReady&&(!useFirebase||!!user);
-  const driveDiscoveryActive=resourcesActive||pdfPickerOpen;
+  const driveDiscoveryActive=!desktopBuild&&(resourcesActive||pdfPickerOpen);
   useEffect(()=>{
     if(driveDiscoveryActive&&driveStatusState==='idle')loadDriveStatus();
   },[driveDiscoveryActive,driveStatusState,loadDriveStatus]);
@@ -933,7 +944,9 @@ export default function Page() {
       try{
         if(pdfSessionRef.current.tabs.length>=maxPdfTabs)throw new Error(`Close a PDF tab before opening another. Up to ${maxPdfTabs} can be open.`);
         const cached=pdfCache.get(fileId);
-        const download=pdfBlob(`/api/drive/files/${encodeURIComponent(fileId)}/pdf`,user,controller.signal,cached);
+        const download=resource?.source==='local'
+          ? pdfBlob(`/api/desktop/pdfs/${encodeURIComponent(resource.id)}`,user,controller.signal)
+          : pdfBlob(`/api/drive/files/${encodeURIComponent(fileId)}/pdf`,user,controller.signal,cached);
         const [body, reader]=await Promise.all([download,import('@/components/pdf-workspace')]);
         if(controller.signal.aborted||!pdfRequestGateRef.current.isCurrent(requestId))return;
         if(pdfSessionRef.current.tabs.reduce((sum,tab)=>sum+tab.bytes,body.blob.size)>maxPdfTabBytes){
@@ -953,9 +966,11 @@ export default function Page() {
         if(cancelled)return;
         controller.abort();
         pdfCache.remove(fileId);
-        const message=timedOut?'The PDF took too long to download. Try again, or open it from Google Drive.':
+        const canRelink=resource?.source==='local'&&resource.local_mode==='link'&&e instanceof ApiRequestError&&[404,415].includes(e.status);
+        const message=canRelink?'The linked file is unavailable. Locate its current copy to keep your Study Hub link.':
+          timedOut?(resource?.source==='local'?'The PDF took too long to read. Try again.':'The PDF took too long to download. Try again, or open it from Google Drive.'):
           e instanceof Error?e.message:'Could not open this PDF.';
-        setPdfOpening({requestId,fileId,title,resourceId,page,context,status:'error',message});
+        setPdfOpening({requestId,fileId,title,resourceId,page,context,status:'error',message,canRelink});
       }finally{
         window.clearTimeout(timeout);
         if(pdfRequestGateRef.current.isCurrent(requestId))pdfPendingRequestRef.current=null;
@@ -1018,9 +1033,23 @@ export default function Page() {
     pdfOwnerVersion.current++;
     for(const document of pdfSessionRef.current.tabs)URL.revokeObjectURL(document.url);
   },[pdfCache]);
-  const openStudyResource=(r:Resource,activity?:Item)=>{
-    if(r.source==='drive'&&r.drive_file_id)previewPdf(r.drive_file_id,r.title,r.id,r.last_page,{activity});
-    else if(r.url)window.open(r.url,'_blank','noopener,noreferrer');
+  const openStudyResource=(r:Resource,activity?:Item,context:PdfOpenContext={})=>{
+    const file=resourcePdfId(r);
+    if(file)previewPdf(file,r.title,r.id,r.last_page,{...context,activity});
+    else if(!context.beside&&r.url)window.open(r.url,'_blank','noopener,noreferrer');
+  };
+  const locatePdf=async (opening:PdfOpening)=>{
+    if(!opening.resourceId||relinking)return;
+    setRelinking(true);
+    try{
+      const result=await pickDesktopPdfs('link',{},opening.resourceId);
+      if(result&&pdfRequestGateRef.current.isCurrent(opening.requestId)){
+        previewPdf(opening.fileId,opening.title,opening.resourceId,opening.page,opening.context);
+      }
+    }catch(error){
+      setPdfOpening(current=>current?.requestId===opening.requestId
+        ? {...current,message:error instanceof Error?error.message:'Could not locate this PDF.'}:current);
+    }finally{setRelinking(false);}
   };
   const openTaskResource=(item:Item)=>{
     const documents=activityResources(item,data.resources);
@@ -1037,6 +1066,12 @@ export default function Page() {
   const minimizeReading=()=>{
     flushPdfBookmark();
     updatePdfSession(state=>({...state,minimized:true}));
+  };
+  const goToLocalPdfs=(destination:DesktopDestination={})=>{
+    if(pdfSessionRef.current.tabs.length)minimizeReading();
+    setPdfPickerOpen(false);
+    setDesktopDestination(destination);
+    setTab('library');
   };
 
   useEffect(()=>{
@@ -1167,6 +1202,12 @@ export default function Page() {
     if(resourcesActive&&folderBrowserVisible&&!currentFolderLoaded)browseDrive(currentFolder.id);
   },[resourcesActive,folderBrowserVisible,currentFolderLoaded,currentFolder.id,browseDrive]);
 
+  if (desktopBuild&&desktopSetup&&!desktopSetup.initialized) return <DesktopWelcome directory={desktopSetup.data_directory} theme={theme}
+    onSetup={async mode=>{
+      const setup=await api<DesktopSetup>('/api/desktop/setup',null,{method:'POST',body:{mode},timeoutMs:15000});
+      setDesktopSetup(setup);
+      await load(true);
+    }}/>;
   if (useFirebase&&!authReady) return <div className="boot"><LoaderCircle className="spin"/><p>Checking sign-in…</p></div>;
   if (useFirebase&&!user) return <main className="login-shell"><Card className="login-card"><span className="brand-mark"><GraduationCap/></span><h1>Study Hub</h1><p>Sign in to continue.</p><button className="btn primary" onClick={()=>void signIn()}>Sign in with Google</button></Card></main>;
 
@@ -1315,7 +1356,7 @@ export default function Page() {
             run={act} toggleItem={toggle} focusOn={startFrom} preparePractice={prepareExamPractice}
             activeFocus={!!active} focusBusy={focusBusy} openFocus={()=>setTab('focus')}
             openResource={openStudyResource}
-            openDrive={(id,week,kind,scope,paperId)=>{linkIntentRef.current={courseId:id,week,kind,scope,paperId};setSelectedPdfId(null);setLinkCourse(id);setLinkWeek(week);setLinkScope(scope);setLinkKind(kind);setLinkItem('');setLinkPaper(paperId||'');clearBulk();setTab('library');}}
+            openDrive={(id,week,kind,scope,paperId)=>{if(desktopBuild){goToLocalPdfs({courseId:id,weekNumber:scope==='week'?week:undefined,kind,examPaperId:paperId});return;}linkIntentRef.current={courseId:id,week,kind,scope,paperId};setSelectedPdfId(null);setLinkCourse(id);setLinkWeek(week);setLinkScope(scope);setLinkKind(kind);setLinkItem('');setLinkPaper(paperId||'');clearBulk();setTab('library');}}
           />}
 
           {tab==='tasks'&&<TasksPlanner items={tasks} resources={data.resources} courses={data.courses} user={user} busy={busy} pendingItems={pendingItems} completingIds={completingIds} exitingIds={exitingIds}
@@ -1366,7 +1407,11 @@ export default function Page() {
             </div></div>
           </>}
 
-          {tab==='library'&&<>
+          {tab==='library'&&desktopBuild&&desktopSetup&&<DesktopLibrary
+            key={JSON.stringify(desktopDestination)} directory={desktopSetup.data_directory} courses={data.courses}
+            resources={data.resources} destination={desktopDestination} busy={busy||pendingItems.size>0}
+            run={act} onUpdated={()=>load(true)} onOpen={openStudyResource}/>}
+          {tab==='library'&&!desktopBuild&&<>
             <div className="page-heading"><div><span className="eyebrow"><Folder size={13}/> CONNECTED MATERIALS</span><h1>Resources</h1><p>Find Goodnotes PDFs and link them to your coursework.</p></div></div>
             <div className="resources-layout">
               <div className="stack resources-list-column">
@@ -1470,15 +1515,17 @@ export default function Page() {
       onExpand={()=>updatePdfSession(state=>({...state,minimized:false}))}
       onPage={changePdfPage} onZoom={changePdfZoom} onMark={changePdfMark} onLoadMarks={loadPdfMarks} onToggleItem={toggle}
       onFocus={item=>{minimizeReading();startFrom(item,pdf.courseId);}}
-      onOpenResource={(r,beside)=>{if(r.source==='drive'&&r.drive_file_id)previewPdf(r.drive_file_id,r.title,r.id,r.last_page,{weekNumber:pdf.weekNumber,beside:beside?pdf.key:undefined});else if(!beside&&r.url)window.open(r.url,'_blank','noopener,noreferrer');}}/>}
+      onOpenResource={(r,beside)=>openStudyResource(r,undefined,{weekNumber:pdf.weekNumber,beside:beside?pdf.key:undefined})}/>}
     {pdf&&pdfPickerOpen&&<PdfFilePicker resources={data.resources} courses={data.courses} indexed={indexedFiles} tabs={pdfSession.tabs}
       currentCourseId={(tab==='courses'?courseId:undefined)||pdf.courseId} user={user} driveConnected={drive.connected}
       driveLoading={driveStatusState==='loading'||driveIndexState==='loading'}
       driveError={driveStatusState==='error'||driveIndexState==='error'}
       onRetryDrive={driveStatusState==='error'?loadDriveStatus:loadIndex}
-      onClose={()=>setPdfPickerOpen(false)} onChoose={chooseReaderPdf}/>}
+      onClose={()=>setPdfPickerOpen(false)} onChoose={chooseReaderPdf} onAddLocalPdfs={desktopBuild?()=>goToLocalPdfs({courseId:pdf.courseId}):undefined}/>}
     {pdfOpening&&<PdfOpeningOverlay title={pdfOpening.title} status={pdfOpening.status} error={pdfOpening.message}
       requestId={pdfOpening.requestId} compact={!!pdf&&pdfSession.minimized} onCancel={cancelPdfOpening}
+      local={pdfOpening.fileId.startsWith('local:')} locating={relinking}
+      onLocate={pdfOpening.canRelink?()=>void locatePdf(pdfOpening):undefined}
       onRetry={()=>previewPdf(pdfOpening.fileId,pdfOpening.title,pdfOpening.resourceId,pdfOpening.page,pdfOpening.context)}/>}
   </div>;
 }

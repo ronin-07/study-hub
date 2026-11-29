@@ -21,7 +21,7 @@ class DesktopServer(uvicorn.Server):
             print('READY', flush=True)
 
 
-def serve(data_dir: Path, token: str, smoke: bool) -> None:
+def serve(data_dir: Path, token: str, picker_token: str, smoke: bool) -> None:
     with socket.socket() as listener:
         if os.name == 'nt':
             listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
@@ -30,21 +30,13 @@ def serve(data_dir: Path, token: str, smoke: bool) -> None:
         except OSError as error:
             raise RuntimeError(f'Could not open local port {PORT}. Close any other Study Hub window and retry.') from error
 
-        samples = data_dir / 'samples'
-        samples.mkdir(parents=True, exist_ok=True)
-        files = []
         source_dir = Path(__file__).parent / ('sample-pdfs' if getattr(sys, 'frozen', False)
                                               else 'tests/fixtures/desktop')
-        for source in sorted(source_dir.glob('*.pdf')):
-            target = samples / source.name
-            if not target.exists():
-                pending = target.with_suffix('.tmp')
-                pending.write_bytes(source.read_bytes())
-                pending.replace(target)
-            files.append(target)
-
+        sources = validate_pdfs(sorted(source_dir.glob('*.pdf')))
+        files = [(data_dir / 'samples' / source.name).resolve() for source in sources]
         snapshot_read = Event() if smoke else None
-        app = create_app(validate_pdfs(files), data_dir, snapshot_read, session_token=token)
+        app = create_app(files, data_dir, snapshot_read, session_token=token, picker_token=picker_token,
+                         sample_directory=source_dir)
         config = uvicorn.Config(app, host=HOST, port=PORT, loop='asyncio', http='h11', ws='none',
                                 lifespan='on', proxy_headers=False, access_log=False,
                                 timeout_graceful_shutdown=3)
@@ -72,10 +64,11 @@ def main() -> int:
     parser.add_argument('--smoke', action='store_true')
     arguments = parser.parse_args()
     token = sys.stdin.readline(66).strip()
-    if not re.fullmatch('[a-f0-9]{64}', token):
-        parser.error('The app must supply a desktop session key.')
+    picker_token = sys.stdin.readline(66).strip()
+    if not all(re.fullmatch('[a-f0-9]{64}', key) for key in (token, picker_token)):
+        parser.error('The app must supply desktop session keys.')
     try:
-        serve(arguments.data_dir, token, arguments.smoke)
+        serve(arguments.data_dir, token, picker_token, arguments.smoke)
     except (OSError, ValueError, RuntimeError) as error:
         print(f'ERROR {error}', flush=True)
         return 1

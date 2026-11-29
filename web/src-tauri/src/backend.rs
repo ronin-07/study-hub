@@ -14,6 +14,12 @@ use std::{
 
 pub type SmokeSignal = Sender<Result<(), String>>;
 
+#[derive(Clone)]
+pub struct Credentials {
+    pub session: String,
+    pub picker: String,
+}
+
 pub struct Backend {
     data_dir: PathBuf,
     smoke: Option<SmokeSignal>,
@@ -31,7 +37,11 @@ impl Backend {
         }
     }
 
-    pub fn session(&self) -> Result<String, String> {
+    pub fn directory(&self) -> &std::path::Path {
+        &self.data_dir
+    }
+
+    pub fn session(&self) -> Result<Credentials, String> {
         let mut child = self
             .child
             .lock()
@@ -46,14 +56,14 @@ impl Backend {
                 .map_err(|error| error.to_string())?
                 .is_none()
             {
-                return Ok(process.token.clone());
+                return Ok(process.credentials.clone());
             }
         }
         match BackendProcess::start(&self.data_dir, self.smoke.clone()) {
             Ok(process) => {
-                let token = process.token.clone();
+                let credentials = process.credentials.clone();
                 *child = Some(process);
-                Ok(token)
+                Ok(credentials)
             }
             Err(error) => {
                 if let Some(signal) = &self.smoke {
@@ -80,19 +90,24 @@ impl Backend {
 
 struct BackendProcess {
     child: Child,
-    token: String,
+    credentials: Credentials,
 }
 
 impl BackendProcess {
     fn start(data_dir: &std::path::Path, smoke: Option<SmokeSignal>) -> Result<Self, String> {
         fs::create_dir_all(data_dir)
             .map_err(|error| format!("Could not open the local workspace. {error}"))?;
-        let mut token_bytes = [0; 32];
+        let mut token_bytes = [0; 64];
         getrandom::fill(&mut token_bytes).map_err(|error| error.to_string())?;
         let token: String = token_bytes
             .iter()
             .map(|byte| format!("{byte:02x}"))
             .collect();
+        let (session, picker) = token.split_at(64);
+        let credentials = Credentials {
+            session: session.to_owned(),
+            picker: picker.to_owned(),
+        };
 
         let executable = env::current_exe().map_err(|error| error.to_string())?;
         let backend_name = format!("studyhub-backend{}", env::consts::EXE_SUFFIX);
@@ -115,7 +130,7 @@ impl BackendProcess {
         let child = command
             .spawn()
             .map_err(|error| format!("Could not open the bundled backend. {error}"))?;
-        let mut process = Self { child, token };
+        let mut process = Self { child, credentials };
 
         let stdout = process
             .child
@@ -141,9 +156,13 @@ impl BackendProcess {
             .stdin
             .as_mut()
             .ok_or("Could not open the backend session.")?;
-        writeln!(input, "{}", process.token)
-            .and_then(|()| input.flush())
-            .map_err(|error| format!("Could not open the backend session. {error}"))?;
+        writeln!(
+            input,
+            "{}\n{}",
+            process.credentials.session, process.credentials.picker
+        )
+        .and_then(|()| input.flush())
+        .map_err(|error| format!("Could not open the backend session. {error}"))?;
 
         match startup.recv_timeout(Duration::from_secs(10)) {
             Ok(result) => result?,
