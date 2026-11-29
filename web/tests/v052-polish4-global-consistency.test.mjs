@@ -52,7 +52,7 @@ test('Resources keeps one focused search outline, a separately scrollable PDF li
 });
 
 test('sidebar labels, task badge and breadcrumb use Study Hub terminology',()=>{
-  assert.match(page,/STUDY HUB <span>\/</);
+  assert.match(page,/studyHubBrand\.name\.toUpperCase\(\)\} <span>\/</);
   assert.doesNotMatch(page,/> PERSONAL HUB </);
   assert.match(page,/courses:'Study'/);
   assert.match(page,/library:'Resources'/);

@@ -1,15 +1,16 @@
 'use client';
 
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { CalendarDays, ListChecks, MoreHorizontal, Pencil, Trash2, type LucideIcon } from 'lucide-react';
 import type { Item } from '@/lib/types';
 
-type MenuAction = { label: string; icon: LucideIcon; run: () => void; danger?: boolean; title?: string };
+type MenuAction = { label: string; icon?: LucideIcon; run: () => void; danger?: boolean; title?: string; checked?: boolean };
 
 /** Shared menu: portalled so rows near a panel edge never clip the actions. */
-export function WorkspaceActionsMenu({title,busy,actions,className}: {
+export function WorkspaceActionsMenu({title,busy,actions,className,trigger}: {
   title:string;busy:boolean;actions:MenuAction[];className?:string;
+  trigger?:{content:ReactNode;label:string;className:string};
 }) {
   const [open,setOpen]=useState(false);
   const [coordinates,setCoordinates]=useState<{top:number;left:number}|null>(null);
@@ -31,7 +32,10 @@ export function WorkspaceActionsMenu({title,busy,actions,className}: {
     setCoordinates({top,left});
   },[open]);
   useEffect(()=>{
-    if(open&&coordinates)menuRef.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+    if(open&&coordinates){
+      const menu=menuRef.current;
+      (menu?.querySelector<HTMLButtonElement>('[aria-checked="true"]')??menu?.querySelector<HTMLButtonElement>('button:not(:disabled)'))?.focus();
+    }
   },[open,coordinates]);
   useEffect(()=>{
     if(!open)return;
@@ -68,16 +72,19 @@ export function WorkspaceActionsMenu({title,busy,actions,className}: {
   },[open]);
   const action=(handler:()=>void)=>()=>{setOpen(false);triggerRef.current?.focus();handler();};
   return <>
-    <button type="button" ref={triggerRef} className={className?`icon-btn ${className}`:'icon-btn'} disabled={busy}
-      aria-label={`More actions for ${title}`} aria-haspopup="menu" aria-expanded={open}
-      aria-controls={open?menuId:undefined} title="More actions" onClick={()=>{setCoordinates(null);setOpen(v=>!v);}}>
-      <MoreHorizontal size={17}/>
+    <button type="button" ref={triggerRef} className={trigger?.className??(className?`icon-btn ${className}`:'icon-btn')} disabled={busy}
+      aria-label={trigger?.label??`More actions for ${title}`} aria-haspopup="menu" aria-expanded={open}
+      aria-controls={open?menuId:undefined} title={trigger?undefined:'More actions'} onClick={()=>{setCoordinates(null);setOpen(v=>!v);}}>
+      {trigger?.content??<MoreHorizontal size={17}/>}
     </button>
     {open&&typeof document!=='undefined'&&createPortal(<div id={menuId} ref={menuRef}
-      className={className?`planner-task-floating-menu ${className}-panel`:'planner-task-floating-menu'} role="menu" aria-label={`Actions for ${title}`}
+      className={className?`planner-task-floating-menu ${className}-panel`:'planner-task-floating-menu'} role="menu" aria-label={trigger?title:`Actions for ${title}`}
       style={{top:coordinates?.top??0,left:coordinates?.left??0,visibility:coordinates?'visible':'hidden'}}>
-      {actions.map(({label,icon:Icon,run,danger,title:tooltip})=><button key={label} type="button" role="menuitem"
-        tabIndex={-1} title={tooltip} className={danger?'danger':undefined} disabled={busy} onClick={action(run)}><Icon size={14} aria-hidden="true"/> {label}</button>)}
+      {actions.map(({label,icon:Icon,run,danger,title:tooltip,checked})=><button key={label} type="button"
+        role={checked===undefined?'menuitem':'menuitemradio'} aria-checked={checked}
+        tabIndex={-1} title={tooltip} className={danger?'danger':undefined} disabled={busy} onClick={action(run)}>
+        {Icon&&<Icon size={14} aria-hidden="true"/>} {label}
+      </button>)}
     </div>,document.querySelector('.app-shell')??document.body)}
   </>;
 }

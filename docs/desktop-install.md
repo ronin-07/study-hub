@@ -1,9 +1,9 @@
 # Study Hub desktop test installers (5.5B–D)
 
 Study Hub includes its local backend and opens without a sign-in, Python setup,
-or terminal commands. On first launch, choose a blank workspace or try one with
-two sample PDFs and a task. Study Hub displays the workspace location on the
-welcome screen and in **Resources**.
+or terminal commands. The test installers offer a personal workspace and a
+separate sample workspace with two PDFs and a task. Public builds open the
+personal workspace directly. The workspace location is under **Settings → Storage**.
 
 ## Install
 
@@ -22,26 +22,41 @@ download and unzip the artifact for your platform.
 ## Test the installed app
 
 1. Disconnect from the internet and launch Study Hub. Choose **Try sample
-   workspace** and confirm the dashboard opens. Use a separate OS user profile
-   to try **Start blank** on an existing test device.
+   workspace** and confirm the dashboard opens. On an existing beta install,
+   open **Settings → Workspace** to switch. A workspace previously created with
+   sample data stays available as the sample workspace.
 2. In **Tasks**, complete **Desktop smoke test**. Quit and reopen Study Hub
    offline. The task should still be complete.
 3. Open **Study → Desktop prototype PDFs → Week resources**. Use the open
    buttons next to the sample textbook and scan. Check outline navigation,
    PDF search, zoom, split view, and minimizing and expanding the reader.
-4. In **Resources**, choose **My PDFs**, a course, or a teaching week. Select
-   **Link to original** and choose two PDFs in the native file picker. Select
-   **Import a copy** and pick one of the same originals. These actions support
-   up to 30 files at a time and 100 MiB per PDF.
+4. In **Resources → Upload file**, select **Link to original**, choose two PDFs,
+   and check their names before adding them. Remove one from the selection if
+   needed. Choose a course and week, a course-wide location, or **My PDFs**.
+   Repeat with **Import a copy** and one of the same originals. Use the
+   **All PDFs**, **My PDFs**, and course filters to check where they landed.
+   The picker supports 30 files at a time and 100 MiB per PDF.
+   Drop PDFs from Explorer or Finder onto **Resources** and confirm they appear
+   in the same review form. Check that the library changes after **Add PDFs**.
+   Drop a PDF on **Home** or **Study**, then return to **Resources**. The drop
+   should leave the page and the PDF selection unchanged.
+   Try a non-PDF and check that the previous selection remains available.
+   Use the Course menu by mouse and keyboard in both themes.
 5. Close the reader tab and edit or replace the original PDF at the same path.
    Reopen the linked PDF to see the change. Open the imported copy and confirm
    it still has the earlier contents. Move the original, reopen its link, and
    use **Locate file** to choose the new path. The link keeps its reading position
    and notes.
-6. Use **Open folder** in Resources to see the workspace. A link stores the
-   file reference, with no additional PDF copy. Imported files are in the
-   `pdfs` folder. Remove an imported resource to reclaim its managed copy.
-7. Quit and reopen several times. Study Hub should reconnect each time.
+6. Switch to your personal workspace, then back to the sample. Verify that
+   adding PDFs or completing tasks in one workspace leaves the other separate.
+7. In your personal workspace, use **Settings → Storage → Change location…**.
+   Choose a test location where Study Hub can create a **Study Hub Workspace**
+   folder. After the app reloads, verify the new path under Storage, the reading
+   position of an imported PDF, and that your linked PDF still opens from its
+   original location.
+8. On Windows 11, toggle the app theme and check the native title bar. Drag the
+   window and hover over Maximize to verify Snap Layouts.
+9. Quit and reopen several times. Study Hub should reconnect each time.
    If startup fails, use **Retry loading** and check the diagnostic text on
    that screen.
 
@@ -54,6 +69,7 @@ Use native Python 3.12 and Node.js 24, plus the
 [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS.
 From the repository root, install the locked desktop requirements into a
 dedicated build environment. Run the following using that environment's Python.
+Set `STUDY_HUB_DESKTOP_BETA=1` in your shell when building a beta installer.
 
 ```sh
 python -m pip install -r backend/requirements-desktop.txt

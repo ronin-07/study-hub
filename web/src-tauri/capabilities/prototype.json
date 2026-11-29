@@ -5,8 +5,16 @@
   "windows": ["main"],
   "permissions": [
     "allow-desktop-backend",
-    "allow-desktop-pick-pdfs",
-    "allow-desktop-open-data-folder",
+    "allow-desktop-select-pdfs",
+    "allow-desktop-set-pdf-drop-target",
+    "allow-desktop-take-pdf-drop",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-desktop-add-pdfs",
+    "allow-desktop-relink-pdf",
+    "allow-desktop-switch-workspace",
+    "allow-desktop-move-workspace",
+    "allow-desktop-title-bar",
     {
       "identifier": "http:default",
       "allow": [{ "url": "http://127.0.0.1:8766/api/*" }]

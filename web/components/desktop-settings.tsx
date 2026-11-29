@@ -1,0 +1,89 @@
+'use client';
+
+import { useState } from 'react';
+import { FolderInput, LoaderCircle } from 'lucide-react';
+import { Card, SectionTitle } from '@/components/common';
+import { StudyHubMark } from '@/components/study-hub-mark';
+import { studyHubBrand } from '@/lib/brand';
+import type { DesktopSetup, DesktopWorkspace } from '@/lib/desktop';
+
+export function DesktopWelcome({ theme, onSetup, onSample }: {
+  theme: 'light' | 'dark'; onSetup: () => Promise<void>; onSample?: () => Promise<void>;
+}) {
+  const [pending, setPending] = useState<DesktopWorkspace | null>(null);
+  const [error, setError] = useState('');
+
+  const begin = async (workspace: DesktopWorkspace, action: () => Promise<void>) => {
+    setPending(workspace);
+    setError('');
+    try { await action(); }
+    catch (failure) { setError(failure instanceof Error ? failure.message : 'Setup could not finish. Try again.'); }
+    finally { setPending(null); }
+  };
+
+  return <main className={`app-shell theme-${theme} desktop-welcome`}>
+    <Card className="desktop-welcome-card">
+      <StudyHubMark size={22}/>
+      <h1>Welcome to {studyHubBrand.name}</h1>
+      <p>Your courses, tasks, and PDFs are available offline on this device.</p>
+      {error && <p role="alert" className="exam-attempt-error">{error}</p>}
+      <div className="desktop-storage-actions">
+        <button type="button" className="btn primary" disabled={!!pending} onClick={() => void begin('personal', onSetup)}>
+          {pending === 'personal' && <LoaderCircle size={16} className="spin" aria-hidden="true"/>} Start blank
+        </button>
+        {onSample && <button type="button" className="btn secondary" disabled={!!pending} onClick={() => void begin('sample', onSample)}>
+          {pending === 'sample' && <LoaderCircle size={16} className="spin" aria-hidden="true"/>} Try sample workspace
+        </button>}
+      </div>
+    </Card>
+  </main>;
+}
+
+export function DesktopSettings({ setup, busy, onSwitch, onMove }: {
+  setup: DesktopSetup; busy: boolean;
+  onSwitch: (workspace: DesktopWorkspace) => Promise<void>; onMove: () => Promise<void>;
+}) {
+  const [pending, setPending] = useState<'switch' | 'move' | null>(null);
+  const [error, setError] = useState('');
+  const sample = setup.workspace === 'sample';
+  const workspaceName = sample ? 'Sample workspace' : 'Personal workspace';
+  const next = sample ? 'personal' : 'sample';
+
+  const change = async (action: 'switch' | 'move') => {
+    setPending(action);
+    setError('');
+    try {
+      if (action === 'switch') await onSwitch(next);
+      else await onMove();
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Could not update the workspace.');
+    } finally {
+      setPending(null);
+    }
+  };
+
+  return <div className="stack desktop-settings">
+    <div className="page-heading"><h1>Settings</h1></div>
+    {setup.beta && <Card className="desktop-settings-panel">
+      <SectionTitle title="Workspace"/>
+      <div className="desktop-data-location">
+        <div><strong>{workspaceName}</strong><span>Sample and personal study data are stored separately.</span></div>
+        <button type="button" className="btn secondary" disabled={busy || !!pending} onClick={() => void change('switch')}>
+          {sample ? 'Switch to personal' : 'Switch to sample'}
+        </button>
+      </div>
+    </Card>}
+    <Card className="desktop-settings-panel">
+      <SectionTitle title="Storage"/>
+      <div className="desktop-data-location">
+        <div><strong>Personal workspace location</strong><span>{setup.personal_directory}</span></div>
+        <button type="button" className="btn secondary" disabled={busy || !!pending} onClick={() => void change('move')}>
+          <FolderInput size={16} aria-hidden="true"/> Change location…
+        </button>
+      </div>
+      <p className="muted">Study Hub creates a workspace folder in the location you choose. Imported PDFs move with your workspace. Linked originals stay in place.</p>
+    </Card>
+    {pending && <p role="status" className="muted">{pending === 'move' ? 'Updating workspace location…' : 'Switching workspace…'}</p>}
+    {error && <p role="alert" className="exam-attempt-error">{error}</p>}
+  </div>;
+}

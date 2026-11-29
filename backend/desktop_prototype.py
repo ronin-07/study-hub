@@ -69,7 +69,7 @@ def seed_workspace(tx, fixtures: dict[str, Path]) -> None:
 
 def create_app(files: list[Path], scratch: Path, snapshot_read: Event | None = None,
                *, session_token: str | None = None, picker_token: str | None = None,
-               sample_directory: Path | None = None) -> FastAPI:
+               sample_directory: Path | None = None, workspaces=None, beta: bool = False) -> FastAPI:
     if os.getenv('VERCEL'):
         raise RuntimeError('The desktop prototype requires a local test environment.')
     if 'app.main' in sys.modules:
@@ -107,11 +107,16 @@ def create_app(files: list[Path], scratch: Path, snapshot_read: Event | None = N
                     pending.replace(target)
             seed_workspace(tx, fixtures)
 
+        sample = workspaces is not None and beta and workspaces.active == 'sample'
         desktop = DesktopWorkspace(app_store, scratch, picker_token, seed_sample_workspace,
-                                   create_resource_in_workspace, legacy_profile=legacy_profile)
+                                   create_resource_in_workspace, legacy_profile=legacy_profile,
+                                   beta=beta, sample=sample,
+                                   personal_directory=workspaces.personal if workspaces else None)
         desktop.reclaim_copies()
         if snapshot_read is not None:
             desktop.setup('sample')
+        elif workspaces is not None and (sample or not beta or workspaces.configured):
+            desktop.setup('sample' if sample else 'blank')
         prototype.include_router(desktop.router)
 
     @prototype.middleware('http')

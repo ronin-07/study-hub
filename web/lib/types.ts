@@ -24,7 +24,7 @@ export type DriveIndexed = Omit<DriveEntry, 'mimeType'> & {
 };
 export type DriveIndexResponse = { folder: DriveSource | null; files: DriveIndexed[] };
 export type DriveScanResponse = { count: number; scanned_at: number; files: DriveIndexed[] };
-export type Tab = 'today' | 'courses' | 'tasks' | 'calendar' | 'focus' | 'library';
+export type Tab = 'today' | 'courses' | 'tasks' | 'calendar' | 'focus' | 'library' | 'settings';
 export const kindLabels: Record<Kind,string> = { lecture: 'Lecture', notes: 'Notes', reading: 'Reading', questions: 'Questions', revision: 'Revision', assignment: 'Assignment', exercise: 'Exercise', personal: 'Personal' };
 /** Space reference lists for display without altering stored chapter/question identifiers. */
 export function formatStudyReference(value: string): string {
