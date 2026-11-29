@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import hmac
 import os
 import socket
 import subprocess
@@ -65,7 +66,8 @@ def seed_workspace(store, fixtures: dict[str, Path]) -> None:
             store.put('local-owner', collection, document.model_dump(mode='json'))
 
 
-def create_app(files: list[Path], scratch: Path, snapshot_read: Event | None = None) -> FastAPI:
+def create_app(files: list[Path], scratch: Path, snapshot_read: Event | None = None,
+               *, session_token: str | None = None) -> FastAPI:
     if os.getenv('VERCEL'):
         raise RuntimeError('The desktop prototype requires a local test environment.')
     if 'app.main' in sys.modules:
@@ -95,6 +97,9 @@ def create_app(files: list[Path], scratch: Path, snapshot_read: Event | None = N
                     print('The local API rejected the snapshot request: invalid desktop origin or client marker.',
                           file=sys.stderr)
                 return JSONResponse({'detail': 'Open this workspace from the desktop prototype.'}, status_code=403)
+            if session_token is not None and not hmac.compare_digest(
+                    request.headers.get('x-study-hub-session', '').encode('latin-1'), session_token.encode('ascii')):
+                return JSONResponse({'detail': 'The desktop workspace session is invalid.'}, status_code=403)
             if path.startswith('/api/drive/') and path != '/api/drive/status' and path not in fixture_routes:
                 return JSONResponse({'detail': 'This prototype serves only its selected PDF fixtures.'}, status_code=404)
         elif path != '/health':

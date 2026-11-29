@@ -1,12 +1,13 @@
 [package]
-name = "studyhub-prototype"
-version = "0.1.0"
-description = "Study Hub 5.5A desktop compatibility prototype"
+name = "studyhub"
+version = "0.2.0"
+description = "Study Hub local desktop app"
 edition = "2021"
 
 [build-dependencies]
 tauri-build = { version = "=2.7.6", features = [] }
 
 [dependencies]
+getrandom = "=0.4.3"
 tauri = { version = "=2.12.7", features = [] }
 tauri-plugin-http = "=2.9.0"

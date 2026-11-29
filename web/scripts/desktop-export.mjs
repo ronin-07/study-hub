@@ -8,7 +8,7 @@ const result = spawnSync(process.execPath, [require.resolve('next/dist/bin/next'
   env: {
     ...process.env,
     STUDY_HUB_DESKTOP_BUILD: '1',
-    NEXT_PUBLIC_STUDY_HUB_DESKTOP_PROTOTYPE: '1',
+    NEXT_PUBLIC_STUDY_HUB_DESKTOP_BUILD: '1',
     NEXT_PUBLIC_STUDY_HUB_AUTH_MODE: 'local',
   },
 });

@@ -417,7 +417,7 @@ export default function Page() {
         return true;
       } catch(e) {
         if (signal.aborted) return false;
-        const issue=describeSnapshotFailure(e);
+        const issue=describeSnapshotFailure(e,process.env.NEXT_PUBLIC_STUDY_HUB_DESKTOP_BUILD==='1');
         setSnapshotIssue(issue);
         if (hadSnapshot) setError(`Refresh failed: ${issue.title}. Your last loaded data is still displayed.`);
         else setError('');
@@ -1186,7 +1186,7 @@ export default function Page() {
           <ProfileName name={profileName}/>
         </div>
         <div className="sidebar-footer-row">
-          <span className="sidebar-account"><span className="live-dot" aria-hidden="true"/>{useFirebase?'Private workspace':'Local development'}</span>
+          <span className="sidebar-account"><span className="live-dot" aria-hidden="true"/>{useFirebase?'Private workspace':process.env.NEXT_PUBLIC_STUDY_HUB_DESKTOP_BUILD==='1'?'Local workspace':'Local development'}</span>
           {useFirebase&&<button type="button" className="sidebar-signout" title="Sign out" aria-label="Sign out of Study Hub" onClick={()=>void signOutUser()}><LogOut size={15}/><span className="sidebar-signout-label">Sign out</span></button>}
         </div>
       </div>

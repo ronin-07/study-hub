@@ -1,5 +1,8 @@
 # Study Hub desktop prototype (5.5A)
 
+For the one-click installers, see the [5.5B desktop guide](desktop-install.md).
+This page describes the earlier 5.5A test artifacts.
+
 The Windows x64 and Apple Silicon Mac test builds use Study Hub’s existing interface
 and PDF.js. A Python launcher starts the test API on `127.0.0.1:8766`, then opens
 the app. The test workspace opens without an account and serves only the PDF files

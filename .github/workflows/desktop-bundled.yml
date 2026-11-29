@@ -1,0 +1,104 @@
+name: Study Hub desktop (5.5B)
+
+on:
+  push:
+    branches: [feat/desktop-bundled-backend]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-x64
+            runner: windows-2025
+            target: x86_64-pc-windows-msvc
+            bundles: nsis
+          - platform: macos-arm64
+            runner: macos-15
+            target: aarch64-apple-darwin
+            bundles: app,dmg
+    env:
+      TAURI_TARGET: ${{ matrix.target }}
+      TAURI_BUNDLES: ${{ matrix.bundles }}
+      RUSTUP_TOOLCHAIN: '1.100.1'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.0.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements-desktop.txt
+      - name: Prepare the build environment
+        shell: bash
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target "$TAURI_TARGET"
+      - name: Bundle and test the local backend
+        shell: bash
+        run: |
+          python -m pip install -r backend/requirements-desktop.txt
+          python backend/build_desktop_sidecar.py
+          sidecar="web/src-tauri/binaries/studyhub-backend-$TAURI_TARGET"
+          if [[ "$RUNNER_OS" == 'Windows' ]]; then sidecar="$sidecar.exe"; fi
+          python backend/smoke_desktop.py --backend "$sidecar"
+      - name: Install frontend dependencies
+        working-directory: web
+        run: npm ci --no-audit --no-fund
+      - name: Build the desktop installer
+        working-directory: web
+        shell: bash
+        run: npm run desktop:build -- --target "$TAURI_TARGET" --bundles "$TAURI_BUNDLES" -- --locked
+      - name: Find the installer and report its size
+        id: package
+        shell: pwsh
+        run: |
+          $release = Join-Path (Resolve-Path 'web/src-tauri/target').Path "$env:TAURI_TARGET/release"
+          if ($IsWindows) {
+            $installer = Get-ChildItem -LiteralPath (Join-Path $release 'bundle/nsis') -Filter '*.exe' -File
+          } else {
+            $installer = Get-ChildItem -LiteralPath (Join-Path $release 'bundle/dmg') -Filter '*.dmg' -File
+          }
+          if (@($installer).Count -ne 1) { throw 'Expected one desktop installer' }
+          $size = [math]::Round($installer.Length / 1e6, 2)
+          "Installer size $size MB (provisional target 50 MB)." |
+            Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "installer=$($installer.FullName)" >> $env:GITHUB_OUTPUT
+          "release=$release" >> $env:GITHUB_OUTPUT
+      - name: Upload the test installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: studyhub-desktop-${{ matrix.platform }}
+          path: ${{ steps.package.outputs.installer }}
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+      - name: Verify startup and shutdown in the packaged app
+        shell: pwsh
+        env:
+          DESKTOP_INSTALLER: ${{ steps.package.outputs.installer }}
+          DESKTOP_RELEASE: ${{ steps.package.outputs.release }}
+        run: |
+          if ($IsWindows) {
+            $install = Join-Path $env:RUNNER_TEMP 'studyhub-desktop-install'
+            $setup = Start-Process -FilePath $env:DESKTOP_INSTALLER -ArgumentList '/S', "/D=$install" -WindowStyle Hidden -Wait -PassThru
+            if ($setup.ExitCode -ne 0) { exit $setup.ExitCode }
+            $executable = Join-Path $install 'studyhub.exe'
+          } else {
+            $executable = Join-Path $env:DESKTOP_RELEASE 'bundle/macos/Study Hub.app/Contents/MacOS/studyhub'
+          }
+          python backend/smoke_desktop.py --app $executable | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          exit $LASTEXITCODE

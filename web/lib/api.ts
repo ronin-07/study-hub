@@ -13,17 +13,28 @@ export class ApiRequestError extends Error {
   }
 }
 
-const desktopPrototype = process.env.NEXT_PUBLIC_STUDY_HUB_DESKTOP_PROTOTYPE === '1';
+const desktop = process.env.NEXT_PUBLIC_STUDY_HUB_DESKTOP_BUILD === '1';
 // '/' means same-origin requests: Vercel Services routes /api/* to FastAPI.
-const BASE = desktopPrototype ? 'http://127.0.0.1:8766' :
+const BASE = desktop ? 'http://127.0.0.1:8766' :
   (process.env.NEXT_PUBLIC_API_URL || (process.env.NODE_ENV === 'production' ? '/' : 'http://127.0.0.1:8000')).replace(/\/$/, '');
 
 async function requestApi(route: string, init: RequestInit) {
-  if (!desktopPrototype) return fetch(BASE + route, init);
+  if (!desktop) return fetch(BASE + route, init);
 
-  const { fetch: desktopFetch } = await import('@tauri-apps/plugin-http');
+  const [{ invoke }, { fetch: desktopFetch }] = await Promise.all([
+    import('@tauri-apps/api/core'), import('@tauri-apps/plugin-http'),
+  ]);
+  init.signal?.throwIfAborted();
+  let session: string;
+  try {
+    session = await invoke<string>('desktop_backend');
+  } catch (error) {
+    throw new Error(typeof error === 'string' ? error : 'Study Hub could not start its local workspace.');
+  }
+  init.signal?.throwIfAborted();
   const headers = new Headers(init.headers);
   headers.set('X-Study-Hub-Desktop', 'prototype-5.5a');
+  headers.set('X-Study-Hub-Session', session);
   return desktopFetch(BASE + route, { ...init, headers, connectTimeout: 3000, maxRedirections: 0 });
 }
 export async function api<T>(route: string, user: User | null, options?: { method?: string; body?: unknown; timeoutMs?: number; signal?: AbortSignal }): Promise<T> {
@@ -75,7 +86,7 @@ export async function pdfBlob(route: string, user: User | null, signal?: AbortSi
   const received = await res.blob();
   signal?.throwIfAborted();
   // The native HTTP response exposes headers separately from its Blob body.
-  const nativeType = desktopPrototype ? res.headers.get('content-type') : null;
+  const nativeType = desktop ? res.headers.get('content-type') : null;
   const body = nativeType ? received.slice(0, received.size, nativeType) : received;
   if (!body.type.toLowerCase().startsWith('application/pdf')) throw new Error('Unexpected file type');
   const verified = etag && /^"sha256-[a-f0-9]{64}"$/.test(etag) && Number(res.headers.get('content-length')) === body.size;
