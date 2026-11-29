@@ -171,7 +171,7 @@ async fn pick(
                 .blocking_pick_file()
                 .map(|path| vec![path]),
             None => dialog
-                .set_title("Choose PDFs for Study Hub")
+                .set_title("Choose PDFs for Auleno")
                 .blocking_pick_files(),
         };
         let Some(paths) = paths else { return Ok(None) };
@@ -302,7 +302,7 @@ async fn post(app: tauri::AppHandle, path: String, body: Value) -> Result<Value,
         return Err(result
             .get("detail")
             .and_then(Value::as_str)
-            .unwrap_or("Study Hub could not add these PDFs. Check the selection and retry.")
+            .unwrap_or("Auleno could not add these PDFs. Check the selection and retry.")
             .to_owned());
     }
     Ok(result)

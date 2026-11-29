@@ -1,6 +1,6 @@
 {
   "name": "studyhub-web",
-  "version": "0.5.0",
+  "version": "0.9.0-alpha.1",
   "private": true,
   "scripts": {
     "predev": "node scripts/pdfjs-assets.mjs",
@@ -15,7 +15,7 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/dm-sans": "5.3.0",
+    "@fontsource-variable/inter": "5.3.0",
     "@fontsource-variable/manrope": "5.3.0",
     "@tauri-apps/api": "2.12.5",
     "@tauri-apps/plugin-http": "2.9.0",

@@ -23,7 +23,7 @@ async function desktopCommand<T>(command: string, args: Record<string, unknown> 
   try {
     return await invoke<T>(command, args);
   } catch (error) {
-    throw new Error(typeof error === 'string' ? error : 'Study Hub could not complete this action.');
+    throw new Error(typeof error === 'string' ? error : 'Auleno could not complete this action.');
   }
 }
 

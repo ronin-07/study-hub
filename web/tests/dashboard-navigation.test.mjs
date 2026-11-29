@@ -47,8 +47,8 @@ test('Home hero uses a standalone optimized panorama asset',()=>{
  assert.match(styles, /url\('\/studyhub-twilight\.webp'\)/);
 });
 
-test('All views inherit warm dusk theme and shared background',()=>{
- assert.match(styles,/v0\.5 — Mulberry Dusk/);
+test('All views inherit the Auleno theme and shared background',()=>{
+ assert.match(styles,/Auleno theme tokens/);
  assert.match(styles,/\.app-shell \.main-area::before/);
  assert.match(styles,/\.app-shell \.home-day\.selected/);
  assert.match(styles,/\.home-inline-agenda-item/);

@@ -1,6 +1,8 @@
-# Study Hub desktop test installers (5.5B–D)
+# Auleno desktop test installers
 
-Study Hub includes its local backend and opens without a sign-in, Python setup,
+The branding preview shows product version `0.9.0-alpha.1` and uses native installer version `0.9.1`. The bundle identifier remains `app.studyhub.desktop`. Use a clean Windows or macOS installation for this preview. Upgrade and uninstall verification are part of 5.5G.
+
+Auleno includes its local backend and opens without a sign-in, Python setup,
 or terminal commands. The test installers offer a personal workspace and a
 separate sample workspace with two PDFs and a task. Public builds open the
 personal workspace directly. The workspace location is under **Settings → Storage**.
@@ -11,10 +13,10 @@ In the successful **Study Hub desktop (5.5B–D)** run under **GitHub Actions**,
 download and unzip the artifact for your platform.
 
 - **Windows 11 x64** — Run the setup EXE in `studyhub-desktop-windows-x64`.
-  Open **Study Hub** from Start. Windows 11 includes WebView2, which the app uses
+  Open **Auleno** from Start. Windows 11 includes WebView2, which the app uses
   to display the interface. The setup can download WebView2 if it is missing.
 - **Apple Silicon Mac** — Open the DMG in `studyhub-desktop-macos-arm64`,
-  drag **Study Hub** into **Applications**, then open it from there. This test
+  drag **Auleno** into **Applications**, then open it from there. This test
   build uses ad-hoc signing with hardened runtime disabled so the packaged
   Python backend can load its bundled libraries. For a build you have verified,
   follow any [macOS approval prompt](https://support.apple.com/en-us/102445).

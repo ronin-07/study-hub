@@ -1,5 +1,11 @@
 # Asset credits and redistribution review
 
+## Auleno brand assets
+
+The Auleno mark in `web/public/brand/auleno-mark.svg` was drawn as vector artwork from the owner-supplied Auleno Brand Identity and Brand Applications boards. The artwork from those boards serves as reference for the mark. Run `node web/scripts/brand-icons.mjs` after installing the web dependencies to regenerate the favicon, touch icon, and native bundle icons with the pinned Tauri CLI.
+
+Inter and Manrope are bundled with their SIL Open Font License notices under `web/public/font-licenses`.
+
 Existing application imagery is retained without modification. The source archive establishes file references but does not establish creators, original sources, licenses or redistribution permissions. Do not infer ownership from a filename, a generated-image appearance or a CSS reference.
 
 | Asset (under `web/public/`) | Current reference | Provenance / clearance |

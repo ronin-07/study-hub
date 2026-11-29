@@ -104,7 +104,7 @@ jobs:
             if ($setup.ExitCode -ne 0) { exit $setup.ExitCode }
             $executable = Join-Path $install 'studyhub.exe'
           } else {
-            $executable = Join-Path $env:DESKTOP_RELEASE 'bundle/macos/Study Hub.app/Contents/MacOS/studyhub'
+            $executable = Join-Path $env:DESKTOP_RELEASE 'bundle/macos/Auleno.app/Contents/MacOS/studyhub'
           }
           python backend/smoke_desktop.py --app $executable | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
           exit $LASTEXITCODE

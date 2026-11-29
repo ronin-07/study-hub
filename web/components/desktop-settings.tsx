@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { FolderInput, LoaderCircle } from 'lucide-react';
 import { Card, SectionTitle } from '@/components/common';
-import { StudyHubMark } from '@/components/study-hub-mark';
-import { studyHubBrand } from '@/lib/brand';
+import { AulenoMark } from '@/components/auleno-mark';
+import { aulenoBrand } from '@/lib/brand';
 import type { DesktopSetup, DesktopWorkspace } from '@/lib/desktop';
 
 export function DesktopWelcome({ theme, onSetup, onSample }: {
@@ -23,8 +23,8 @@ export function DesktopWelcome({ theme, onSetup, onSample }: {
 
   return <main className={`app-shell theme-${theme} desktop-welcome`}>
     <Card className="desktop-welcome-card">
-      <StudyHubMark size={22}/>
-      <h1>Welcome to {studyHubBrand.name}</h1>
+      <AulenoMark size={24}/>
+      <h1>Welcome to {aulenoBrand.name}</h1>
       <p>Your courses, tasks, and PDFs are available offline on this device.</p>
       {error && <p role="alert" className="exam-attempt-error">{error}</p>}
       <div className="desktop-storage-actions">
@@ -63,7 +63,7 @@ export function DesktopSettings({ setup, busy, onSwitch, onMove }: {
   };
 
   return <div className="stack desktop-settings">
-    <div className="page-heading"><h1>Settings</h1></div>
+    <div className="page-heading"><div><h1>Settings</h1><p>{aulenoBrand.name} {aulenoBrand.version}</p></div></div>
     {setup.beta && <Card className="desktop-settings-panel">
       <SectionTitle title="Workspace"/>
       <div className="desktop-data-location">
@@ -81,7 +81,7 @@ export function DesktopSettings({ setup, busy, onSwitch, onMove }: {
           <FolderInput size={16} aria-hidden="true"/> Change location…
         </button>
       </div>
-      <p className="muted">Study Hub creates a workspace folder in the location you choose. Imported PDFs move with your workspace. Linked originals stay in place.</p>
+      <p className="muted">Auleno creates a workspace folder in the location you choose. Imported PDFs move with your workspace. Linked originals stay in place.</p>
     </Card>
     {pending && <p role="status" className="muted">{pending === 'move' ? 'Updating workspace location…' : 'Switching workspace…'}</p>}
     {error && <p role="alert" className="exam-attempt-error">{error}</p>}

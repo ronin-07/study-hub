@@ -18,6 +18,7 @@ if (result.status !== 0) process.exit(result.status ?? 1);
 const exportDir = new URL('../desktop-out/', import.meta.url);
 await Promise.all([
   'index.html', 'pdfjs/pdf.worker.min.mjs', 'pdfjs/cmaps', 'pdfjs/iccs',
-  'pdfjs/standard_fonts', 'pdfjs/wasm', 'font-licenses/dm-sans.txt',
-  'font-licenses/manrope.txt',
+  'pdfjs/standard_fonts', 'pdfjs/wasm', 'font-licenses/inter.txt',
+  'font-licenses/manrope.txt', 'brand/auleno-mark.svg', 'brand/auleno-mark-reversed.svg',
+  'brand/auleno-icon.svg', 'brand/apple-touch-icon.png',
 ].map(asset => access(new URL(asset, exportDir))));

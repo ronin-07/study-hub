@@ -29,7 +29,7 @@ async function requestApi(route: string, init: RequestInit) {
   try {
     session = await invoke<string>('desktop_backend');
   } catch (error) {
-    throw new Error(typeof error === 'string' ? error : 'Study Hub could not start its local workspace.');
+    throw new Error(typeof error === 'string' ? error : 'Auleno could not start its local workspace.');
   }
   init.signal?.throwIfAborted();
   const headers = new Headers(init.headers);
