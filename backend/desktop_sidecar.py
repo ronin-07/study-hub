@@ -25,6 +25,9 @@ def serve(data_dir: Path, token: str, picker_token: str, smoke: bool) -> None:
     with socket.socket() as listener:
         if os.name == 'nt':
             listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        else:
+            # Allow an immediate relaunch while closed loopback connections expire.
+            listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             listener.bind((HOST, PORT))
         except OSError as error:
