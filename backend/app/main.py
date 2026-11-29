@@ -389,6 +389,8 @@ def create_resource_in_workspace(tx, value: Resource, *, skip_identical=False):
 
 @app.post('/api/resources', response_model=Resource, status_code=201)
 def add_resource(value: Resource, user: User = Depends(current_user)):
+    if value.source == 'local':
+        raise HTTPException(422, 'Use the desktop file picker to add a local PDF')
     try:
         return app_store.workspace_atomic(user.uid, lambda tx: create_resource_in_workspace(tx, value)[0])
     except DocumentAlreadyExists:
@@ -549,7 +551,7 @@ def update_reading_position(identifier: str, value: ReadingPosition, user: User 
 @app.get('/api/resources/{identifier}/pdf-marks', response_model=list[PdfPageMark])
 def get_pdf_marks(identifier: str, user: User = Depends(current_user)):
     entry = app_store.get(user.uid, 'resources', identifier)
-    if not entry or entry.get('source') != 'drive' or not entry.get('drive_file_id'):
+    if not entry or not (entry.get('source') == 'local' or entry.get('source') == 'drive' and entry.get('drive_file_id')):
         raise HTTPException(404, 'Linked PDF not found')
     return entry.get('pdf_marks', [])
 
@@ -558,7 +560,7 @@ def get_pdf_marks(identifier: str, user: User = Depends(current_user)):
 def update_pdf_mark(identifier: str, value: PdfPageMark, user: User = Depends(current_user)):
     def operation(tx):
         entry = tx.get('resources', identifier)
-        if not entry or entry.get('source') != 'drive' or not entry.get('drive_file_id'):
+        if not entry or not (entry.get('source') == 'local' or entry.get('source') == 'drive' and entry.get('drive_file_id')):
             raise HTTPException(404, 'Linked PDF not found')
         previous = next((mark for mark in entry.get('pdf_marks', []) if mark['page'] == value.page), {})
         updated = PdfPageMark.model_validate({**previous, **value.model_dump(exclude_unset=True)})

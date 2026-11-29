@@ -1,0 +1,6 @@
+-c requirements.txt
+fastapi
+uvicorn
+httpx
+cryptography
+pyinstaller==6.22.3

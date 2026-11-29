@@ -148,7 +148,8 @@ class Resource(BaseDocument):
     week_number: int | None = Field(default=None, ge=1, le=30)  # None = shared Course Library.
     title: str = Field(min_length=1, max_length=240)
     kind: Literal['slides', 'annotated', 'handwritten', 'textbook', 'exam_paper', 'exam_solution', 'other'] = 'other'
-    source: Literal['drive', 'dtu', 'link']
+    source: Literal['drive', 'dtu', 'link', 'local']
+    local_mode: Literal['link', 'copy'] | None = Field(default=None, exclude_if=lambda value: value is None)
     url: HttpUrl | None = None
     drive_file_id: str | None = Field(default=None, pattern=r'^[A-Za-z0-9_-]{5,200}$')
     item_id: str | None = None
@@ -182,7 +183,12 @@ class Resource(BaseDocument):
             raise ValueError('End page cannot precede start page')
         if self.source == 'drive' and not self.drive_file_id:
             raise ValueError('A Drive resource requires a Google Drive file ID')
-        if self.source != 'drive' and not self.url:
+        if self.source == 'local':
+            if not self.local_mode or self.url or self.drive_file_id:
+                raise ValueError('A local PDF requires a storage mode')
+        elif self.local_mode:
+            raise ValueError('Only local PDFs have a storage mode')
+        if self.source in ('dtu', 'link') and not self.url:
             raise ValueError('A link resource needs an HTTP(S) URL')
         return self
 

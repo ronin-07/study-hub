@@ -1,4 +1,5 @@
 'use client';
+import { desktopBuild } from '@/lib/desktop';
 
 import {useEffect,useId,useRef,useState,type CSSProperties,type FormEvent} from 'react';
 import type {User} from 'firebase/auth';
@@ -212,7 +213,7 @@ export function ExamPapers({papers,solutions,editResource,removeResource,addSolu
 
   return <div className="planner-exam-collection">
     <Card className="planner-exam-papers">
-      <SectionTitle title="Past exam papers" aside={!readOnly&&<button className="btn primary small" disabled={busy} onClick={browseDrive}><Cloud size={15} aria-hidden="true"/> Link through Drive</button>}/>
+      <SectionTitle title="Past exam papers" aside={!readOnly&&<button className="btn primary small" disabled={busy} onClick={browseDrive}><Cloud size={15} aria-hidden="true"/> {desktopBuild?'Add a local PDF':'Link through Drive'}</button>}/>
       <p className="planner-study-hint">{papers.length} {papers.length===1?'paper':'papers'} · {solutions.length-unpaired.length} paired {solutions.length-unpaired.length===1?'solution':'solutions'}</p>
       {papers.length>0&&<>
         <div className="exam-papers-toolbar">
@@ -321,7 +322,7 @@ export function ExamPapers({papers,solutions,editResource,removeResource,addSolu
               {candidates.length>0&&<button className="btn primary full" disabled={!candidates.some(c=>c.resource.id===solutionId)}>{busy?'Pairing…':'Pair selected solution'}</button>}
             </fieldset>
           </form>
-          <button className="btn secondary full" disabled={busy||readOnly} onClick={()=>{close();addSolution(paper);}}><Cloud size={15} aria-hidden="true"/> Link a new solution through Drive</button>
+          <button className="btn secondary full" disabled={busy||readOnly} onClick={()=>{close();addSolution(paper);}}><Cloud size={15} aria-hidden="true"/> {desktopBuild?'Add a local solution PDF':'Link a new solution through Drive'}</button>
         </>)}
         {mode==='practice'&&(activeFocus?<>
           <p role="status">A Focus session is already running or paused. Finish or discard it before starting a practice timer.</p>

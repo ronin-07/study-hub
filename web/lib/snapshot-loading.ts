@@ -75,9 +75,14 @@ export function createSnapshotCoordinator() {
   };
 }
 
-export function describeSnapshotFailure(error: unknown): SnapshotLoadProblem {
+export function describeSnapshotFailure(error: unknown, desktop = false): SnapshotLoadProblem {
   const status = responseStatus(error);
   const http = error && typeof error === 'object' ? (error as HttpFailure) : {};
+  if (desktop) return {
+    title: 'Could not open your local Study Hub workspace',
+    description: 'Choose Retry loading to reconnect to your workspace.',
+    diagnostics: typeof http.message === 'string' ? http.message : 'The local backend did not respond.',
+  };
   const requestId = typeof http.requestId === 'string' && /^[\w.-]{1,120}$/.test(http.requestId)
     ? ` · Request ${http.requestId}` : '';
   const diagnostics = status !== null ? `Snapshot API: HTTP ${status}${requestId}`

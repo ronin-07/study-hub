@@ -8,7 +8,8 @@ import {
   Library, ListChecks, ListFilter, LoaderCircle, NotebookPen, Pencil, Plus, RotateCcw, Timer, Trash2, Unlink, X
 } from 'lucide-react';
 import { api } from '@/lib/api';
-import {activityReferenceGroups,activityResources,availableExamPapers,isExamResource} from '@/lib/resource-links';
+import { desktopBuild } from '@/lib/desktop';
+import {activityReferenceGroups,activityResources,availableExamPapers,isExamResource,resourcePdfId} from '@/lib/resource-links';
 import { ResourceRemovalDialog } from '@/components/resource-removal-dialog';
 import { CourseDeletionDialog } from '@/components/course-deletion-dialog';
 import { ExamHero, ExamPapers } from '@/components/exam-prep';
@@ -387,17 +388,17 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
     await run(() => api(`/api/items/${i.id}`,user,{method:'DELETE'}),{collection:'items',deleteId:i.id},
       {title:'Activity removed',detail:i.title});
   };
-  const sourceLabel=(r:Resource)=>r.source==='drive'?'Goodnotes / Google Drive':r.source==='dtu'?'DTU Learn':'Web link';
+  const sourceLabel=(r:Resource)=>r.source==='local'?(r.local_mode==='link'?'Linked original':'Imported copy'):r.source==='drive'?(desktopBuild?'Sample PDF':'Goodnotes / Google Drive'):r.source==='dtu'?'DTU Learn':'Web link';
   const resourceKindLabel=(kind:ResourceKind)=>kind==='exam_paper'?'Previous exam paper':kind==='exam_solution'?'Exam solution':kind==='textbook'?'Textbook':kind==='handwritten'?'Handwritten notes':kind==='annotated'?'Annotated slides':kind==='slides'?'Slides':'Other';
   const resourcePreviewRow = (r:Resource) => <button type="button" className="planner-resource-preview-row" key={r.id} onClick={()=>openResource(r)} title={`Open ${r.title}`}>
     <span className="planner-resource-preview-icon">{r.kind==='textbook'?<BookOpen size={18}/>:r.kind==='handwritten'?<NotebookPen size={18}/>:<FileText size={18}/>}</span>
     <span className="planner-resource-preview-copy"><strong>{r.title}</strong><small>{r.kind==='other'?sourceLabel(r):`${resourceKindLabel(r.kind)} · ${sourceLabel(r)}`}</small></span>
-    {r.source==='drive'?<BookOpen size={15} className="planner-resource-preview-open" aria-hidden="true"/>:<ExternalLink size={14} className="planner-resource-preview-open" aria-hidden="true"/>}
+    {resourcePdfId(r)?<BookOpen size={15} className="planner-resource-preview-open" aria-hidden="true"/>:<ExternalLink size={14} className="planner-resource-preview-open" aria-hidden="true"/>}
   </button>;
   const resourceRow = (r:Resource) => <div className="planner-file-row" key={r.id}>
     <div className="planner-file-symbol">{r.kind==='textbook'?<BookOpen size={19}/>:r.kind==='handwritten'?<NotebookPen size={19}/>:<FileText size={19}/>}</div>
     <div className="planner-file-details"><strong>{r.title}</strong><small>{sourceLabel(r)} · {resourceKindLabel(r.kind)}{r.chapter?` · ${r.chapter}`:''}</small></div>
-    <button type="button" className="icon-btn" title="Open resource" onClick={()=>openResource(r)}>{r.source==='drive'?<BookOpen size={17}/>:<ExternalLink size={17}/>}</button>
+    <button type="button" className="icon-btn" title="Open resource" onClick={()=>openResource(r)}>{resourcePdfId(r)?<BookOpen size={17}/>:<ExternalLink size={17}/>}</button>
     {!isReadOnly&&<button type="button" className="icon-btn" title="Edit resource or move to Course Library" onClick={()=>openResourceForm(r.week_number==null?'course':'week',r)}><Pencil size={15}/></button>}
     {!isReadOnly&&<button type="button" className="icon-btn danger-hover" title="Remove resource" disabled={busy||pendingItems.size>0} onClick={()=>void removeResource(r)}><X size={15}/></button>}
   </div>;
@@ -569,11 +570,11 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
           </div>}
           {workspaceTab==='course-library'&&<Card className="planner-library-panel"><SectionTitle title="Course Library" aside={!isReadOnly&&<button className="btn primary small" onClick={()=>openResourceForm('course')}><Plus size={14}/> Add shared resource</button>}/>
             {shared.length?shared.map(resourceRow):<PhotoEmptyState scene="resources" title="No resources yet" detail="Link your textbooks, slides, and Goodnotes PDFs here." actionLabel={isReadOnly?undefined:'Add resource'} onAction={isReadOnly?undefined:()=>openResourceForm('course')}/>}
-            {!isReadOnly&&<button className="btn secondary full" onClick={()=>openDrive(selected.id,weekNumber,'textbook','course')}><Cloud size={16}/> Browse Goodnotes backups for this course</button>}
+            {!isReadOnly&&<button className="btn secondary full" onClick={()=>openDrive(selected.id,weekNumber,'textbook','course')}>{desktopBuild?<><FolderOpen size={16}/> Add local PDFs</>:<><Cloud size={16}/> Browse Goodnotes backups for this course</>}</button>}
           </Card>}
           {workspaceTab==='week-resources'&&<Card><SectionTitle title={`Week ${weekNumber} resources`} aside={!isReadOnly&&<button className="btn primary small" onClick={()=>openResourceForm('week')}><Plus size={14}/> Add link</button>}/>
             {weekResources.length?weekResources.map(resourceRow):<PhotoEmptyState scene="study" title="No weekly materials" detail="Link lecture slides or annotated PDFs for this week." actionLabel={isReadOnly?undefined:'Add resource'} onAction={isReadOnly?undefined:()=>openResourceForm('week')}/>}
-            {!isReadOnly&&<button className="btn secondary full" onClick={()=>openDrive(selected.id,weekNumber,'annotated','week')}><Cloud size={16}/> Browse Goodnotes backups</button>}
+            {!isReadOnly&&<button className="btn secondary full" onClick={()=>openDrive(selected.id,weekNumber,'annotated','week')}>{desktopBuild?<><FolderOpen size={16}/> Add local PDFs</>:<><Cloud size={16}/> Browse Goodnotes backups</>}</button>}
           </Card>}
           {workspaceTab==='tasks'&&<Card className="planner-course-tasks-card"><SectionTitle title="Course study tasks" aside={!isReadOnly&&<button className="btn primary small" onClick={()=>{openActivityForm();setItemDraft({...itemDraftDefaults,kind:'assignment',is_task:true});}}><Plus size={14}/> Add task</button>}/>
             <p className="planner-course-task-summary">{actionableCourseItems.length} {actionableCourseItems.length===1?'task':'tasks'} · {actionableCourseItems.filter(i=>i.done).length} completed</p>
