@@ -2,7 +2,7 @@ name: Study Hub desktop (5.5B–D)
 
 on:
   push:
-    branches: [feat/desktop-bundled-backend]
+    branches: [feat/desktop-bundled-backend, feat/desktop-workspace-polish]
   workflow_dispatch:
 
 permissions:
@@ -30,6 +30,7 @@ jobs:
       TAURI_BUNDLES: ${{ matrix.bundles }}
       RUSTUP_TOOLCHAIN: '1.100.1'
       NEXT_TELEMETRY_DISABLED: '1'
+      STUDY_HUB_DESKTOP_BETA: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

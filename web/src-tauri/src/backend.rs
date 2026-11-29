@@ -1,5 +1,7 @@
 use std::{
-    env, fs,
+    env,
+    ffi::OsStr,
+    fs::{self, File},
     io::{BufRead, BufReader, Write},
     path::PathBuf,
     process::{Child, Command, Stdio},
@@ -13,6 +15,9 @@ use std::{
 };
 
 pub type SmokeSignal = Sender<Result<(), String>>;
+pub fn beta() -> bool {
+    option_env!("STUDY_HUB_DESKTOP_BETA") == Some("1")
+}
 
 #[derive(Clone)]
 pub struct Credentials {
@@ -23,8 +28,14 @@ pub struct Credentials {
 pub struct Backend {
     data_dir: PathBuf,
     smoke: Option<SmokeSignal>,
-    child: Mutex<Option<BackendProcess>>,
+    local: Mutex<LocalBackend>,
     closing: AtomicBool,
+}
+
+#[derive(Default)]
+struct LocalBackend {
+    child: Option<BackendProcess>,
+    workspace_lock: Option<File>,
 }
 
 impl Backend {
@@ -32,24 +43,38 @@ impl Backend {
         Self {
             data_dir,
             smoke,
-            child: Mutex::new(None),
+            local: Mutex::new(LocalBackend::default()),
             closing: AtomicBool::new(false),
         }
     }
 
-    pub fn directory(&self) -> &std::path::Path {
-        &self.data_dir
-    }
-
-    pub fn session(&self) -> Result<Credentials, String> {
-        let mut child = self
-            .child
-            .lock()
-            .map_err(|_| "Local API state is unavailable.")?;
+    fn open_workspace(&self, local: &mut LocalBackend) -> Result<(), String> {
         if self.closing.load(Ordering::Acquire) {
             return Err("Study Hub is closing.".into());
         }
-        if let Some(process) = child.as_mut() {
+        if local.workspace_lock.is_none() {
+            fs::create_dir_all(&self.data_dir)
+                .map_err(|error| format!("Could not open the local workspace. {error}"))?;
+            let lock = File::options()
+                .write(true)
+                .create(true)
+                .truncate(false)
+                .open(self.data_dir.join("desktop-workspace.lock"))
+                .map_err(|error| error.to_string())?;
+            lock.try_lock()
+                .map_err(|_| "Close the other Study Hub window and try again.")?;
+            local.workspace_lock = Some(lock);
+        }
+        Ok(())
+    }
+
+    pub fn session(&self) -> Result<Credentials, String> {
+        let mut local = self
+            .local
+            .lock()
+            .map_err(|_| "Local API state is unavailable.")?;
+        self.open_workspace(&mut local)?;
+        if let Some(process) = local.child.as_mut() {
             if process
                 .child
                 .try_wait()
@@ -62,7 +87,7 @@ impl Backend {
         match BackendProcess::start(&self.data_dir, self.smoke.clone()) {
             Ok(process) => {
                 let credentials = process.credentials.clone();
-                *child = Some(process);
+                local.child = Some(process);
                 Ok(credentials)
             }
             Err(error) => {
@@ -74,18 +99,60 @@ impl Backend {
         }
     }
 
+    pub fn change_workspace(&self, operation: &str, value: &OsStr) -> Result<(), String> {
+        let mut local = self
+            .local
+            .lock()
+            .map_err(|_| "Local API state is unavailable.")?;
+        self.open_workspace(&mut local)?;
+        if let Some(mut process) = local.child.take() {
+            process.stop()?;
+        }
+        let output = backend_command()?
+            .arg("--data-dir")
+            .arg(&self.data_dir)
+            .arg(operation)
+            .arg(value)
+            .stdin(Stdio::null())
+            .output()
+            .map_err(|error| format!("Could not update the workspace. {error}"))?;
+        if !output.status.success() {
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            return Err(stdout
+                .lines()
+                .find_map(|line| line.strip_prefix("ERROR "))
+                .unwrap_or("The workspace could not be updated.")
+                .to_owned());
+        }
+        Ok(())
+    }
+
     pub fn shutdown(&self) -> Result<(), String> {
         self.closing.store(true, Ordering::Release);
         if let Some(mut process) = self
-            .child
+            .local
             .lock()
             .map_err(|_| "Local API state is unavailable.")?
+            .child
             .take()
         {
             process.stop()?;
         }
         Ok(())
     }
+}
+
+fn backend_command() -> Result<Command, String> {
+    let executable = env::current_exe().map_err(|error| error.to_string())?;
+    let backend_name = format!("studyhub-backend{}", env::consts::EXE_SUFFIX);
+    let mut command = Command::new(executable.with_file_name(backend_name));
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    Ok(command)
 }
 
 struct BackendProcess {
@@ -95,8 +162,6 @@ struct BackendProcess {
 
 impl BackendProcess {
     fn start(data_dir: &std::path::Path, smoke: Option<SmokeSignal>) -> Result<Self, String> {
-        fs::create_dir_all(data_dir)
-            .map_err(|error| format!("Could not open the local workspace. {error}"))?;
         let mut token_bytes = [0; 64];
         getrandom::fill(&mut token_bytes).map_err(|error| error.to_string())?;
         let token: String = token_bytes
@@ -109,9 +174,7 @@ impl BackendProcess {
             picker: picker.to_owned(),
         };
 
-        let executable = env::current_exe().map_err(|error| error.to_string())?;
-        let backend_name = format!("studyhub-backend{}", env::consts::EXE_SUFFIX);
-        let mut command = Command::new(executable.with_file_name(backend_name));
+        let mut command = backend_command()?;
         command
             .arg("--data-dir")
             .arg(data_dir)
@@ -120,12 +183,11 @@ impl BackendProcess {
             .stderr(Stdio::inherit());
         if smoke.is_some() {
             command.arg("--smoke");
-        }
-        #[cfg(windows)]
-        {
-            use std::os::windows::process::CommandExt;
-            const CREATE_NO_WINDOW: u32 = 0x08000000;
-            command.creation_flags(CREATE_NO_WINDOW);
+        } else {
+            command.arg("--managed");
+            if beta() {
+                command.arg("--beta");
+            }
         }
         let child = command
             .spawn()

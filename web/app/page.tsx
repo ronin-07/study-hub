@@ -6,11 +6,15 @@ import type { User } from 'firebase/auth';
 import {
   ArrowLeft, ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2, ChevronDown, Clock3,
   Cloud, ExternalLink, FileText, Folder, GraduationCap, Home, Link2, ListTodo, LoaderCircle, FolderCheck, ScanSearch,
-  Pause, Play, Plus, RotateCcw, Square, Timer, X, Sparkles, Sun, Moon, Target, AlertTriangle, BarChart3, LogOut, PanelLeftClose, PanelLeftOpen, Pencil, Search
+  Pause, Play, Plus, RotateCcw, Square, Timer, X, Sparkles, Sun, Moon, Target, AlertTriangle, BarChart3, LogOut, PanelLeftClose, PanelLeftOpen, Pencil, Search, Settings
 } from 'lucide-react';
 import { api, ApiRequestError, pdfBlob } from '@/lib/api';
-import { desktopBuild, pickDesktopPdfs, type DesktopDestination, type DesktopSetup } from '@/lib/desktop';
-import { DesktopLibrary, DesktopWelcome } from '@/components/desktop-library';
+import {
+  applyDesktopTitleBar, desktopBuild, desktopLibraryId, moveDesktopWorkspace, relinkDesktopPdf,
+  switchDesktopWorkspace, type DesktopDestination, type DesktopSetup, type DesktopWorkspace,
+} from '@/lib/desktop';
+import { DesktopLibrary } from '@/components/desktop-library';
+import { DesktopSettings, DesktopWelcome } from '@/components/desktop-settings';
 import { formatLocalClock, formatLocalDate } from '@/lib/clock';
 import { applyMutation, bulkMutationRows, resourceRemovalRows, resourceDetachRows, preserveWorkspaceChanges, type MutationHint } from '@/lib/snapshot-cache';
 import { createSnapshotCoordinator, describeSnapshotFailure, fetchSnapshotWithRetry, type SnapshotLoadProblem } from '@/lib/snapshot-loading';
@@ -62,12 +66,13 @@ type OpenPdf = StudyPdf & {
 };
 const emptyPdfSession: PdfSession<OpenPdf> = {tabs:[],active:null,split:null,splitFirst:null,splitPercent:50,minimized:false};
 const PDF_FETCH_TIMEOUT_MS = 120_000;
-const pageNames: Record<Tab,string> = {today:'Home', courses:'Study', tasks:'Tasks', calendar:'Calendar', focus:'Focus', library:'Resources'};
+const pageNames: Record<Tab,string> = {today:'Home', courses:'Study', tasks:'Tasks', calendar:'Calendar', focus:'Focus', library:'Resources', settings:'Settings'};
 const tabs: {id:Tab; label:string; icon:typeof Home}[] = [
   {id:'today',label:'Home',icon:Home},{id:'courses',label:'Study',icon:BookOpen},
   {id:'tasks',label:'Tasks',icon:ListTodo},{id:'calendar',label:'Calendar',icon:CalendarDays},
   {id:'focus',label:'Focus',icon:Timer},
-  {id:'library',label:'Resources',icon:Folder}
+  {id:'library',label:'Resources',icon:Folder},
+  ...(desktopBuild?[{id:'settings' as const,label:'Settings',icon:Settings}]:[]),
 ];
 function dateText(d: string|null|undefined) { return d ? formatDate(d) : '—'; }
 export default function Page() {
@@ -85,7 +90,10 @@ export default function Page() {
   const [refreshing,setRefreshing] = useState(false);
   const [snapshotIssue,setSnapshotIssue] = useState<SnapshotLoadProblem|null>(null);
   const [desktopSetup,setDesktopSetup] = useState<DesktopSetup|null>(null);
-  const [desktopDestination,setDesktopDestination] = useState<DesktopDestination>({});
+  const [desktopDestination,setDesktopDestination] = useState<DesktopDestination|null>(null);
+  const [desktopUploading,setDesktopUploading] = useState(false);
+  const [desktopChanging,setDesktopChanging] = useState(false);
+  const desktopChangeRef=useRef(false);
   const [relinking,setRelinking] = useState(false);
   const loadedUserRef=useRef<string|null>(null);
   const [snapshotCoordinator]=useState(createSnapshotCoordinator);
@@ -308,6 +316,10 @@ export default function Page() {
   useEffect(()=>{
     const preference=window.localStorage.getItem('studyhub-theme');
     if(preference==='dark'||preference==='light')setTheme(preference);
+    if(desktopBuild&&sessionStorage.getItem('studyhub-after-workspace-move')){
+      sessionStorage.removeItem('studyhub-after-workspace-move');
+      setTab('settings');
+    }
   },[]);
   const toggleTheme=()=>setTheme(previous=>{const next=previous==='light'?'dark':'light';window.localStorage.setItem('studyhub-theme',next);return next;});
   // Apply the active theme to the document too: iOS Safari can expose the root
@@ -316,6 +328,7 @@ export default function Page() {
     document.documentElement.dataset.studyHubTheme=theme;
     document.documentElement.style.colorScheme=theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#211a28':'#f7f8fc');
+    if(desktopBuild)void applyDesktopTitleBar(theme==='dark').catch(()=>{});
   },[theme]);
   useEffect(()=>{
     try {
@@ -373,6 +386,7 @@ export default function Page() {
     // Do not finish the initial loading state while Firebase is still restoring
     // authentication: otherwise the error screen flashes before the first request.
     if (!authReady) return false;
+    if (desktopChangeRef.current) return false;
     if (useFirebase && !user) {
       snapshotCoordinator.cancel();
       loadedUserRef.current=null;
@@ -398,11 +412,12 @@ export default function Page() {
           setDesktopSetup(setup);
           if (!setup.initialized) return false;
         }
-        const snap=await fetchSnapshotWithRetry(
+        const loaded=await fetchSnapshotWithRetry(
           ()=>api<Snapshot>(`/api/snapshot?compact=true&week_start=${weekStart}`,user,{timeoutMs:15000,signal}),
           undefined,signal,
         );
         if (signal.aborted) return false;
+        const snap=desktopBuild?{...loaded,courses:loaded.courses.filter(course=>course.id!==desktopLibraryId)}:loaded;
         const retained={...changes};
         const pendingItems=new Set(pendingItemsRef.current);
         if(retained.resources!=='all')retained.resources=new Set([...(retained.resources??[]),...pdfBookmarkPendingRef.current.keys(),...pdfBookmarkInFlightRef.current.keys()]);
@@ -688,6 +703,7 @@ export default function Page() {
     if(target==='courses')setCourseLandingItem(null);
     // Sidebar Resources is an independent browser, not an earlier course's linking context.
     linkIntentRef.current=null;
+    if(target==='library'&&desktopBuild)setDesktopDestination(null);
     setTaskForm(false);
     setTab(target);
   };
@@ -1001,6 +1017,28 @@ export default function Page() {
       }
     });
   },[user]);
+  const changeDesktopWorkspace=async(action:()=>Promise<boolean>,returnToSettings=false)=>{
+    if(desktopChangeRef.current)return;
+    desktopChangeRef.current=true;
+    setDesktopChanging(true);
+    try{
+      snapshotCoordinator.cancel();
+      setRefreshing(false);
+      flushPdfBookmark();
+      await pdfBookmarkWriteRef.current;
+      if(await action()){
+        if(returnToSettings)sessionStorage.setItem('studyhub-after-workspace-move','1');
+        window.location.reload();
+      }
+    }finally{
+      desktopChangeRef.current=false;
+      setDesktopChanging(false);
+    }
+  };
+  const openDesktopWorkspace=(workspace:DesktopWorkspace)=>changeDesktopWorkspace(async()=>{
+    await switchDesktopWorkspace(workspace);
+    return true;
+  });
   const cancelPdfOpening=()=>{
     pdfRequestGateRef.current.cancel();pdfPendingRequestRef.current=null;
     setPdfOpening(null);
@@ -1042,7 +1080,7 @@ export default function Page() {
     if(!opening.resourceId||relinking)return;
     setRelinking(true);
     try{
-      const result=await pickDesktopPdfs('link',{},opening.resourceId);
+      const result=await relinkDesktopPdf(opening.resourceId);
       if(result&&pdfRequestGateRef.current.isCurrent(opening.requestId)){
         previewPdf(opening.fileId,opening.title,opening.resourceId,opening.page,opening.context);
       }
@@ -1202,16 +1240,16 @@ export default function Page() {
     if(resourcesActive&&folderBrowserVisible&&!currentFolderLoaded)browseDrive(currentFolder.id);
   },[resourcesActive,folderBrowserVisible,currentFolderLoaded,currentFolder.id,browseDrive]);
 
-  if (desktopBuild&&desktopSetup&&!desktopSetup.initialized) return <DesktopWelcome directory={desktopSetup.data_directory} theme={theme}
-    onSetup={async mode=>{
-      const setup=await api<DesktopSetup>('/api/desktop/setup',null,{method:'POST',body:{mode},timeoutMs:15000});
-      setDesktopSetup(setup);
+  if (desktopBuild&&desktopSetup&&!desktopSetup.initialized) return <DesktopWelcome theme={theme}
+    onSample={desktopSetup.beta?()=>openDesktopWorkspace('sample'):undefined}
+    onSetup={async()=>{
+      await api<DesktopSetup>('/api/desktop/setup',null,{method:'POST',body:{mode:'blank'},timeoutMs:15000});
       await load(true);
     }}/>;
   if (useFirebase&&!authReady) return <div className="boot"><LoaderCircle className="spin"/><p>Checking sign-in…</p></div>;
   if (useFirebase&&!user) return <main className="login-shell"><Card className="login-card"><span className="brand-mark"><GraduationCap/></span><h1>Study Hub</h1><p>Sign in to continue.</p><button className="btn primary" onClick={()=>void signIn()}>Sign in with Google</button></Card></main>;
 
-  return <div className={`app-shell ${theme==='dark'?'theme-dark':''}${sidebarResizing?' sidebar-is-resizing':''}`}>
+  return <><div inert={desktopChanging} className={`app-shell ${theme==='dark'?'theme-dark':''}${sidebarResizing?' sidebar-is-resizing':''}`}>
     <FeedbackToasts messages={feedbackMessages} dismiss={dismissFeedback}/>
     <aside className={'sidebar'+(sidebarCollapsed?' is-collapsed':'')} style={sidebarWidth===null?undefined:{'--sidebar-user-width':`${sidebarWidth}px`} as CSSProperties}>
       <div className="sidebar-header">
@@ -1219,7 +1257,7 @@ export default function Page() {
         <button type="button" className="sidebar-collapse-button" aria-label={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} title={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!sidebarCollapsed} onClick={toggleSidebar}>{sidebarCollapsed?<PanelLeftOpen size={19}/>:<PanelLeftClose size={19}/>}</button>
       </div>
       <div className="nav-label">MY WORKSPACE</div>
-      <nav className="side-nav" aria-label="Main navigation">{tabs.map(t=><button key={t.id} type="button" title={sidebarCollapsed?t.label:undefined} aria-label={t.id==='tasks'&&openTasks.length>0?`${t.label}, ${openTasks.length} incomplete tasks`:t.label} onClick={()=>navigate(t.id)} className={'nav-btn '+(tab===t.id?'current':'')} aria-current={tab===t.id?"page":undefined}><t.icon size={18}/><span className="nav-text">{t.label}</span>{t.id==='tasks'&&openTasks.length>0&&<span className="nav-count" title={`${openTasks.length} incomplete tasks`} aria-hidden="true">{openTasks.length}</span>}</button>)}</nav>
+      <nav className="side-nav" aria-label="Main navigation">{tabs.map(t=><button key={t.id} type="button" title={sidebarCollapsed?t.label:undefined} aria-label={t.id==='tasks'&&openTasks.length>0?`${t.label}, ${openTasks.length} incomplete tasks`:t.label} onClick={()=>navigate(t.id)} disabled={desktopChanging} className={'nav-btn '+(tab===t.id?'current':'')} aria-current={tab===t.id?"page":undefined}><t.icon size={18}/><span className="nav-text">{t.label}</span>{t.id==='tasks'&&openTasks.length>0&&<span className="nav-count" title={`${openTasks.length} incomplete tasks`} aria-hidden="true">{openTasks.length}</span>}</button>)}</nav>
       <div className="sidebar-spacer"/>
       <div className="sidebar-bottom">
         <div className="sidebar-profile">
@@ -1227,7 +1265,7 @@ export default function Page() {
           <ProfileName name={profileName}/>
         </div>
         <div className="sidebar-footer-row">
-          <span className="sidebar-account"><span className="live-dot" aria-hidden="true"/>{useFirebase?'Private workspace':process.env.NEXT_PUBLIC_STUDY_HUB_DESKTOP_BUILD==='1'?'Local workspace':'Local development'}</span>
+          <span className="sidebar-account"><span className="live-dot" aria-hidden="true"/>{useFirebase?'Private workspace':desktopBuild?desktopSetup?.workspace==='sample'?'Sample workspace':'Local workspace':'Local development'}</span>
           {useFirebase&&<button type="button" className="sidebar-signout" title="Sign out" aria-label="Sign out of Study Hub" onClick={()=>void signOutUser()}><LogOut size={15}/><span className="sidebar-signout-label">Sign out</span></button>}
         </div>
       </div>
@@ -1407,10 +1445,14 @@ export default function Page() {
             </div></div>
           </>}
 
+          {tab==='settings'&&desktopBuild&&desktopSetup&&<DesktopSettings setup={desktopSetup}
+            busy={busy||focusBusy||desktopUploading||desktopChanging||relinking||pendingItems.size>0}
+            onSwitch={openDesktopWorkspace}
+            onMove={()=>changeDesktopWorkspace(moveDesktopWorkspace,true)}/>}
           {tab==='library'&&desktopBuild&&desktopSetup&&<DesktopLibrary
-            key={JSON.stringify(desktopDestination)} directory={desktopSetup.data_directory} courses={data.courses}
-            resources={data.resources} destination={desktopDestination} busy={busy||pendingItems.size>0}
-            run={act} onUpdated={()=>load(true)} onOpen={openStudyResource}/>}
+            key={JSON.stringify(desktopDestination)} courses={data.courses}
+            resources={data.resources} destination={desktopDestination} busy={busy||desktopUploading||pendingItems.size>0}
+            run={act} onUpdated={()=>load(true)} onOpen={openStudyResource} onUploading={setDesktopUploading}/>}
           {tab==='library'&&!desktopBuild&&<>
             <div className="page-heading"><div><span className="eyebrow"><Folder size={13}/> CONNECTED MATERIALS</span><h1>Resources</h1><p>Find Goodnotes PDFs and link them to your coursework.</p></div></div>
             <div className="resources-layout">
@@ -1504,7 +1546,7 @@ export default function Page() {
       {bulkReview&&tab==='library'&&<BulkResourceLinker key={bulkFiles.map(f=>f.id).join(',')} files={bulkFiles} data={data} initialCourse={linkCourse} user={user} busy={busy} run={act} onClose={()=>setBulkReview(false)} onSaved={clearBulk}/>}
       {finishReview&&active&&<div className="dialog-backdrop" role="presentation"><div className="dialog focus-review-dialog" role="dialog" aria-modal="true" aria-label="Review focus session"><button className="dialog-close" onClick={()=>setFinishReview(false)} aria-label="Cancel and keep paused"><X size={18}/></button><h2>Review focus session</h2><p>How much of this session was focused study?</p><div className="focus-review-duration"><span>Recorded active time</span><strong>{duration(reviewLimit)}</strong></div><FocusDurationFields seconds={finishSeconds} maximum={reviewLimit} onChange={setFinishSeconds}/><p className="focus-review-help">Adjust for idle time if needed. Maximum: {formatFocusDuration(reviewLimit)}.</p><div className="dialog-actions"><button className="btn secondary" onClick={()=>setFinishReview(false)}>Keep paused</button><button className="btn primary" disabled={focusBusy||active.status!=='paused'||!Number.isInteger(Number(finishSeconds))||Number(finishSeconds)<0||Number(finishSeconds)>reviewLimit} onClick={finish}>{focusBusy?(Number(finishSeconds)===0?'Discarding…':'Saving timer…'):(Number(finishSeconds)===0?'Discard empty session':'Save session')}</button></div></div></div>}
     </div>
-    <nav className="mobile-nav" aria-label="Mobile navigation">{tabs.map(t=><button key={t.id} className={tab===t.id?'current':''} onClick={()=>navigate(t.id)}><t.icon size={19}/><span>{t.label}</span></button>)}</nav>
+    <nav className="mobile-nav" aria-label="Mobile navigation">{tabs.map(t=><button key={t.id} className={tab===t.id?'current':''} disabled={desktopChanging} onClick={()=>navigate(t.id)}><t.icon size={19}/><span>{t.label}</span></button>)}</nav>
     {pdf&&<pdf.Workspace pdf={pdf} session={pdfSession} opening={!!pdfOpening||pdfPickerOpen} items={presentedItems} pendingItems={pendingItems} completingIds={completingIds}
       resource={readerResource} course={readerCourse} resources={data.resources}
       onBrowseCourse={readerCourse&&!readerCourse.archived?()=>{minimizeReading();openCourse(readerCourse.id,pdf.weekNumber,undefined,readerResource&&isExamResource(readerResource.kind)?'exam':'course-library');}:undefined}
@@ -1527,5 +1569,7 @@ export default function Page() {
       local={pdfOpening.fileId.startsWith('local:')} locating={relinking}
       onLocate={pdfOpening.canRelink?()=>void locatePdf(pdfOpening):undefined}
       onRetry={()=>previewPdf(pdfOpening.fileId,pdfOpening.title,pdfOpening.resourceId,pdfOpening.page,pdfOpening.context)}/>}
-  </div>;
+  </div>{desktopChanging&&<div className="desktop-workspace-shield" role="status">
+    <LoaderCircle size={18} className="spin" aria-hidden="true"/> Updating workspace…
+  </div>}</>;
 }

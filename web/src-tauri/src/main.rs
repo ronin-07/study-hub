@@ -2,6 +2,8 @@
 
 mod backend;
 mod local_files;
+mod storage;
+mod title_bar;
 
 use backend::Backend;
 use std::{
@@ -36,8 +38,21 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![desktop_backend, local_files::desktop_pick_pdfs, local_files::desktop_open_data_folder])
+        .invoke_handler(tauri::generate_handler![
+            desktop_backend,
+            local_files::desktop_select_pdfs,
+            local_files::desktop_add_pdfs,
+            local_files::desktop_relink_pdf,
+            storage::desktop_switch_workspace,
+            storage::desktop_move_workspace,
+            title_bar::desktop_title_bar
+        ])
         .setup(move |app| {
+            app.manage(local_files::SelectedPdfs::default());
+            #[cfg(windows)]
+            if let Some(window) = app.get_webview_window("main") {
+                title_bar::apply(&window, true);
+            }
             if let Some(report) = report {
                 let (signal, snapshot) = mpsc::channel();
                 app.manage(Backend::new(report.with_file_name("workspace"), Some(signal)));

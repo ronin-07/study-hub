@@ -76,7 +76,8 @@ def selected_pdf(value: str) -> Path:
 
 class DesktopWorkspace:
     def __init__(self, store, directory: Path, picker_token: str, seed_sample, create_resource,
-                 *, legacy_profile: bool):
+                 *, legacy_profile: bool, beta: bool = False, sample: bool = False,
+                 personal_directory: Path | None = None):
         self.store = store
         self.directory = directory
         self.copies = directory / 'pdfs'
@@ -84,6 +85,9 @@ class DesktopWorkspace:
         self.picker_token = picker_token.encode('ascii')
         self.seed_sample = seed_sample
         self.create_resource = create_resource
+        self.beta = beta
+        self.sample = sample
+        self.personal_directory = personal_directory
         if legacy_profile and not self.status()['initialized']:
             self.store.put(OWNER, SETTINGS, {'id': SETUP_ID, 'mode': 'sample'})
         self.router = APIRouter(prefix='/api/desktop')
@@ -95,9 +99,13 @@ class DesktopWorkspace:
 
     def status(self):
         profile = self.store.get(OWNER, SETTINGS, SETUP_ID)
-        return {'initialized': profile is not None, 'data_directory': str(self.directory)}
+        return {'initialized': profile is not None, 'data_directory': str(self.directory),
+                'personal_directory': str(self.personal_directory or self.directory),
+                'beta': self.beta, 'workspace': 'sample' if self.sample else 'personal'}
 
     def choose_setup(self, choice: SetupChoice):
+        if self.personal_directory is not None and choice.mode == 'sample':
+            raise HTTPException(422, 'Open the sample workspace from Study Hub settings.')
         return self.setup(choice.mode)
 
     def setup(self, mode: str):
