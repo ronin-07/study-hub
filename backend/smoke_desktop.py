@@ -160,7 +160,9 @@ def check_backend(executable: Path, data: Path) -> None:
     (occupied / 'Study Hub Workspace').mkdir(parents=True)
     change('--move-workspace', str(occupied), success=False)
     assert (personal / 'workspace.sqlite3').exists()
-    target = data / 'new location'
+    # Exercise an alternate spelling on every runner, including hosts where
+    # their temporary directory already uses a symlink or a short path.
+    target = occupied / '..' / 'new location'
     target.mkdir()
     change('--move-workspace', str(target))
     assert not (personal / 'workspace.sqlite3').exists()
@@ -177,7 +179,9 @@ def check_backend(executable: Path, data: Path) -> None:
         headers = {'X-Study-Hub-Session': token}
         setup = call('/desktop/setup', headers)
         assert not setup['beta'] and setup['workspace'] == 'personal'
-        assert Path(setup['personal_directory']) == target / 'Study Hub Workspace'
+        actual = Path(setup['personal_directory'])
+        expected = target / 'Study Hub Workspace'
+        assert actual.is_dir() and actual.samefile(expected), (actual, expected)
         assert call(f'/desktop/pdfs/{personal_copy}', headers, raw=True) == edited
         assert call(f'/desktop/pdfs/{personal_link}', headers, raw=True) == edited
         assert any(entry['id'] == personal_copy and entry['last_page'] == 4
