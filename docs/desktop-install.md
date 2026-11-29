@@ -38,6 +38,8 @@ download and unzip the artifact for your platform.
    The picker supports 30 files at a time and 100 MiB per PDF.
    Drop PDFs from Explorer or Finder onto **Resources** and confirm they appear
    in the same review form. Check that the library changes after **Add PDFs**.
+   Drop a PDF on **Home** or **Study**, then return to **Resources**. The drop
+   should leave the page and the PDF selection unchanged.
    Try a non-PDF and check that the previous selection remains available.
    Use the Course menu by mouse and keyboard in both themes.
 5. Close the reader tab and edit or replace the original PDF at the same path.

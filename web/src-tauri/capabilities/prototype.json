@@ -6,6 +6,7 @@
   "permissions": [
     "allow-desktop-backend",
     "allow-desktop-select-pdfs",
+    "allow-desktop-set-pdf-drop-target",
     "allow-desktop-take-pdf-drop",
     "core:event:allow-listen",
     "core:event:allow-unlisten",

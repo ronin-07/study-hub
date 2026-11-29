@@ -42,7 +42,8 @@ export function DesktopLibrary({ courses, resources, destination, busy, canDrop,
   const examPaperId = kind === 'exam_solution' && course && course.id === destination?.courseId
     ? destination?.examPaperId : undefined;
   const blocked = busy || pending !== null;
-  const dropAvailable = canDrop && !blocked && !removing;
+  const isDropTarget = canDrop && !removing;
+  const dropAvailable = isDropTarget && !blocked;
   const noun = selectedFiles.length === 1 ? 'PDF' : 'PDFs';
 
   const select = async (pick: () => Promise<DesktopPdfSelection | null>) => {
@@ -66,18 +67,17 @@ export function DesktopLibrary({ courses, resources, destination, busy, canDrop,
     setDragging(event.type === 'enter' && dropAvailable);
     if (event.type === 'drop' && dropAvailable) {
       setOpen(true);
-      void select(() => takeDesktopPdfDrop(event.id, Boolean(examPaperId)));
+      void select(() => takeDesktopPdfDrop(event.target, event.id, Boolean(examPaperId)));
     }
   });
 
   useEffect(() => {
-    let disposed = false;
-    let unlisten: (() => void) | undefined;
-    void listenDesktopPdfDrops(event => { if (!disposed) onDropEvent(event); })
-      .then(stop => { if (disposed) stop(); else unlisten = stop; })
-      .catch(() => { if (!disposed) setError('Drag and drop is unavailable. Use Select files to add PDFs.'); });
-    return () => { disposed = true; unlisten?.(); };
-  }, []);
+    if (!isDropTarget) return;
+    const controller = new AbortController();
+    void listenDesktopPdfDrops(event => onDropEvent(event), controller.signal)
+      .catch(() => { if (!controller.signal.aborted) setError('Drag and drop is unavailable. Use Select files to add PDFs.'); });
+    return () => controller.abort();
+  }, [isDropTarget]);
 
   const add = async () => {
     if (!selection || !selectedFiles.length || blocked) return;

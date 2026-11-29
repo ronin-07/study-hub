@@ -15,7 +15,8 @@ export type DesktopDestination = {
 };
 export type DesktopPdfMode = 'link' | 'copy';
 export type DesktopPdfSelection = { id: number; names: string[] };
-export type DesktopPdfDrop = { type: 'enter' | 'leave' } | { type: 'drop'; id: number };
+export type DesktopPdfDrop = { type: 'enter' | 'leave'; target: number } | { type: 'drop'; id: number; target: number };
+let nextPdfDropTarget = 0;
 
 async function desktopCommand<T>(command: string, args: Record<string, unknown> = {}) {
   const { invoke } = await import('@tauri-apps/api/core');
@@ -30,13 +31,34 @@ export function selectDesktopPdfs(single: boolean) {
   return desktopCommand<DesktopPdfSelection | null>('desktop_select_pdfs', { single });
 }
 
-export async function listenDesktopPdfDrops(handle: (event: DesktopPdfDrop) => void) {
+export async function listenDesktopPdfDrops(handle: (event: DesktopPdfDrop) => void, signal: AbortSignal) {
   const { listen } = await import('@tauri-apps/api/event');
-  return listen<DesktopPdfDrop>('studyhub-pdf-drop', event => handle(event.payload));
+  const target = ++nextPdfDropTarget;
+  const unlisten = await listen<DesktopPdfDrop>('studyhub-pdf-drop', ({ payload }) => {
+    if (!signal.aborted && payload.target === target) handle(payload);
+  });
+  const stopListening = async () => {
+    try { await unlisten(); } catch { /* The webview may already be closing. */ }
+  };
+  if (signal.aborted) {
+    await stopListening();
+    return;
+  }
+  const disable = () => desktopCommand<void>('desktop_set_pdf_drop_target', { target, enabled: false }).catch(() => {});
+  const stop = () => { void stopListening(); void disable(); };
+  signal.addEventListener('abort', stop, { once: true });
+  try {
+    await desktopCommand<void>('desktop_set_pdf_drop_target', { target, enabled: true });
+    if (signal.aborted) await disable();
+  } catch (error) {
+    signal.removeEventListener('abort', stop);
+    if (!signal.aborted) await stopListening();
+    throw error;
+  }
 }
 
-export function takeDesktopPdfDrop(dropId: number, single: boolean) {
-  return desktopCommand<DesktopPdfSelection>('desktop_take_pdf_drop', { dropId, single });
+export function takeDesktopPdfDrop(target: number, dropId: number, single: boolean) {
+  return desktopCommand<DesktopPdfSelection>('desktop_take_pdf_drop', { target, dropId, single });
 }
 
 export function addDesktopPdfs(selectionId: number, fileIndices: number[], mode: DesktopPdfMode, destination: DesktopDestination) {

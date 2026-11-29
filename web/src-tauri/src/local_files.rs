@@ -6,13 +6,14 @@ use std::{
     sync::Mutex,
     time::Duration,
 };
-use tauri::{DragDropEvent, Emitter, Manager, Webview, WebviewEvent};
+use tauri::{DragDropEvent, Emitter, Manager, Window, WindowEvent};
 use tauri_plugin_dialog::DialogExt;
 
 #[derive(Default)]
 pub struct PdfSelection {
     id: u32,
     paths: Vec<String>,
+    drop_target: Option<u32>,
     drop_id: u32,
     dropped: Option<Vec<PathBuf>>,
 }
@@ -20,6 +21,11 @@ pub struct PdfSelection {
 pub type SelectedPdfs = Mutex<PdfSelection>;
 
 impl PdfSelection {
+    fn set_drop_target(&mut self, target: Option<u32>) {
+        self.drop_target = target;
+        self.dropped = None;
+    }
+
     fn stage(&mut self, paths: Vec<String>) -> Value {
         self.id = self.id.wrapping_add(1);
         let names: Vec<_> = paths
@@ -37,33 +43,69 @@ impl PdfSelection {
     }
 }
 
-pub fn on_pdf_drop(webview: &Webview, event: &WebviewEvent) {
-    if webview.label() != "main" {
+pub fn reset_pdf_drop_target(app: &tauri::AppHandle) {
+    let Some(state) = app.try_state::<SelectedPdfs>() else {
+        return;
+    };
+    let Ok(mut selection) = state.lock() else {
+        return;
+    };
+    selection.set_drop_target(None);
+}
+
+pub fn on_pdf_drop(window: &Window, event: &WindowEvent) {
+    if window.label() != "main" {
         return;
     }
-    let WebviewEvent::DragDrop(event) = event else {
+    let WindowEvent::DragDrop(event) = event else {
         return;
     };
-    let payload = match event {
-        DragDropEvent::Enter { .. } => json!({ "type": "enter" }),
-        DragDropEvent::Leave => json!({ "type": "leave" }),
-        DragDropEvent::Drop { paths, .. } => {
-            let state = webview.state::<SelectedPdfs>();
-            let Ok(mut selection) = state.lock() else {
-                return;
-            };
-            selection.drop_id = selection.drop_id.wrapping_add(1);
-            selection.dropped = Some(paths.clone());
-            json!({ "type": "drop", "id": selection.drop_id })
+    let payload = {
+        let Some(state) = window.try_state::<SelectedPdfs>() else {
+            return;
+        };
+        let Ok(mut selection) = state.lock() else {
+            return;
+        };
+        let Some(target) = selection.drop_target else {
+            return;
+        };
+        match event {
+            DragDropEvent::Enter { .. } => json!({ "type": "enter", "target": target }),
+            DragDropEvent::Leave => json!({ "type": "leave", "target": target }),
+            DragDropEvent::Drop { paths, .. } => {
+                selection.drop_id = selection.drop_id.wrapping_add(1);
+                selection.dropped = Some(paths.clone());
+                json!({ "type": "drop", "id": selection.drop_id, "target": target })
+            }
+            _ => return,
         }
-        _ => return,
     };
-    let _ = webview.emit("studyhub-pdf-drop", payload);
+    let _ = window.emit("studyhub-pdf-drop", payload);
+}
+
+#[tauri::command]
+pub fn desktop_set_pdf_drop_target(
+    app: tauri::AppHandle,
+    target: u32,
+    enabled: bool,
+) -> Result<(), String> {
+    let state = app.state::<SelectedPdfs>();
+    let mut selection = state
+        .lock()
+        .map_err(|_| "Could not change the PDF drop target.")?;
+    if enabled {
+        selection.set_drop_target(Some(target));
+    } else if selection.drop_target == Some(target) {
+        selection.set_drop_target(None);
+    }
+    Ok(())
 }
 
 #[tauri::command]
 pub fn desktop_take_pdf_drop(
     app: tauri::AppHandle,
+    target: u32,
     drop_id: u32,
     single: bool,
 ) -> Result<Value, String> {
@@ -71,8 +113,8 @@ pub fn desktop_take_pdf_drop(
     let mut selection = state
         .lock()
         .map_err(|_| "Could not read the dropped files.")?;
-    if selection.drop_id != drop_id {
-        return Err("Drop the files again to select them.".into());
+    if selection.drop_target != Some(target) || selection.drop_id != drop_id {
+        return Err("Drop the files again on Resources to select them.".into());
     }
     let paths = selection
         .dropped
