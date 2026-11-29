@@ -23,6 +23,8 @@ HOST = '127.0.0.1'
 PORT = 8766
 MAX_PDF_BYTES = 100 * 1024 * 1024
 CLIENT_MARKER = 'prototype-5.5a'
+# The Tauri HTTP plugin supplies the webview origin on native requests.
+DESKTOP_ORIGINS = frozenset({'http://tauri.localhost', 'tauri://localhost'})
 
 
 def validate_pdfs(paths: list[Path]) -> list[Path]:
@@ -86,16 +88,23 @@ def create_app(files: list[Path], scratch: Path, snapshot_read: Event | None = N
     async def gate_local_client(request: Request, call_next):
         path = request.url.path
         if path.startswith('/api/'):
-            # The marker prevents an ordinary browser request. It is not an authentication secret.
-            if request.headers.get('x-study-hub-desktop') != CLIENT_MARKER or 'origin' in request.headers:
+            # Keep the fixture API scoped to the desktop origins and prototype client.
+            if (request.headers.get('x-study-hub-desktop') != CLIENT_MARKER
+                    or request.headers.get('origin') not in DESKTOP_ORIGINS):
+                if snapshot_read is not None and path == '/api/snapshot':
+                    print('The local API rejected the snapshot request: invalid desktop origin or client marker.',
+                          file=sys.stderr)
                 return JSONResponse({'detail': 'Open this workspace from the desktop prototype.'}, status_code=403)
             if path.startswith('/api/drive/') and path != '/api/drive/status' and path not in fixture_routes:
                 return JSONResponse({'detail': 'This prototype serves only its selected PDF fixtures.'}, status_code=404)
         elif path != '/health':
             return JSONResponse({'detail': 'Not found'}, status_code=404)
         response = await call_next(request)
-        if snapshot_read is not None and path == '/api/snapshot' and response.status_code == 200:
-            snapshot_read.set()
+        if snapshot_read is not None and path == '/api/snapshot':
+            if response.status_code == 200:
+                snapshot_read.set()
+            else:
+                print(f'The local API returned HTTP {response.status_code} for the snapshot.', file=sys.stderr)
         return response
 
     @prototype.get('/health')

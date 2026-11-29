@@ -20,16 +20,20 @@ def test_desktop_prototype_workspace_and_pdf_cache(tmp_path):
             root = Path(sys.argv[1])
             reopen = sys.argv[2] == 'reopen'
             files = validate_pdfs([root / 'fixture.pdf'])
-            headers = {'X-Study-Hub-Desktop': CLIENT_MARKER}
+            origin = 'tauri://localhost' if reopen else 'http://tauri.localhost'
+            headers = {'X-Study-Hub-Desktop': CLIENT_MARKER, 'Origin': origin}
             snapshot_read = Event()
             with TestClient(create_app(files, root, snapshot_read), base_url='http://127.0.0.1') as client:
                 assert client.get('/health').json()['profile'] == CLIENT_MARKER
                 assert client.get('/api/snapshot').status_code == 403
+                assert client.get('/api/snapshot', headers={'Origin': origin}).status_code == 403
+                assert client.get('/api/snapshot', headers={'X-Study-Hub-Desktop': CLIENT_MARKER}).status_code == 403
                 assert client.get('/api/snapshot', headers={**headers, 'Origin': 'https://example.org'}).status_code == 403
                 assert client.get('/api/snapshot', headers={**headers, 'Host': 'example.org'}).status_code == 400
                 assert not snapshot_read.is_set()
                 snapshot = client.get('/api/snapshot', headers=headers).json()
                 assert snapshot_read.is_set()
+                assert 'access-control-allow-origin' not in client.get('/api/snapshot', headers=headers).headers
                 assert snapshot['resources'][0]['title'] == 'fixture.pdf'
                 assert client.get('/api/items', headers=headers).json()[0]['done'] == reopen
                 if reopen:
