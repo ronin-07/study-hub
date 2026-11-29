@@ -2,6 +2,8 @@
 from __future__ import annotations
 import json
 import logging
+from collections.abc import Iterator
+from contextlib import closing, contextmanager
 from contextvars import ContextVar
 import os
 import sqlite3
@@ -151,10 +153,12 @@ class SQLiteStore:
               uid TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL, payload TEXT NOT NULL,
               PRIMARY KEY(uid,kind,id))''')
 
-    def connect(self):
-        db = sqlite3.connect(self.path, timeout=15)
-        db.row_factory = sqlite3.Row
-        return db
+    @contextmanager
+    def connect(self) -> Iterator[sqlite3.Connection]:
+        with closing(sqlite3.connect(self.path, timeout=15)) as db:
+            db.row_factory = sqlite3.Row
+            with db:
+                yield db
 
     def list(self, uid: str, kind: str) -> list[dict[str, Any]]:
         with self.lock, self.connect() as db:

@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from uuid import uuid4
 import importlib
+import sqlite3
 
 import pytest
 from fastapi.testclient import TestClient
@@ -43,6 +44,21 @@ def test_multiple_instances_cannot_create_two_active_sessions(tmp_path):
 
     # The guard is per user, not global across every account.
     stores[0].start_focus_atomic('other-user', {'id': 'new', 'status': 'running', 'started_at': 100})
+
+
+def test_sqlite_releases_database_after_transaction(tmp_path):
+    database = tmp_path / 'close.sqlite3'
+    store = SQLiteStore(str(database))
+
+    with store.connect() as db:
+        db.execute('INSERT INTO documents VALUES (?,?,?,?)',
+                   ('local-owner', 'items', 'fixture', '{"id":"fixture"}'))
+
+    # Retain the connection reference to ensure cleanup doesn't rely on GC.
+    with pytest.raises(sqlite3.ProgrammingError, match='closed database'):
+        db.execute('SELECT 1')
+    assert store.get('local-owner', 'items', 'fixture') == {'id': 'fixture'}
+    database.unlink()
 
 
 def test_focus_transitions_release_guard_and_exclude_pauses(client, monkeypatch):
