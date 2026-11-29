@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { BookOpen, FolderInput, LoaderCircle } from 'lucide-react';
+import { FolderInput, LoaderCircle } from 'lucide-react';
 import { Card, SectionTitle } from '@/components/common';
+import { StudyHubMark } from '@/components/study-hub-mark';
+import { studyHubBrand } from '@/lib/brand';
 import type { DesktopSetup, DesktopWorkspace } from '@/lib/desktop';
 
 export function DesktopWelcome({ theme, onSetup, onSample }: {
@@ -21,8 +23,8 @@ export function DesktopWelcome({ theme, onSetup, onSample }: {
 
   return <main className={`app-shell theme-${theme} desktop-welcome`}>
     <Card className="desktop-welcome-card">
-      <span className="brand-mark"><BookOpen size={22} aria-hidden="true"/></span>
-      <h1>Welcome to Study Hub</h1>
+      <StudyHubMark size={22}/>
+      <h1>Welcome to {studyHubBrand.name}</h1>
       <p>Your courses, tasks, and PDFs are available offline on this device.</p>
       {error && <p role="alert" className="exam-attempt-error">{error}</p>}
       <div className="desktop-storage-actions">

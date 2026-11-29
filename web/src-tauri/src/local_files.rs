@@ -1,17 +1,108 @@
 use crate::backend::Backend;
 use serde::Deserialize;
 use serde_json::{json, Value};
-use std::{path::Path, sync::Mutex, time::Duration};
-use tauri::Manager;
+use std::{
+    path::{Path, PathBuf},
+    sync::Mutex,
+    time::Duration,
+};
+use tauri::{DragDropEvent, Emitter, Manager, Webview, WebviewEvent};
 use tauri_plugin_dialog::DialogExt;
 
 #[derive(Default)]
 pub struct PdfSelection {
     id: u32,
     paths: Vec<String>,
+    drop_id: u32,
+    dropped: Option<Vec<PathBuf>>,
 }
 
 pub type SelectedPdfs = Mutex<PdfSelection>;
+
+impl PdfSelection {
+    fn stage(&mut self, paths: Vec<String>) -> Value {
+        self.id = self.id.wrapping_add(1);
+        let names: Vec<_> = paths
+            .iter()
+            .map(|path| {
+                Path::new(path)
+                    .file_name()
+                    .and_then(|name| name.to_str())
+                    .unwrap_or("Selected PDF")
+            })
+            .collect();
+        let result = json!({ "id": self.id, "names": names });
+        self.paths = paths;
+        result
+    }
+}
+
+pub fn on_pdf_drop(webview: &Webview, event: &WebviewEvent) {
+    if webview.label() != "main" {
+        return;
+    }
+    let WebviewEvent::DragDrop(event) = event else {
+        return;
+    };
+    let payload = match event {
+        DragDropEvent::Enter { .. } => json!({ "type": "enter" }),
+        DragDropEvent::Leave => json!({ "type": "leave" }),
+        DragDropEvent::Drop { paths, .. } => {
+            let state = webview.state::<SelectedPdfs>();
+            let Ok(mut selection) = state.lock() else {
+                return;
+            };
+            selection.drop_id = selection.drop_id.wrapping_add(1);
+            selection.dropped = Some(paths.clone());
+            json!({ "type": "drop", "id": selection.drop_id })
+        }
+        _ => return,
+    };
+    let _ = webview.emit("studyhub-pdf-drop", payload);
+}
+
+#[tauri::command]
+pub fn desktop_take_pdf_drop(
+    app: tauri::AppHandle,
+    drop_id: u32,
+    single: bool,
+) -> Result<Value, String> {
+    let state = app.state::<SelectedPdfs>();
+    let mut selection = state
+        .lock()
+        .map_err(|_| "Could not read the dropped files.")?;
+    if selection.drop_id != drop_id {
+        return Err("Drop the files again to select them.".into());
+    }
+    let paths = selection
+        .dropped
+        .take()
+        .ok_or("Drop the files again to select them.")?;
+    if single && paths.len() != 1 {
+        return Err("Choose one solution PDF for this exam paper.".into());
+    }
+    if paths.len() > 30 {
+        return Err("Choose up to 30 PDFs at a time.".into());
+    }
+    if paths.is_empty()
+        || paths.iter().any(|path| {
+            !path
+                .extension()
+                .is_some_and(|extension| extension.eq_ignore_ascii_case("pdf"))
+        })
+    {
+        return Err("Drop PDF files only.".into());
+    }
+    let paths = paths
+        .into_iter()
+        .map(|path| {
+            path.into_os_string()
+                .into_string()
+                .map_err(|_| "The PDF name could not be read.")
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(selection.stage(paths))
+}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -68,23 +159,11 @@ pub async fn desktop_select_pdfs(
     let Some(paths) = pick(app.clone(), single.then_some("Choose the solution PDF")).await? else {
         return Ok(None);
     };
-    let names: Vec<_> = paths
-        .iter()
-        .map(|path| {
-            Path::new(path)
-                .file_name()
-                .and_then(|name| name.to_str())
-                .unwrap_or("Selected PDF")
-        })
-        .collect();
     let state = app.state::<SelectedPdfs>();
     let mut selection = state
         .lock()
         .map_err(|_| "Could not read the file selection.")?;
-    selection.id = selection.id.wrapping_add(1);
-    let result = json!({ "id": selection.id, "names": names });
-    selection.paths = paths;
-    Ok(Some(result))
+    Ok(Some(selection.stage(paths)))
 }
 
 #[tauri::command]

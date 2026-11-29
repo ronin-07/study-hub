@@ -36,6 +36,10 @@ download and unzip the artifact for your platform.
    Repeat with **Import a copy** and one of the same originals. Use the
    **All PDFs**, **My PDFs**, and course filters to check where they landed.
    The picker supports 30 files at a time and 100 MiB per PDF.
+   Drop PDFs from Explorer or Finder onto **Resources** and confirm they appear
+   in the same review form. Check that the library changes after **Add PDFs**.
+   Try a non-PDF and check that the previous selection remains available.
+   Use the Course menu by mouse and keyboard in both themes.
 5. Close the reader tab and edit or replace the original PDF at the same path.
    Reopen the linked PDF to see the change. Open the imported copy and confirm
    it still has the earlier contents. Move the original, reopen its link, and

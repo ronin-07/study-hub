@@ -9,6 +9,7 @@ Historical version families below are reconstructed from prior engineering notes
 - Recognize lecture/week filename shorthand and unique course-title acronyms when suggesting PDF destinations; review is still required.
 
 ### Changed
+- Share the Resources library and PDF destination controls across web and desktop. Desktop supports dropping local PDFs into the same review flow as the file picker.
 - Enable bounded weekly Dependabot version-update PRs for npm, pip and GitHub Actions; retain manual review, CI and Preview gates, and separate security-update settings. Routine npm/pip major upgrades remain deliberate.
 - Separate Python runtime and development dependency inputs and generated locks; CI installs the locked dependencies and no longer installs unpinned test or audit tools separately. Validate generated locks on Windows and Linux before release.
 - Standardize development, CI and hosted runtime targets on Node.js 24 LTS and Python 3.12; configure CI dependency download caching and runtime reporting. Target-runtime regression and deployment verification required before release.

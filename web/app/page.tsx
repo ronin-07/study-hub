@@ -15,6 +15,7 @@ import {
 } from '@/lib/desktop';
 import { DesktopLibrary } from '@/components/desktop-library';
 import { DesktopSettings, DesktopWelcome } from '@/components/desktop-settings';
+import { ResourceAssignmentFields, ResourceLibrary, ResourcesView } from '@/components/resources-view';
 import { formatLocalClock, formatLocalDate } from '@/lib/clock';
 import { applyMutation, bulkMutationRows, resourceRemovalRows, resourceDetachRows, preserveWorkspaceChanges, type MutationHint } from '@/lib/snapshot-cache';
 import { createSnapshotCoordinator, describeSnapshotFailure, fetchSnapshotWithRetry, type SnapshotLoadProblem } from '@/lib/snapshot-loading';
@@ -26,6 +27,8 @@ import { createPdfRequestGate, createPdfSessionCache } from '@/lib/pdf-preview';
 import { applyPdfMark, maxPdfPage, maxPdfTabBytes, maxPdfTabs, normalizePdfZoom, placePdf, readLocalPdf, readPdfZoom, removePdf, savePdfZoom, selectPdf, setPdfSplit, writeLocalPdf, type PdfMarkChange, type PdfSession, type StudyPdf } from '@/lib/pdf-study';
 import type { PdfPageMark } from '@/lib/types';
 import { ProfileName } from '@/components/profile-name';
+import { StudyHubMark } from '@/components/study-hub-mark';
+import { studyHubBrand } from '@/lib/brand';
 import { upcomingExams, examCountdown } from '@/lib/exam-prep';
 import { CoursePlanner } from '@/components/course-planner';
 import { ProgressTrack, ProgressValue } from '@/components/progress-motion';
@@ -236,6 +239,7 @@ export default function Page() {
   const [scanBusy,setScanBusy] = useState(false);
   const scanBusyRef = useRef(false);
   const [indexFilter,setIndexFilter] = useState<IndexedPdfFilter>('unlinked');
+  const [resourceCourseFilter,setResourceCourseFilter] = useState('');
   const [indexSearch,setIndexSearch] = useState('');
   const [selectedPdfId,setSelectedPdfId] = useState<string|null>(null);
   const linkIntentRef=useRef<{courseId:string;week:number;scope:'course'|'week';kind:Resource['kind'];paperId?:string}|null>(null);
@@ -327,7 +331,7 @@ export default function Page() {
   useEffect(()=>{
     document.documentElement.dataset.studyHubTheme=theme;
     document.documentElement.style.colorScheme=theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme==='dark'?'#211a28':'#f7f8fc');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',studyHubBrand.themeColor[theme]);
     if(desktopBuild)void applyDesktopTitleBar(theme==='dark').catch(()=>{});
   },[theme]);
   useEffect(()=>{
@@ -1247,13 +1251,13 @@ export default function Page() {
       await load(true);
     }}/>;
   if (useFirebase&&!authReady) return <div className="boot"><LoaderCircle className="spin"/><p>Checking sign-in…</p></div>;
-  if (useFirebase&&!user) return <main className="login-shell"><Card className="login-card"><span className="brand-mark"><GraduationCap/></span><h1>Study Hub</h1><p>Sign in to continue.</p><button className="btn primary" onClick={()=>void signIn()}>Sign in with Google</button></Card></main>;
+  if (useFirebase&&!user) return <main className="login-shell"><Card className="login-card"><StudyHubMark size={24} variant="cap"/><h1>{studyHubBrand.name}</h1><p>Sign in to continue.</p><button className="btn primary" onClick={()=>void signIn()}>Sign in with Google</button></Card></main>;
 
   return <><div inert={desktopChanging} className={`app-shell ${theme==='dark'?'theme-dark':''}${sidebarResizing?' sidebar-is-resizing':''}`}>
     <FeedbackToasts messages={feedbackMessages} dismiss={dismissFeedback}/>
     <aside className={'sidebar'+(sidebarCollapsed?' is-collapsed':'')} style={sidebarWidth===null?undefined:{'--sidebar-user-width':`${sidebarWidth}px`} as CSSProperties}>
       <div className="sidebar-header">
-        <div className="brand"><span className="brand-mark"><BookOpen size={21}/></span><div className="sidebar-brand-copy"><strong>Study Hub</strong><small>DTU</small></div></div>
+        <div className="brand"><StudyHubMark/><div className="sidebar-brand-copy"><strong>{studyHubBrand.name}</strong><small>DTU</small></div></div>
         <button type="button" className="sidebar-collapse-button" aria-label={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} title={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!sidebarCollapsed} onClick={toggleSidebar}>{sidebarCollapsed?<PanelLeftOpen size={19}/>:<PanelLeftClose size={19}/>}</button>
       </div>
       <div className="nav-label">MY WORKSPACE</div>
@@ -1272,7 +1276,7 @@ export default function Page() {
       {!sidebarCollapsed&&<div className="sidebar-resize-handle" role="separator" aria-label="Resize sidebar" aria-orientation="vertical" aria-valuemin={205} aria-valuemax={340} aria-valuenow={sidebarWidth??252} aria-valuetext={sidebarWidth===null?"Default width":`${sidebarWidth} pixels`} tabIndex={0} title="Drag to resize sidebar · double-click to reset" onPointerDown={onSidebarPointerDown} onPointerMove={onSidebarPointerMove} onPointerUp={onSidebarPointerEnd} onPointerCancel={onSidebarPointerEnd} onLostPointerCapture={()=>{sidebarDragRef.current=null;setSidebarResizing(false);}} onKeyDown={onSidebarResizeKey} onDoubleClick={()=>saveSidebarWidth(null)}/>}
     </aside>
     <div className="main-area">
-      <header className={'topbar'+(tab==='today'?' dashboard-topbar':'')}><div className="mobile-topbar-brand"><BookOpen size={19} aria-hidden="true"/><span>Study Hub</span></div><div className="breadcrumb"><Sparkles size={16} aria-hidden="true"/> STUDY HUB <span>/</span> <strong>{pageNames[tab]}</strong></div><div className="topbar-right">
+      <header className={'topbar'+(tab==='today'?' dashboard-topbar':'')}><div className="mobile-topbar-brand"><StudyHubMark size={19} plain/><span>{studyHubBrand.name}</span></div><div className="breadcrumb"><Sparkles size={16} aria-hidden="true"/> {studyHubBrand.name.toUpperCase()} <span>/</span> <strong>{pageNames[tab]}</strong></div><div className="topbar-right">
           <span className="topbar-datetime"><span className="topbar-date-section"><CalendarDays size={15} aria-hidden="true"/>{dateLabel}</span><span className="topbar-datetime-divider" aria-hidden="true"/><span title="Your local time (24-hour clock)" aria-label={`Local time ${timeLabel}`}><Clock3 size={15} aria-hidden="true"/><time dateTime={clockReady?new Date(now*1000).toISOString():undefined}>{timeLabel}</time></span></span>
           <div className="topbar-focus-wrap" ref={quickFocusRef}>
             {active?<>
@@ -1452,9 +1456,9 @@ export default function Page() {
           {tab==='library'&&desktopBuild&&desktopSetup&&<DesktopLibrary
             key={JSON.stringify(desktopDestination)} courses={data.courses}
             resources={data.resources} destination={desktopDestination} busy={busy||desktopUploading||pendingItems.size>0}
+            canDrop={!pdfOpening&&!pdfPickerOpen&&(!pdf||pdfSession.minimized)&&!desktopChanging}
             run={act} onUpdated={()=>load(true)} onOpen={openStudyResource} onUploading={setDesktopUploading}/>}
-          {tab==='library'&&!desktopBuild&&<>
-            <div className="page-heading"><div><span className="eyebrow"><Folder size={13}/> CONNECTED MATERIALS</span><h1>Resources</h1><p>Find Goodnotes PDFs and link them to your coursework.</p></div></div>
+          {tab==='library'&&!desktopBuild&&<ResourcesView>
             <div className="resources-layout">
               <div className="stack resources-list-column">
                 {driveStatusState==='ready'&&!drive.connected&&data.resources.length===0&&<PhotoEmptyState compact scene="resources" title="No resources yet" detail="Link slides, books, and notes from your courses." actionLabel="Open Study" onAction={()=>navigate('courses')}/>}
@@ -1528,10 +1532,11 @@ export default function Page() {
                   <div className="resources-selected-file"><FileText size={18}/><div><strong title={selectedPdf.name}>{selectedPdf.name}</strong><small>Selected PDF · {selectedIndexed?.path||'Drive folder'}</small></div><button className="icon-btn" aria-label="Clear selected PDF" onClick={()=>setSelectedPdfId(null)}><X size={16}/></button></div>
                     {resourceLinks.has(selectedPdf.id) ? <div className="subtle-notice">This PDF is already linked. Open it from its course resources or Exam Prep, or select another document.</div>:<>
                     {selectedPdfSuggestion&&<div className="resources-match-context"><Sparkles size={16}/><div><strong>Suggested: {selectedPdfSuggestion.course_code} · Week {selectedPdfSuggestion.week_number}</strong><small>{selectedPdfSuggestion.confidence} confidence · Review before linking</small></div></div>}
-                    <FormRow label="Course"><select value={linkCourse} onChange={e=>{setLinkCourse(e.target.value);setLinkWeek(1);setLinkItem('');setLinkPaper('');}}><option value="">Select course</option>{data.courses.filter(c=>!c.archived).map(c=><option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}</select></FormRow>
-                    <FormRow label="Resource belongs to">{isExamResource(linkKind)?<input value="Exam Prep" readOnly/>:<select value={linkScope} onChange={e=>setLinkScope(e.target.value as 'course'|'week')}><option value="course">Course Library (all weeks)</option><option value="week">One teaching week</option></select>}</FormRow>
-                    {linkScope==='week'&&!isExamResource(linkKind)&&<FormRow label="Week"><select value={linkWeek} onChange={e=>{setLinkWeek(Number(e.target.value));setLinkItem('');}}>{Array.from({length:data.courses.find(c=>c.id===linkCourse)?.week_count||13},(_,n)=><option key={n+1} value={n+1}>Week {n+1}</option>)}</select></FormRow>}
-                    <FormRow label="Material type"><select value={linkKind} onChange={e=>{setLinkKind(e.target.value as Resource['kind']);setLinkPaper('');}}>{(['handwritten','annotated','slides','textbook','exam_paper','exam_solution','other'] as const).map(k=><option key={k} value={k}>{k==='handwritten'?'Handwritten notes':k==='annotated'?'Annotated slides':k==='slides'?'Original slides':k==='textbook'?'Textbook':k==='exam_paper'?'Previous exam paper':k==='exam_solution'?'Exam solution':'Other'}</option>)}</select></FormRow>
+                    <ResourceAssignmentFields courses={data.courses} courseId={linkCourse}
+                      week={linkScope==='week'?linkWeek:0} kind={linkKind}
+                      onCourse={id=>{setLinkCourse(id);setLinkWeek(1);setLinkItem('');setLinkPaper('');}}
+                      onWeek={week=>{setLinkScope(week?'week':'course');if(week)setLinkWeek(week);setLinkItem('');}}
+                      onKind={kind=>{setLinkKind(kind);setLinkPaper('');}}/>
                     {linkScope==='week'&&!isExamResource(linkKind)&&<FormRow label="Attach to study item (optional)"><select value={linkItem} onChange={e=>setLinkItem(e.target.value)}><option value="">Entire week</option>{data.items.filter(i=>i.course_id===linkCourse&&i.week_number===linkWeek).map(i=><option key={i.id} value={i.id}>{i.title}</option>)}</select></FormRow>}
                     {linkKind==='exam_solution'&&<FormRow label="Corresponding question paper"><select value={linkPaper} onChange={e=>setLinkPaper(e.target.value)}><option value="">Link question paper later</option>{unavailableLinkPaper&&<option value={linkPaper} disabled>Selected paper unavailable</option>}{linkPaperOptions.map(r=><option key={r.id} value={r.id}>{r.title}</option>)}</select></FormRow>}
                     <button className="btn primary full" disabled={!linkCourse||busy||!!linkingFileId||unavailableLinkPaper} aria-busy={linkingFileId===selectedPdf.id} onClick={()=>linkDriveFile(selectedPdf)}>{linkingFileId===selectedPdf.id?<LoaderCircle size={16} className="spin"/>:<Link2 size={16}/>} {linkingFileId===selectedPdf.id?'Linking…':'Confirm link'}</button>
@@ -1540,7 +1545,9 @@ export default function Page() {
                 </>}
               </Card></div>
             </div>
-          </>}
+            <ResourceLibrary courses={data.courses} resources={data.resources} selection={resourceCourseFilter}
+              onFilter={setResourceCourseFilter} onOpen={openStudyResource}/>
+          </ResourcesView>}
         </>}
       </main>
       {bulkReview&&tab==='library'&&<BulkResourceLinker key={bulkFiles.map(f=>f.id).join(',')} files={bulkFiles} data={data} initialCourse={linkCourse} user={user} busy={busy} run={act} onClose={()=>setBulkReview(false)} onSaved={clearBulk}/>}

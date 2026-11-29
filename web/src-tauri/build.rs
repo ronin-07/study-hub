@@ -3,6 +3,7 @@ fn main() {
         tauri_build::AppManifest::new().commands(&[
             "desktop_backend",
             "desktop_select_pdfs",
+            "desktop_take_pdf_drop",
             "desktop_add_pdfs",
             "desktop_relink_pdf",
             "desktop_switch_workspace",

@@ -13,6 +13,8 @@ Study Hub is currently private and owner-authorized in hosted mode. Work with sy
 
 Keep sage-green accents, responsive layouts, predictable filtering, feedback and keyboard/reduced-motion support. Report vulnerabilities privately via [SECURITY.md](SECURITY.md).
 
+Use the shared buttons, menus, and theme variables for web and desktop controls. Check new UI in both themes and use the shared Resources components for library filters and PDF assignment. Brand changes to the shared name, metadata, and mark live in `web/lib/brand.ts` and `web/components/study-hub-mark.tsx`. Update native installer icons together for Windows and macOS, and keep the desktop app identifier stable for upgrades.
+
 ## Runtime and dependencies
 
 Use Node.js 24 LTS and Python 3.12. Keep the web package engine, `.nvmrc`, backend `.python-version`, CI and hosted runtimes aligned by supported release line. Use `npm ci` for clean installs; make intentional dependency updates with npm and commit the generated lockfile together with the manifest. Preserve existing security overrides until their removal is justified and tested. Python direct dependencies are declared in `backend/requirements.in`; development tools in `backend/requirements-dev.in`. Generate both pip-compatible locks using uv on Python 3.12, with the development resolution constrained by the production lock. Do not edit generated pins manually. From `backend/`, with uv available:

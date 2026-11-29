@@ -15,6 +15,7 @@ export type DesktopDestination = {
 };
 export type DesktopPdfMode = 'link' | 'copy';
 export type DesktopPdfSelection = { id: number; names: string[] };
+export type DesktopPdfDrop = { type: 'enter' | 'leave' } | { type: 'drop'; id: number };
 
 async function desktopCommand<T>(command: string, args: Record<string, unknown> = {}) {
   const { invoke } = await import('@tauri-apps/api/core');
@@ -27,6 +28,15 @@ async function desktopCommand<T>(command: string, args: Record<string, unknown> 
 
 export function selectDesktopPdfs(single: boolean) {
   return desktopCommand<DesktopPdfSelection | null>('desktop_select_pdfs', { single });
+}
+
+export async function listenDesktopPdfDrops(handle: (event: DesktopPdfDrop) => void) {
+  const { listen } = await import('@tauri-apps/api/event');
+  return listen<DesktopPdfDrop>('studyhub-pdf-drop', event => handle(event.payload));
+}
+
+export function takeDesktopPdfDrop(dropId: number, single: boolean) {
+  return desktopCommand<DesktopPdfSelection>('desktop_take_pdf_drop', { dropId, single });
 }
 
 export function addDesktopPdfs(selectionId: number, fileIndices: number[], mode: DesktopPdfMode, destination: DesktopDestination) {

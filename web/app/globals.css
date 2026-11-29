@@ -1950,8 +1950,9 @@ html[data-study-hub-theme="light"]{color-scheme:light}
 }
 /* Sage means keyboard/text-entry focus across the app. Selected navigation
    remains mauve, and completion/urgency retains its own semantic styling. */
+.app-shell{--control-focus:#9ed3b2}
 .app-shell :is(input:not([type='checkbox']),textarea,select):focus-visible{
-  outline:2px solid #9ed3b2!important;outline-offset:2px!important;
+  outline:2px solid var(--control-focus)!important;outline-offset:2px!important;
 }
 .app-shell .planner-dialog .form-row :is(input,select,textarea):focus{
   box-shadow:0 0 0 3px rgba(136,194,160,.20)!important;
@@ -2296,17 +2297,21 @@ html[data-study-hub-theme="light"]{color-scheme:light}
 .desktop-welcome-card h1,.desktop-welcome-card p{margin:0}
 .desktop-welcome-card p{color:var(--muted)}
 .desktop-storage-actions{display:flex;flex-wrap:wrap;gap:10px}
-.desktop-library-heading,.desktop-library-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.desktop-library-list-heading{margin-bottom:10px}
-.desktop-library-list-heading .section-title{margin:0}
+.resources-view-heading,.resource-library-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.resource-library-list-heading{margin-bottom:10px}
+.resource-library-list-heading .section-title{margin:0}
 .desktop-storage-options,.desktop-destination{min-width:0;padding:0;border:0;margin:14px 0}
-.desktop-storage-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px}
-.desktop-storage-option{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--soft);cursor:pointer}
-.desktop-storage-option:has(:checked){border-color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,var(--soft))}
-.desktop-storage-option>span{display:grid;gap:4px}
-.desktop-storage-option strong{display:flex;align-items:center;gap:6px}
-.desktop-storage-option input{width:16px;height:16px;flex:0 0 auto;margin:0;accent-color:var(--teal)}
-.desktop-storage-option small,.desktop-data-location span{color:var(--muted)}
+.desktop-storage-options{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.desktop-storage-option{position:relative;white-space:nowrap;cursor:pointer}
+.desktop-storage-option input{position:absolute;width:1px;height:1px;padding:0;margin:0;opacity:0}
+.desktop-storage-option:has(input:focus-visible){outline:2px solid var(--control-focus);outline-offset:2px}
+.desktop-storage-options:disabled .desktop-storage-option{opacity:.55;cursor:not-allowed}
+.desktop-storage-detail{margin:0 0 12px;font-size:.8rem}
+.desktop-data-location span{color:var(--muted)}
+.resource-drop-hint{display:flex;align-items:center;gap:8px;margin:0;color:var(--muted);font-size:.8rem}
+.resource-drop-hint:is(span){min-height:32px}
+.resources-view.is-receiving-files .resource-drop-hint{color:var(--teal)}
+.resources-view.is-receiving-files .resource-upload-panel,.resources-view.is-receiving-files>.card:first-of-type{outline:2px dashed var(--teal);outline-offset:3px}
 .desktop-file-selection{display:flex;align-items:flex-start;flex-wrap:wrap;gap:10px}
 .desktop-file-selection ul{flex:1 1 240px;min-width:0;margin:0;padding:0;list-style:none;display:grid;gap:5px;max-height:180px;overflow:auto}
 .desktop-file-selection li{display:flex;align-items:center;gap:8px;min-width:0;padding:3px 6px 3px 10px;border:1px solid var(--line);border-radius:9px;background:var(--soft)}
@@ -2314,13 +2319,15 @@ html[data-study-hub-theme="light"]{color-scheme:light}
 .desktop-file-selection li>.icon-btn{flex:none}
 .desktop-upload-footer{display:flex;justify-content:flex-end}
 .desktop-library-feedback{margin:0}
-.desktop-pdf-filters{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
-.desktop-pdf-filters select{width:auto;max-width:200px;min-height:33px;padding-block:5px;font-size:.78rem}
+.resource-library-filters{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.resource-course-filter-button svg{flex:none}
+.resource-course-filter-panel [aria-checked="true"]{color:var(--teal);font-weight:700}
+.resource-course-filter-panel button svg{flex:none}
 .desktop-data-location{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .desktop-data-location>div{min-width:0;display:grid;gap:6px}
 .desktop-data-location span{overflow-wrap:anywhere;font-size:.85rem;user-select:text}
 .desktop-settings-panel>p{margin:13px 0 0}
-.desktop-library-file{display:flex;align-items:center;gap:8px;margin-top:4px}
-.desktop-library-file>button:first-child{flex:1;min-width:0}
-.desktop-library-file .desktop-file-mode{color:var(--muted);white-space:nowrap}
+.resource-library-file{display:flex;align-items:center;gap:8px;margin-top:4px}
+.resource-library-file>button:first-child{flex:1;min-width:0}
+.resource-library-file-source{color:var(--muted);white-space:nowrap}
 .desktop-workspace-shield{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;gap:10px;background:#211a28dc;color:#fff3fa;font-weight:600}

@@ -38,9 +38,11 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_dialog::init())
+        .on_webview_event(local_files::on_pdf_drop)
         .invoke_handler(tauri::generate_handler![
             desktop_backend,
             local_files::desktop_select_pdfs,
+            local_files::desktop_take_pdf_drop,
             local_files::desktop_add_pdfs,
             local_files::desktop_relink_pdf,
             storage::desktop_switch_workspace,
