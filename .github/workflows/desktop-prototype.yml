@@ -1,0 +1,110 @@
+name: Desktop prototype (5.5A)
+
+on:
+  push:
+    branches: [feat/desktop-compat-5.5a]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-x64
+            runner: windows-2025
+            target: x86_64-pc-windows-msvc
+          - platform: macos-arm64
+            runner: macos-15
+            target: aarch64-apple-darwin
+    env:
+      TAURI_TARGET: ${{ matrix.target }}
+      RUSTUP_TOOLCHAIN: '1.100.1'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.0.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Prepare the build environment
+        shell: bash
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target "$TAURI_TARGET"
+      - name: Install frontend dependencies
+        working-directory: web
+        run: npm ci --no-audit --no-fund
+      - name: Build the desktop app
+        working-directory: web
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == 'Windows' ]]; then
+            npm run desktop:build -- --target "$TAURI_TARGET" --no-bundle -- --locked
+          else
+            npm run desktop:build -- --target "$TAURI_TARGET" --bundles app -- --locked
+          fi
+      - name: Package the app and test workspace
+        id: package
+        shell: pwsh
+        run: |
+          $release = Join-Path (Resolve-Path 'web/src-tauri/target').Path "$env:TAURI_TARGET/release"
+          $stage = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'studyhub-desktop')
+          $backend = New-Item -ItemType Directory -Path (Join-Path $stage.FullName 'backend')
+          Copy-Item -Recurse -LiteralPath 'backend/app' -Destination $backend.FullName
+          Copy-Item -LiteralPath 'backend/desktop_prototype.py','backend/requirements.txt' -Destination $backend.FullName
+          $samples = New-Item -ItemType Directory -Path (Join-Path $stage.FullName 'samples')
+          Copy-Item -Path 'backend/tests/fixtures/desktop/*.pdf' -Destination $samples.FullName
+          Copy-Item -LiteralPath 'docs/desktop-prototype.md' -Destination $stage.FullName
+          $archive = Join-Path $env:RUNNER_TEMP 'studyhub-desktop-${{ matrix.platform }}.zip'
+          if ($IsWindows) {
+            $app = Join-Path $stage.FullName 'StudyHubPrototype.exe'
+            Copy-Item -LiteralPath (Join-Path $release 'studyhub-prototype.exe') -Destination $app
+            $executable = $app
+            Compress-Archive -Path (Join-Path $stage.FullName '*') -DestinationPath $archive
+          } else {
+            $name = 'Study Hub Desktop Prototype.app'
+            $app = Join-Path $stage.FullName $name
+            ditto (Join-Path $release "bundle/macos/$name") $app
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $executable = Join-Path $app 'Contents/MacOS/studyhub-prototype'
+            ditto -c -k --sequesterRsrc $stage.FullName $archive
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          Get-Item -LiteralPath $executable | Out-Null
+          $appBytes = (Get-ChildItem -LiteralPath $app -Recurse -File | Measure-Object -Property Length -Sum).Sum
+          $archiveBytes = (Get-Item -LiteralPath $archive).Length
+          "App size $appBytes bytes and test ZIP size $archiveBytes bytes." |
+            Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "archive=$archive" >> $env:GITHUB_OUTPUT
+          "executable=$executable" >> $env:GITHUB_OUTPUT
+      - name: Upload the test build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: studyhub-desktop-${{ matrix.platform }}
+          path: ${{ steps.package.outputs.archive }}
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
+      - name: Check native startup and the local API
+        shell: pwsh
+        env:
+          DESKTOP_EXECUTABLE: ${{ steps.package.outputs.executable }}
+        run: |
+          python -m pip install -r backend/requirements.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python backend/desktop_prototype.py --smoke --app $env:DESKTOP_EXECUTABLE backend/tests/fixtures/desktop/sample-textbook.pdf |
+            Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          exit $LASTEXITCODE

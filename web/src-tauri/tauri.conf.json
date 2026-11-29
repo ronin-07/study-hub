@@ -1,0 +1,44 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Study Hub Desktop Prototype",
+  "version": "0.1.0",
+  "identifier": "app.studyhub.desktop-prototype",
+  "build": {
+    "beforeBuildCommand": "npm run desktop:export",
+    "frontendDist": "../desktop-out"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Study Hub · Desktop Prototype",
+        "width": 1360,
+        "height": 900,
+        "minWidth": 720,
+        "minHeight": 520
+      }
+    ],
+    "security": {
+      "capabilities": ["prototype"],
+      "csp": {
+        "default-src": "'self'",
+        "connect-src": "'self' ipc: http://ipc.localhost blob:",
+        "script-src": "'self' 'wasm-unsafe-eval'",
+        "style-src": "'self' 'unsafe-inline'",
+        "font-src": "'self' data: blob:",
+        "img-src": "'self' data: blob:",
+        "worker-src": "'self' blob:",
+        "frame-src": "'self' blob:",
+        "object-src": "'none'",
+        "base-uri": "'self'"
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "icon": ["icons/icon.png", "icons/icon.ico", "icons/icon.icns"],
+    "macOS": {
+      "signingIdentity": "-"
+    }
+  }
+}
