@@ -3,12 +3,12 @@
 import { useState } from 'react';
 import { FolderInput, LoaderCircle } from 'lucide-react';
 import { Card, SectionTitle } from '@/components/common';
-import { AcademicInterior, AulenoIllustration } from '@/components/auleno-art';
+import { AuthFrame } from '@/components/auleno-entry';
 import { aulenoBrand } from '@/lib/brand';
 import type { DesktopSetup, DesktopWorkspace } from '@/lib/desktop';
 
-export function DesktopWelcome({ theme, onSetup, onSample }: {
-  theme: 'light' | 'dark'; onSetup: () => Promise<void>; onSample?: () => Promise<void>;
+export function DesktopWelcome({ theme, onToggleTheme, onSetup, onSample }: {
+  theme: 'light' | 'dark'; onToggleTheme: () => void; onSetup: () => Promise<void>; onSample?: () => Promise<void>;
 }) {
   const [pending, setPending] = useState<DesktopWorkspace | null>(null);
   const [error, setError] = useState('');
@@ -21,24 +21,24 @@ export function DesktopWelcome({ theme, onSetup, onSample }: {
     finally { setPending(null); }
   };
 
-  return <main className={`app-shell theme-${theme} desktop-welcome premium-entry is-welcome`}>
-    <Card className="desktop-welcome-card">
-      <AulenoIllustration scene="welcome"/>
-      <h1>Welcome to {aulenoBrand.name}</h1>
-      <p>Your courses, tasks, and PDFs are available offline on this device.</p>
-      {error && <p role="alert" className="exam-attempt-error">{error}</p>}
-      <div className="desktop-storage-actions">
-        <button type="button" className="btn primary" disabled={!!pending} onClick={() => void begin('personal', onSetup)}>
-          {pending === 'personal' && <LoaderCircle size={16} className="spin" aria-hidden="true"/>} Start blank
-        </button>
-        {onSample && <button type="button" className="btn secondary" disabled={!!pending} onClick={() => void begin('sample', onSample)}>
-          {pending === 'sample' && <LoaderCircle size={16} className="spin" aria-hidden="true"/>} Try sample workspace
-        </button>}
-      </div>
-    </Card>
-    <AcademicInterior portrait/>
-  </main>;
+  return <AuthFrame theme={theme} onToggleTheme={onToggleTheme}>
+    <span className="eyebrow">Welcome to Auleno</span>
+    <h1>Make room for knowledge.</h1>
+    <p>Choose how to begin. Your desktop workspace is available offline.</p>
+    {error&&<p role="alert" className="alert">{error}</p>}
+    <div className="auth-choices">
+      <button type="button" className="btn primary" disabled={!!pending} onClick={()=>void begin('personal',onSetup)}>
+        {pending==='personal'&&<LoaderCircle size={16} className="spin" aria-hidden="true"/>}
+        <span><strong>Create your workspace</strong><small>Start blank with your own courses and materials.</small></span>
+      </button>
+      {onSample&&<button type="button" className="btn secondary" disabled={!!pending} onClick={()=>void begin('sample',onSample)}>
+        {pending==='sample'&&<LoaderCircle size={16} className="spin" aria-hidden="true"/>}
+        <span><strong>Explore a sample workspace</strong><small>Try existing features with sample courses and PDFs.</small></span>
+      </button>}
+    </div>
+  </AuthFrame>;
 }
+
 
 export function DesktopSettings({ setup, busy, onSwitch, onMove }: {
   setup: DesktopSetup; busy: boolean;

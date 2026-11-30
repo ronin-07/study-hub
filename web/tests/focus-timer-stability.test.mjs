@@ -3,11 +3,17 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {
   startFocusClock, recoverFocusClock, focusClockSeconds, focusClockDisplaySeconds, pauseFocusClock,
-  resumeFocusClock, rekeyFocusClock, focusClockProgress,
+  resumeFocusClock, rekeyFocusClock, focusClockProgress, formatFocusDialTime,
 } from '../lib/focus-timing.ts';
 
 const serverRunning = {id:'server-1',started_at:1000,status:'running',accumulated_pause_seconds:0,
   pause_started_at:null,ended_at:null,focus_seconds:null,mode:'25'};
+
+test('Focus dial shows hours only when the time reaches an hour',()=>{
+  assert.equal(formatFocusDialTime(0),'00:00');
+  assert.equal(formatFocusDialTime(3599),'59:59');
+  assert.equal(formatFocusDialTime(3600),'01:00:00');
+});
 
 test('Start does not skip the first second regardless of wall-clock phase',()=>{
   const clock=startFocusClock('pending-1',1000_960,20_000);
@@ -109,6 +115,6 @@ test('Pausing a countdown freezes it, and resuming has no one-second jump',()=>{
 test('Header and circular Focus dial both use the same countdown function',()=>{
   const source=readFileSync(new URL('../components/focus-elapsed.tsx',import.meta.url),'utf8');
   assert.match(source,/duration\(focusClockDisplaySeconds\(clock, session\.mode, wallMs, monoMs\)\)/);
-  assert.match(source,/const time = duration\(focusClockDisplaySeconds/);
+  assert.match(source,/const time = formatFocusDialTime\(focusClockDisplaySeconds/);
   assert.match(source,/targetReached/);
 });

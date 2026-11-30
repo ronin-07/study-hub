@@ -18,7 +18,7 @@ test('Home keeps three equal course cards and elevates deadlines and inline cale
 
 test('weekly goal moved from Home to Focus, with existing saved target',()=>{
   assert.match(home,/tab===\x27focus\x27&&<section/);
-  assert.match(home,/className="focus-week-goal"/);
+  assert.match(home,/className="focus-week-goal auleno-feature"/);
   assert.match(home,/studyhub-focus-goal/);
   assert.match(home,/aria-label="Weekly focus target in hours"/);
 });

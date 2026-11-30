@@ -1,7 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { BookOpen, Check, ChevronDown, Circle, ExternalLink, FileText, Trash2 } from 'lucide-react';
+import { BookOpen, Check, ChevronDown, Circle, ExternalLink, FileText, Search, Trash2 } from 'lucide-react';
 import { Card, EmptyState, FormRow, SectionTitle } from '@/components/common';
 import { AulenoIllustration } from '@/components/auleno-art';
 import { IllustratedEmptyState } from '@/components/illustrated-empty-state';
@@ -11,7 +12,7 @@ import type { Course, Resource } from '@/lib/types';
 
 export function ResourcesView({ action, children, dropping }: { action?: ReactNode; children: ReactNode; dropping?: boolean }) {
   return <div className={`stack resources-view${dropping ? ' is-receiving-files' : ''}`}>
-    <div className="page-heading resources-view-heading"><div><h1>Resources</h1></div>{action}</div>
+    <div className="page-heading resources-view-heading"><div><span className="eyebrow">Your digital library</span><h1>Resources</h1><p>Find and organize the PDFs you use for study.</p></div>{action}</div>
     {children}
   </div>;
 }
@@ -27,13 +28,16 @@ export function ResourceLibrary({ courses, resources, personalId, selection, onF
   onAdd?: () => void;
   busy?: boolean;
 }) {
+  const [search, setSearch] = useState('');
   const files = resources.filter(resource => resourcePdfId(resource) || /\.pdf(?:[?#]|$)/i.test(resource.url ?? ''))
     .sort((first, second) => first.title.localeCompare(second.title, undefined, { numeric: true }));
   const courseIds = new Set(files.map(file => file.course_id));
   const filterCourses = courses.filter(course => course.id !== personalId && courseIds.has(course.id));
   const filter = selection === personalId || filterCourses.some(course => course.id === selection) ? selection : '';
   const selectedCourse = filterCourses.find(course => course.id === filter);
-  const shownFiles = filter ? files.filter(file => file.course_id === filter) : files;
+  const query = search.trim().toLocaleLowerCase();
+  const filteredFiles = filter ? files.filter(file => file.course_id === filter) : files;
+  const shownFiles = filteredFiles.filter(file => file.title.toLocaleLowerCase().includes(query));
 
   return <Card>
     <div className="resource-library-list-heading">
@@ -58,10 +62,15 @@ export function ResourceLibrary({ courses, resources, personalId, selection, onF
           }))}/>}
       </div>
     </div>
-    {shownFiles.length === 0 && (filter
+    {files.length > 0 && <label className="resources-search resource-library-search"><Search size={16} aria-hidden="true"/>
+      <input type="search" aria-label="Search added PDFs" placeholder="Search your library" value={search} onChange={event=>setSearch(event.target.value)}/>
+    </label>}
+    {shownFiles.length === 0 && (query && filteredFiles.length
+      ? <IllustratedEmptyState compact scene="empty-search" title="No matching PDFs" detail="Try a different filename." actionLabel="Clear search" onAction={()=>setSearch('')}/>
+      : filter
       ? <EmptyState icon={<AulenoIllustration scene="no-results"/>} title="No PDFs in this location" detail="Show all PDFs to see your other files."
           action={<button type="button" className="btn secondary small" onClick={() => onFilter('')}>Show all PDFs</button>}/>
-      : onAdd ? <IllustratedEmptyState compact scene="empty-resources" title="No PDFs added yet" detail="Link a file in place or import a copy into your workspace."
+      : onAdd ? <IllustratedEmptyState compact scene="empty-library" title="No PDFs added yet" detail="Link a file in place or import a copy into your workspace."
           actionLabel="Add PDFs" onAction={onAdd} disabled={busy}/> : <p className="muted">PDFs you link to a course appear here.</p>)}
     {shownFiles.map(resource => {
       const course = courses.find(entry => entry.id === resource.course_id);

@@ -48,10 +48,12 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
   const [page, setPage] = useState(initialPage);
   const [draft, setDraft] = useState(String(initialPage));
+  const editingPage = useRef(false);
   const [scale, setScale] = useState(initialZoom);
   const [scalePercent, setScalePercent] = useState(100);
   const [panel, setPanel] = useState<'pages' | 'outline' | 'marks' | null>(null);
   const [query, setQuery] = useState('');
+  const activeSearch = useRef(false);
   const [findStatus, setFindStatus] = useState('');
   const [matches, setMatches] = useState<Matches>({ current: 0, total: 0 });
   const [firstPaint, setFirstPaint] = useState(false);
@@ -146,7 +148,7 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
       events.on('pagechanging', ({ pageNumber }: { pageNumber: number }) => {
         if (modePage.current !== null) return;
         setPage(pageNumber);
-        setDraft(String(pageNumber));
+        if (!editingPage.current) setDraft(String(pageNumber));
       }, { signal });
       events.on('scalechanging', ({ scale, presetValue }: { scale: number; presetValue?: string }) => {
         setScalePercent(Math.round(scale * 100));
@@ -175,9 +177,11 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
         }
       }, { signal });
       events.on('updatefindmatchescount', ({ matchesCount }: { matchesCount: Matches }) => {
+        if (!activeSearch.current) return;
         setMatches(matchesCount);
       }, { signal });
       events.on('updatefindcontrolstate', ({ state, matchesCount }: { state: number; matchesCount: Matches }) => {
+        if (!activeSearch.current) return;
         setMatches(matchesCount);
         setFindStatus(state === FindState.PENDING ? 'Searching…' : state === FindState.NOT_FOUND ? 'No matches' : '');
       }, { signal });
@@ -244,6 +248,7 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
   function find(previous = false) {
     const term = query.trim();
     if (!term) return;
+    activeSearch.current = true;
     runtime.current?.events.dispatch('find', {
       source: searchInput.current, type: 'again', query: term, highlightAll: true,
       caseSensitive: false, entireWord: false, findPrevious: previous, matchDiacritics: false,
@@ -300,6 +305,7 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
       </div>
       <form className="pdfjs-page-controls" aria-label="Page navigation" onSubmit={event => {
         event.preventDefault();
+        editingPage.current = false;
         const value = Number(draft);
         if (draft.trim() && Number.isFinite(value)) go(value);
         else setDraft(String(page));
@@ -307,7 +313,8 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
         <button type="button" className="btn secondary small" aria-label="Previous page" disabled={!firstPaint || page <= 1} onClick={() => go(page - 1)}><ChevronLeft size={15}/></button>
         <input aria-label="Current PDF page" type="text" inputMode="numeric" disabled={!firstPaint} value={draft}
           style={{ width: `calc(${Math.min(5, Math.max(3, draft.length))}ch + 10px)` }}
-          onChange={event => setDraft(event.target.value)} onBlur={() => setDraft(String(page))}/>
+          onChange={event => { editingPage.current = true; setDraft(event.target.value); }}
+          onBlur={() => { editingPage.current = false; setDraft(String(page)); }}/>
         <span aria-label={pdf ? `of ${pdf.numPages} pages` : undefined}>/ {pdf?.numPages ?? '–'}</span>
         <button type="button" className="btn secondary small" aria-label="Next page" disabled={!firstPaint || page >= (pdf?.numPages ?? 0)} onClick={() => go(page + 1)}><ChevronRight size={15}/></button>
       </form>
@@ -326,6 +333,7 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
         <Search className="pdfjs-find-icon" size={15} aria-hidden="true"/>
         <input ref={searchInput} type="search" aria-label="Find in PDF" placeholder="Find in PDF" value={query} disabled={!firstPaint}
           onChange={event => {
+            activeSearch.current = false;
             runtime.current?.events.dispatch('findbarclose', { source: searchInput.current });
             setQuery(event.target.value);
             setFindStatus('');

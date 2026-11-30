@@ -57,7 +57,7 @@ download and unzip the artifact for your platform.
    position of an imported PDF, and that your linked PDF still opens from its
    original location.
 8. On Windows 11, toggle the app theme and check the native title bar. Drag the
-   window and hover over Maximize to verify Snap Layouts.
+   window and hover over Maximize to verify Snap Layouts. Start a Focus session, enter Immersive Focus and verify the native title bar is hidden. Exit with Escape or Exit immersive and confirm the original window state and active timer are restored.
 9. Quit and reopen several times. Auleno should reconnect each time.
    If startup fails, use **Retry loading** and check the diagnostic text on
    that screen.

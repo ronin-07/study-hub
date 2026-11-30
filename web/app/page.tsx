@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { api, ApiRequestError, pdfBlob } from '@/lib/api';
 import {
-  applyDesktopTitleBar, desktopBuild, desktopLibraryId, moveDesktopWorkspace, relinkDesktopPdf,
+  applyDesktopTitleBar, desktopBuild, desktopLibraryId, enterDesktopFocusFullscreen, moveDesktopWorkspace, relinkDesktopPdf,
   switchDesktopWorkspace, type DesktopDestination, type DesktopSetup, type DesktopWorkspace,
 } from '@/lib/desktop';
 import { DesktopLibrary } from '@/components/desktop-library';
@@ -30,7 +30,7 @@ import { ProfileName } from '@/components/profile-name';
 import { AulenoMark } from '@/components/auleno-mark';
 import { WebEntry } from '@/components/auleno-entry';
 import { NotificationIcon } from '@/components/notification-icon';
-import { AcademicInterior, AulenoIllustration, AulenoLandscape, AulenoStartup } from '@/components/auleno-art';
+import { AulenoIllustration, AulenoStartup, EnvironmentArtwork, WorkspaceEnvironment } from '@/components/auleno-art';
 import { aulenoBrand } from '@/lib/brand';
 import { upcomingExams, examCountdown } from '@/lib/exam-prep';
 import { CoursePlanner } from '@/components/course-planner';
@@ -42,7 +42,7 @@ import { formatFocusDuration } from '@/lib/focus-display';
 import { driveLinksByFile, filterIndexedPdfs, type IndexedPdfFilter } from '@/lib/resource-view';
 import {
   previewPause, previewResume, recoverFocusClock, startFocusClock, pauseFocusClock,
-  resumeFocusClock, focusClockSeconds, rekeyFocusClock, type FocusClockAnchor,
+  resumeFocusClock, focusClockSeconds, formatFocusDialTime, rekeyFocusClock, type FocusClockAnchor,
 } from '@/lib/focus-timing';
 import { TasksPlanner } from '@/components/tasks-planner';
 import { IllustratedEmptyState } from '@/components/illustrated-empty-state';
@@ -52,7 +52,7 @@ import { COMPLETION_HOLD_MS, COMPLETION_EXIT_MS, presentCompletingItems, type Co
 import { isActionable, isOverdue, todayPriorities, upcomingDeadlines, focusTasksForContext, focusTaskLabel } from '@/lib/task-view';
 import { bulkPdfLimit, selectListedPdfs } from '@/lib/bulk-resources';
 import { fileSuggestion } from '@/lib/filename-matching';
-import { activityReference } from '@/lib/activity-display';
+import { activityReference, activityStatus, activityStatusLabel } from '@/lib/activity-display';
 import {activityResources,availableExamPapers,isExamResource,resourcePdfId} from '@/lib/resource-links';
 import {BulkResourceLinker} from '@/components/bulk-resource-linker';
 import { todayStudyCourses, completedHomePriorities, nextSevenDays, nextDeadlineDays, agendaForDate } from '@/lib/home-view';
@@ -86,6 +86,11 @@ export default function Page() {
   const [authReady,setAuthReady] = useState(!useFirebase);
   const [online,setOnline] = useState(true);
   const [focusMotion,setFocusMotion] = useState(true);
+  const [focusImmersive,setFocusImmersive] = useState(false);
+  const immersiveButton=useRef<HTMLButtonElement>(null);
+  const immersiveExit=useRef<HTMLButtonElement>(null);
+  const immersiveWasOpen=useRef(false);
+  const fullscreenTransition=useRef(Promise.resolve());
   useEffect(()=>{
     if(desktopBuild)return;
     const update=()=>setOnline(navigator.onLine);
@@ -569,7 +574,7 @@ export default function Page() {
   const today=localToday();
   const openTasks = useMemo(()=>tasks.filter(i=>!i.done),[tasks]);
   const todayWork = useMemo(()=>todayPriorities(openTasks,today),[openTasks,today]);
-  const overdue = useMemo(()=>todayWork.filter(i=>isOverdue(i,today)),[todayWork,today]);
+  const overdue = useMemo(()=>todayWork.filter(i=>activityStatus(i,today)==='overdue'),[todayWork,today]);
   const upcoming = useMemo(()=>upcomingDeadlines(openTasks,today),[openTasks,today]);
   const studyGroups = useMemo(()=>todayStudyCourses(data.courses,presentedItems,today),[data.courses,presentedItems,today]);
   const completedItemIds = useMemo(()=>new Set(data.items.filter(item=>item.done).map(item=>item.id)),[data.items]);
@@ -593,6 +598,34 @@ export default function Page() {
   const timeLabel=clockReady?formatLocalClock(now*1000):'--:--';
   const active=focusPreview??data.sessions.find(s=>s.status==='running'||s.status==='paused');
   const activeFocusItem=active?.item_id?data.items.find(i=>i.id===active.item_id):undefined;
+  const immersive=tab==='focus'&&focusImmersive;
+  useEffect(()=>{
+    if(tab!=='focus')setFocusImmersive(false);
+  },[tab]);
+  useEffect(()=>{
+    if(!immersive){
+      if(immersiveWasOpen.current)immersiveButton.current?.focus();
+      immersiveWasOpen.current=false;
+      return;
+    }
+    immersiveWasOpen.current=true;
+    immersiveExit.current?.focus();
+    let restore: (()=>Promise<void>)|undefined;
+    const entered=fullscreenTransition.current.then(async()=>{restore=await enterDesktopFocusFullscreen();}).catch(()=>{});
+    fullscreenTransition.current=entered;
+    return ()=>{fullscreenTransition.current=entered.then(async()=>{await restore?.();}).catch(()=>{});};
+  },[immersive]);
+  useEffect(()=>{
+    if(!immersive)return;
+    const handleEscape=(event:KeyboardEvent)=>{
+      if(event.key==='Escape'&&!event.defaultPrevented&&!finishReview&&!document.querySelector('dialog[open]')){
+        event.preventDefault();
+        setFocusImmersive(false);
+      }
+    };
+    window.addEventListener('keydown',handleEscape);
+    return ()=>window.removeEventListener('keydown',handleEscape);
+  },[immersive,finishReview]);
   // A Firestore snapshot only initializes a clock when it truly represents a
   // new session or externally changed status; local API responses never reset
   // the clock's fractional second and therefore cannot make it jump backward.
@@ -1261,19 +1294,20 @@ export default function Page() {
     if(resourcesActive&&folderBrowserVisible&&!currentFolderLoaded)browseDrive(currentFolder.id);
   },[resourcesActive,folderBrowserVisible,currentFolderLoaded,currentFolder.id,browseDrive]);
 
-  if (desktopBuild&&desktopSetup&&!desktopSetup.initialized) return <DesktopWelcome theme={theme}
+  if (desktopBuild&&desktopSetup&&!desktopSetup.initialized) return <DesktopWelcome theme={theme} onToggleTheme={toggleTheme}
     onSample={desktopSetup.beta?()=>openDesktopWorkspace('sample'):undefined}
     onSetup={async()=>{
       await api<DesktopSetup>('/api/desktop/setup',null,{method:'POST',body:{mode:'blank'},timeoutMs:15000});
       await load(true);
     }}/>;
-  if ((useFirebase&&!authReady)||(desktopBuild&&!desktopSetup&&loading)) {
-    return <AulenoStartup theme={theme} status={desktopBuild?'Opening your workspace…':'Checking sign-in…'}/>;
+  if (useFirebase&&authReady&&!user) return <WebEntry theme={theme} onToggleTheme={toggleTheme} onSignIn={signIn}/>;
+  const currentWorkspaceReady=snapshotReady&&loadedUserRef.current===(user?.uid||'local');
+  if (!authReady||(!currentWorkspaceReady&&(loading||!snapshotIssue))) {
+    return <AulenoStartup theme={theme} status="Loading your workspace…"/>;
   }
-  if (useFirebase&&!user) return <WebEntry theme={theme} onToggleTheme={toggleTheme} onSignIn={signIn}/>;
 
-  return <><div inert={desktopChanging} className={`app-shell ${theme==='dark'?'theme-dark':''}${sidebarResizing?' sidebar-is-resizing':''}`}>
-    <FeedbackToasts messages={feedbackMessages} dismiss={dismissFeedback}/>
+  return <><div inert={desktopChanging} data-immersive-focus={immersive||undefined} className={`app-shell ${theme==='dark'?'theme-dark':''}${sidebarResizing?' sidebar-is-resizing':''}`}>
+    <FeedbackToasts messages={immersive?feedbackMessages.filter(message=>message.kind==='error'):feedbackMessages} dismiss={dismissFeedback}/>
     <aside className={'sidebar'+(sidebarCollapsed?' is-collapsed':'')} style={sidebarWidth===null?undefined:{'--sidebar-user-width':`${sidebarWidth}px`} as CSSProperties}>
       <div className="sidebar-header">
         <div className="brand"><AulenoMark/><div className="sidebar-brand-copy"><strong>{aulenoBrand.name}</strong></div></div>
@@ -1294,9 +1328,8 @@ export default function Page() {
       </div>
       {!sidebarCollapsed&&<div className="sidebar-resize-handle" role="separator" aria-label="Resize sidebar" aria-orientation="vertical" aria-valuemin={205} aria-valuemax={340} aria-valuenow={sidebarWidth??252} aria-valuetext={sidebarWidth===null?"Default width":`${sidebarWidth} pixels`} tabIndex={0} title="Drag to resize sidebar · double-click to reset" onPointerDown={onSidebarPointerDown} onPointerMove={onSidebarPointerMove} onPointerUp={onSidebarPointerEnd} onPointerCancel={onSidebarPointerEnd} onLostPointerCapture={()=>{sidebarDragRef.current=null;setSidebarResizing(false);}} onKeyDown={onSidebarResizeKey} onDoubleClick={()=>saveSidebarWidth(null)}/>}
     </aside>
-    <div className="main-area">
-      {tab==='today'&&<div className="home-landscape"><AulenoLandscape/></div>}
-      <header className={'topbar'+(tab==='today'?' dashboard-topbar':'')}><div className="mobile-topbar-brand"><AulenoMark size={19} plain/><span className="mobile-brand-wordmark">{aulenoBrand.name}</span></div><div className="breadcrumb"><Sparkles size={16} aria-hidden="true"/> {aulenoBrand.name.toUpperCase()} <span>/</span> <strong>{pageNames[tab]}</strong></div><div className="topbar-right">
+    <div className="main-area" data-page={tab}>
+      <header className="topbar workspace-toolbar"><div className="mobile-topbar-brand"><AulenoMark size={19} plain/><span className="mobile-brand-wordmark">{aulenoBrand.name}</span></div><div className="breadcrumb"><Sparkles size={16} aria-hidden="true"/> {aulenoBrand.name.toUpperCase()} <span>/</span> <strong>{pageNames[tab]}</strong></div><div className="topbar-right">
           <span className="topbar-datetime"><span className="topbar-date-section"><CalendarDays size={15} aria-hidden="true"/>{dateLabel}</span><span className="topbar-datetime-divider" aria-hidden="true"/><span title="Your local time (24-hour clock)" aria-label={`Local time ${timeLabel}`}><Clock3 size={15} aria-hidden="true"/><time dateTime={clockReady?new Date(now*1000).toISOString():undefined}>{timeLabel}</time></span></span>
           <div className="topbar-focus-wrap" ref={quickFocusRef}>
             {active?<>
@@ -1342,10 +1375,11 @@ export default function Page() {
           <button className="topbar-theme" disabled={loading||refreshing||busy} aria-label="Refresh study data" title="Refresh study data" onClick={()=>void load()}>{loading||refreshing?<LoaderCircle size={17} className="spin"/>:<RotateCcw size={17}/>}</button>
           <button className="topbar-theme" aria-label={theme==='light'?'Switch to dark theme':'Switch to light theme'} title={theme==='light'?'Dark theme':'Light theme'} onClick={toggleTheme}>{theme==='light'?<Moon size={17}/>:<Sun size={17}/>}</button>
         </div></header>
+      {snapshotReady&&!immersive&&<WorkspaceEnvironment tab={tab} theme={theme}/>}
       <main className={'page-content'+(tab==='today'?' dashboard-page':'')}>
         {!online&&snapshotReady&&<div className="workspace-offline" role="status"><NotificationIcon name="offline"/>You’re offline. Showing the last loaded workspace.</div>}
         {error&&<div className="alert" role="alert"><span>{error}</span><button onClick={()=>setError('')} aria-label="Dismiss error"><X size={17}/></button></div>}
-        {(loading||(!snapshotIssue&&(!snapshotReady||loadedUserRef.current!==(user?.uid||'local'))))?<div className="workspace-loading" role="status"><p>Loading your workspace…</p><div className="workspace-placeholders" aria-hidden="true"><span className="au-skeleton"/><span className="au-skeleton"/><span className="au-skeleton"/></div></div>:!snapshotReady?<Card className="load-error" >
+        {!currentWorkspaceReady?<Card className="load-error" >
           <AulenoIllustration scene={online ? "resource-unavailable" : "offline"}/>
           <span className="eyebrow">WORKSPACE UNAVAILABLE</span>
           <h2>{snapshotIssue?.title||'Could not load your workspace'}</h2>
@@ -1355,12 +1389,14 @@ export default function Page() {
         </Card>:<>
           {tab==='today'&&<div className="dashboard-home">
             <div className="dashboard-intro">
-              <h1>{hello}{firstName?`, ${firstName}`:''} <span aria-hidden="true">👋</span></h1>
+              <span className="eyebrow">{dateLabel}</span>
+              <h1>{hello}{firstName?`, ${firstName}`:''}.</h1>
+              <p>Here’s your study plan and progress for today.</p>
             </div>
             <div className="home-layout">
               <div className="home-stats-grid" aria-label="Study overview">
                 <div className="home-stat"><span className="home-stat-icon purple"><ListTodo size={23}/></span><strong>{todayWork.length}</strong><span>Tasks today</span></div>
-                <div className={'home-stat'+(overdue.length?' danger':'')}><span className={"home-stat-icon "+(overdue.length?"red":"purple")}><AlertTriangle size={23}/></span><strong>{overdue.length}</strong><span>Overdue</span></div>
+                <div className={'home-stat'+(overdue.length?' danger':'')}><span className={"home-stat-icon "+(overdue.length?"red":"purple")}><AlertTriangle size={23}/></span><strong>{overdue.length}</strong><span>Overdue deadlines</span></div>
                 <div className="home-stat"><span className="home-stat-icon purple"><CalendarDays size={23}/></span><strong>{upcoming.length}</strong><span>Upcoming deadlines</span></div>
                 <div className="home-stat"><span className="home-stat-icon blue"><BarChart3 size={23}/></span><strong><ProgressValue value={weekSeconds/3600} decimals={1} suffix=" h"/></strong><span>Focus this week</span></div>
               </div>
@@ -1377,7 +1413,8 @@ export default function Page() {
                         const primaryWeek=group.weekNumbers.length===1?group.weekNumbers[0]:null;
                         const weekTopic=primaryWeek!=null?data.weeks.find(w=>w.course_id===group.course.id&&w.number===primaryWeek)?.title:null;
                         return <div key={group.course.id} className="home-course-tile">
-                          <div className="home-course-heading"><div className="home-course-icon"><BookOpen size={24}/></div><div className="home-course-title"><h3>{group.course.code} · {group.course.title}</h3><span>{weekLabel}</span></div>{group.overdueCount>0&&<span className="home-overdue-pill">{group.overdueCount} overdue</span>}</div>
+                          <div className="home-course-cover" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src={/deep learning/i.test(group.course.title)?"/brand/final/cover-deep-learning.webp":"/brand/final/cover-machine-learning.webp"}/></div>
+                          <div className="home-course-heading"><div className="home-course-title"><h3>{group.course.code} · {group.course.title}</h3><span>{weekLabel}</span></div>{group.overdueCount>0&&<span className="home-overdue-pill">{group.overdueCount} to catch up</span>}</div>
                           <div className="home-course-overview">
                             {weekTopic&&<p className="home-course-topic" title={weekTopic}>{weekTopic}</p>}
                             <span className="home-course-workload">{doneCount===group.activityCount?"All caught up for today!":todayCount>0?`${group.activityCount} ${group.activityCount===1?'activity':'activities'} today`:`${group.overdueCount} ${group.overdueCount===1?'activity':'activities'} to catch up on`}</span>
@@ -1392,7 +1429,7 @@ export default function Page() {
                 </section>
                 <section className="home-panel home-priorities" aria-labelledby="home-priorities-title">
                   <div className="home-panel-heading"><div className="home-heading-icon"><CheckCircle2 size={21}/></div><div><h2 id="home-priorities-title">Today’s priorities</h2></div><div className="home-priority-filters" aria-label="Filter priorities">{(['all','course','personal'] as const).map(filter=><button key={filter} onClick={()=>setPriorityFilter(filter)} className={priorityFilter===filter?'active':''} aria-pressed={priorityFilter===filter}>{filter==='all'?'All':filter==='course'?'Course':'Personal'}</button>)}</div></div>
-                  {filteredPriorities.length?<div className="home-priority-list">{filteredPriorities.slice(0,6).map(i=><div key={i.id} className={'home-priority-row task-completion-row'+(isOverdue(i,today)?' overdue':'')+(completingIds.has(i.id)?' is-completing':'')+(exitingIds.has(i.id)?' is-exiting':'')}><input type="checkbox" aria-label={`Complete ${i.title}`} disabled={busy||pendingItems.has(i.id)||completingIds.has(i.id)} className="task-completion-check" checked={i.done||completingIds.has(i.id)} onChange={()=>toggle(i)}/><button type="button" className="home-priority-info" aria-label={`Open ${i.title}`} onClick={()=>openDeadlineDestination(i)}><strong>{i.title}</strong><small>{i.course_id?(data.courses.find(c=>c.id===i.course_id)?.code||'Course'):'Personal'}{i.week_number?` · Week ${i.week_number}`:''}{activityReference(i)?` · ${activityReference(i)}`:''}{i.due_date&&i.due_date<today?` · Due ${dateText(i.due_date)}`:i.planned_date&&i.planned_date<today?` · Planned ${dateText(i.planned_date)}`:''}</small></button>{isOverdue(i,today)&&<span className="home-priority-tag overdue">Overdue</span>}{activityResources(i,data.resources).length>0&&<button className="home-row-action" aria-label={`Open resource for ${i.title}`} disabled={busy} onClick={()=>openTaskResource(i)} title="Open linked resource"><BookOpen size={16}/></button>}<button className="home-row-action" aria-label={`Focus on ${i.title}`} disabled={busy} onClick={()=>startFrom(i)} title="Focus on task"><Play size={15}/></button></div>)}</div>:completedPriorities.length?<div className="home-list-empty"><CheckCircle2 size={19}/> All priorities completed!</div>:studyGroups.length&&priorityFilter==='all'?<IllustratedEmptyState compact scene="empty-activities" title="All caught up" detail="No priorities scheduled for today." actionLabel="Add task" onAction={()=>{setTaskForm(true);setTab('tasks');}}/>:<div className="home-list-empty"><CheckCircle2 size={19}/> {priorityFilter==='all'?'No priorities for today.':`No ${priorityFilter} priorities for today.`}</div>}
+                  {filteredPriorities.length?<div className="home-priority-list">{filteredPriorities.slice(0,6).map(i=><div key={i.id} className={'home-priority-row task-completion-row'+(activityStatus(i,today)==='overdue'?' overdue':'')+(completingIds.has(i.id)?' is-completing':'')+(exitingIds.has(i.id)?' is-exiting':'')}><input type="checkbox" aria-label={`Complete ${i.title}`} disabled={busy||pendingItems.has(i.id)||completingIds.has(i.id)} className="task-completion-check" checked={i.done||completingIds.has(i.id)} onChange={()=>toggle(i)}/><button type="button" className="home-priority-info" aria-label={`Open ${i.title}`} onClick={()=>openDeadlineDestination(i)}><strong>{i.title}</strong><small>{i.course_id?(data.courses.find(c=>c.id===i.course_id)?.code||'Course'):'Personal'}{i.week_number?` · Week ${i.week_number}`:''}{activityReference(i)?` · ${activityReference(i)}`:''}{i.due_date&&i.due_date<today?` · Due ${dateText(i.due_date)}`:i.planned_date&&i.planned_date<today?` · Planned ${dateText(i.planned_date)}`:''}</small></button>{(activityStatus(i,today)==='overdue'||activityStatus(i,today)==='past-plan')&&<span className={"home-priority-tag "+activityStatus(i,today)}>{activityStatusLabel(activityStatus(i,today))}</span>}{activityResources(i,data.resources).length>0&&<button className="home-row-action" aria-label={`Open resource for ${i.title}`} disabled={busy} onClick={()=>openTaskResource(i)} title="Open linked resource"><BookOpen size={16}/></button>}<button className="home-row-action" aria-label={`Focus on ${i.title}`} disabled={busy} onClick={()=>startFrom(i)} title="Focus on task"><Play size={15}/></button></div>)}</div>:completedPriorities.length?<div className="home-list-empty"><CheckCircle2 size={19}/> All priorities completed!</div>:studyGroups.length&&priorityFilter==='all'?<IllustratedEmptyState compact scene="empty-activities" title="All caught up" detail="No priorities scheduled for today." actionLabel="Add task" onAction={()=>{setTaskForm(true);setTab('tasks');}}/>:<div className="home-list-empty"><CheckCircle2 size={19}/> {priorityFilter==='all'?'No priorities for today.':`No ${priorityFilter} priorities for today.`}</div>}
                   {filteredPriorities.length>6&&<button className="home-panel-link home-list-footer" onClick={()=>navigate('tasks')}>View {filteredPriorities.length-6} more tasks <ArrowRight size={14}/></button>}
                   {completedPriorities.length>0&&<details className="home-completed-priorities" key={today+'-'+priorityFilter}>
                     <summary><ChevronDown size={16}/><CheckCircle2 size={17}/> Completed today ({completedPriorities.length})</summary>
@@ -1429,14 +1466,17 @@ export default function Page() {
             run={act} onToggle={toggle} onFocus={startFrom} onOpenResource={openTaskResource} createOpen={taskForm} setCreateOpen={setTaskForm}
             calendarOnly calendarJump={calendarJump} onOpenExam={id=>openCourse(id,undefined,undefined,'exam')}/>}
 
-          {tab==='focus'&&<section className="premium-focus au-scene" aria-labelledby="premium-focus-title">
-            <AcademicInterior/>
+          {tab==='focus'&&<section className="premium-focus" aria-label={immersive?'Immersive Focus':'Deep Work'}>
+            {immersive&&<EnvironmentArtwork scene="focus" theme={theme} compact className="immersive-focus-art" priority/>}
+            {immersive&&<header className="immersive-focus-header"><div><AulenoMark plain/><strong>{aulenoBrand.name}</strong></div>
+              <button ref={immersiveExit} type="button" className="btn secondary" onClick={()=>setFocusImmersive(false)}>Exit immersive</button>
+            </header>}
             <div className="page-heading premium-focus-heading">
-              <div><h1 id="premium-focus-title">Deep Work</h1><p>Set a focus target or track your study time.</p></div>
-              <button type="button" className="btn secondary small" aria-label="Animate focus timer" aria-pressed={focusMotion}
+              <div><span className="eyebrow">A calm space for focused learning</span><h1>Deep Work</h1><p>Set a focus target or track your study time.</p></div>
+              <div className="focus-heading-actions"><button type="button" className="btn secondary small" aria-label="Animate focus timer" aria-pressed={focusMotion}
                 onClick={()=>{const enabled=!focusMotion;setFocusMotion(enabled);window.localStorage.setItem('studyhub-focus-motion',enabled?'on':'off');}}>
                 Motion {focusMotion?'on':'off'}
-              </button>
+              </button><button ref={immersiveButton} type="button" className="btn primary small" onClick={()=>setFocusImmersive(true)}>Immersive focus</button></div>
             </div>
             <div className="focus-layout"><Card className="focus-card">
               {!active&&<div className="focus-settings">
@@ -1454,7 +1494,7 @@ export default function Page() {
                 </div>}
               {active?<FocusDial session={active} anchor={focusClock} motion={focusMotion}/>:<FocusFace
                 label={preparedFocusMode==='free'?'Stopwatch':'Focus target'}
-                time={preparedFocusMode==='free'?'00:00:00':duration(Number(preparedFocusMode)*60)} detail="Ready when you are"/>}
+                time={formatFocusDialTime(preparedFocusMode==='free'?0:Number(preparedFocusMode)*60)} detail="Ready when you are"/>}
               {active?<div className="focus-buttons"><button className="btn secondary" onClick={()=>sessionAction(active.status==='running'?'pause':'resume')} disabled={focusBusy}>{active.status==='running'?<Pause size={17}/>:<Play size={17}/>} {active.status==='running'?'Pause':'Resume'}</button><button className="btn primary" disabled={focusBusy} onClick={reviewFinish}><Square size={15}/> Finish & review</button></div>
                 :<button className="btn primary focus-start" disabled={busy||focusBusy} onClick={beginFocus}><Play size={18}/> Start focusing</button>}
               <p className="focus-tip">{active?.status==='paused'?'Paused time is excluded from your focus total.':active?'Keep this session open or return when you are ready to review it.':'Timed sessions end manually. Pause or review a session whenever you need.'}</p>
@@ -1464,7 +1504,7 @@ export default function Page() {
                 <div className="focus-stat"><span>All time</span><strong>{formatFocusDuration(totalSeconds)}</strong></div>
                 <div className="focus-stat"><span>Completed sessions</span><strong>{data.focus_stats?.completed_sessions ?? data.sessions.filter(s=>s.status==='finished'&&(s.focus_seconds||0)>0).length}</strong></div>
               </Card>
-              <Card className="focus-week-goal"><SectionTitle title="Weekly focus goal" aside={<div className="focus-goal-aside"><span>{formatFocusDuration(weekSeconds)} / {weeklyGoal}h</span><button className="icon-btn" type="button" aria-label={editingFocusGoal?'Done editing weekly goal':'Edit weekly focus goal'} aria-expanded={editingFocusGoal} onClick={()=>setEditingFocusGoal(v=>!v)}>{editingFocusGoal?<Check size={16}/>:<Pencil size={16}/>}</button></div>}/>
+              <Card className="focus-week-goal auleno-feature"><SectionTitle title="Weekly focus goal" aside={<div className="focus-goal-aside"><span>{formatFocusDuration(weekSeconds)} / {weeklyGoal}h</span><button className="icon-btn" type="button" aria-label={editingFocusGoal?'Done editing weekly goal':'Edit weekly focus goal'} aria-expanded={editingFocusGoal} onClick={()=>setEditingFocusGoal(v=>!v)}>{editingFocusGoal?<Check size={16}/>:<Pencil size={16}/>}</button></div>}/>
                 <ProgressTrack className="home-progress-track" label="Weekly focus goal progress" value={weekPct} identity="focus-weekly-goal"/>
                 <div className="focus-week-goal-footer"><span><ProgressValue value={weekPct}/> of your weekly goal</span><span>This week</span></div>
                 {editingFocusGoal&&<div className="focus-goal-editor"><label>Target <input type="number" min={1} max={80} aria-label="Weekly focus target in hours" value={weeklyGoal} onChange={e=>{const n=Math.max(1,Math.min(80,Number(e.target.value)||1));setWeeklyGoal(n);localStorage.setItem('studyhub-focus-goal',String(n));}}/> hours/week</label><small>Saved on this device.</small></div>}
@@ -1473,7 +1513,7 @@ export default function Page() {
                 {data.sessions.filter(s=>s.status==='finished'&&(s.focus_seconds||0)>0).sort((a,b)=>(b.ended_at||0)-(a.ended_at||0)).slice(0,5).map(s=><div className="session-row" key={s.id}>
                   <span><Check size={15}/></span><div className="session-main"><strong>{data.items.find(i=>i.id===s.item_id)?.title||'Focus session'}</strong><small>{data.courses.find(c=>c.id===s.course_id)?`${data.courses.find(c=>c.id===s.course_id)?.code} · ${data.courses.find(c=>c.id===s.course_id)?.title} · `:''}{new Date(s.started_at*1000).toLocaleDateString()}</small></div><b className="session-duration">{formatFocusDuration(s.focus_seconds||0)}</b>
                 </div>)}
-                {!data.sessions.some(s=>s.status==='finished'&&(s.focus_seconds||0)>0)&&<p className="muted">Your finished sessions will appear here.</p>}
+                {!data.sessions.some(s=>s.status==='finished'&&(s.focus_seconds||0)>0)&&<div className="focus-history-empty"><AulenoIllustration scene="history-empty"/><p className="muted">Your finished sessions will appear here.</p></div>}
               </Card>
             </div></div>
           </section>}
@@ -1491,7 +1531,7 @@ export default function Page() {
             <div className="resources-layout">
               <div className="stack resources-list-column">
                 {driveStatusState==='ready'&&!drive.connected&&data.resources.length===0&&<IllustratedEmptyState compact scene="empty-resources" title="No resources yet" detail="Link slides, books, and notes from your courses." actionLabel="Open Study" onAction={()=>navigate('courses')}/>}
-                <Card className="resources-source-card">
+                <Card className="resources-source-card auleno-feature">
                   <div className="resources-source-header"><div><strong><Cloud size={17}/> Google Drive source</strong><small>{sourceFolder?`Goodnotes backup · ${sourceFolder.name}`:'Choose your Goodnotes backup folder'}</small></div>
                     {driveStatusState==='ready'&&<Badge tone={drive.connected?'good':'muted'}>{drive.connected?'Connected':'Not connected'}</Badge>}
                   </div>
@@ -1551,14 +1591,14 @@ export default function Page() {
                       <button className="icon-btn" title={`Preview ${f.name}`} aria-label={`Preview ${f.name}`} onClick={()=>previewPdf(f.id,f.name)}><BookOpen size={16}/></button>
                     </div>)}
                   </div>
-                  {indexedVisible.length===0&&(driveIndex.length===0?<IllustratedEmptyState compact scene="empty-resources" title="No backup PDFs yet" detail="Scan your Goodnotes folder to discover PDF files." actionLabel="Scan folder" onAction={()=>void scanBackup()}/>:<EmptyState icon={<AulenoIllustration scene="no-results"/>} title="No matching files" detail="Try another search or filter."
+                  {indexedVisible.length===0&&(driveIndex.length===0?<IllustratedEmptyState compact scene="empty-drive" title="No backup PDFs yet" detail="Scan your Goodnotes folder to discover PDF files." actionLabel="Scan folder" onAction={()=>void scanBackup()}/>:<EmptyState icon={<AulenoIllustration scene="empty-search"/>} title="No matching files" detail="Try another search or filter."
                     action={<button type="button" className="btn secondary small" onClick={()=>{setIndexSearch('');setIndexFilter('all');setVisibleCount(30);}}>Clear search and filters</button>}/>)}
                   {indexedVisible.length>visibleCount&&<button className="btn secondary full" onClick={()=>setVisibleCount(n=>n+30)}>Show more ({indexedVisible.length-visibleCount} remaining)</button>}
                 </Card>}
               </div>
               <div className={`resources-link-column${selectedPdf||bulkMode?'':' is-empty'}`} ref={linkPanelRef}><Card className="resources-link-card">
                 <SectionTitle title={bulkMode?"Link multiple documents":"Link document"}/>
-                {bulkMode?<><p role="status">{bulkFiles.length} / {bulkPdfLimit} selected</p><div className="exam-resource-actions"><button className="btn secondary small" onClick={()=>setBulkFiles([])} disabled={!bulkFiles.length}>Clear</button><button className="btn primary small" disabled={!bulkFiles.length||busy} onClick={()=>setBulkReview(true)}>Review selected</button></div><p className="muted">Choose PDFs in the folder or index and review their destinations.</p></>:!selectedPdf?<div className="resources-no-selection"><FileText size={25}/><strong>Select a PDF to link</strong><p>Choose a file from Discovered PDFs or the Drive folder browser. You'll review its course and week here before confirming.</p></div>:<>
+                {bulkMode?<><p role="status">{bulkFiles.length} / {bulkPdfLimit} selected</p><div className="exam-resource-actions"><button className="btn secondary small" onClick={()=>setBulkFiles([])} disabled={!bulkFiles.length}>Clear</button><button className="btn primary small" disabled={!bulkFiles.length||busy} onClick={()=>setBulkReview(true)}>Review selected</button></div><p className="muted">Choose PDFs in the folder or index and review their destinations.</p></>:!selectedPdf?<div className="resources-no-selection"><AulenoIllustration scene="empty-library"/><strong>Select a PDF to link</strong><p>Choose a file from Discovered PDFs or the Drive folder browser. You'll review its course and week here before confirming.</p></div>:<>
                   <div className="resources-selected-file"><FileText size={18}/><div><strong title={selectedPdf.name}>{selectedPdf.name}</strong><small>Selected PDF · {selectedIndexed?.path||'Drive folder'}</small></div><button className="icon-btn" aria-label="Clear selected PDF" onClick={()=>setSelectedPdfId(null)}><X size={16}/></button></div>
                     {resourceLinks.has(selectedPdf.id) ? <div className="subtle-notice">This PDF is already linked. Open it from its course resources or Exam Prep, or select another document.</div>:<>
                     {selectedPdfSuggestion&&<div className="resources-match-context"><Sparkles size={16}/><div><strong>Suggested: {selectedPdfSuggestion.course_code} · Week {selectedPdfSuggestion.week_number}</strong><small>{selectedPdfSuggestion.confidence} confidence · Review before linking</small></div></div>}

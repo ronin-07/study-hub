@@ -1,0 +1,352 @@
+/* Shared final design rules. Theme selection and font sources stay in the existing application. */
+.app-shell :is(.btn,.icon-btn),
+.pdf-workspace :is(.btn,.icon-btn) {
+  border-radius:var(--au-control-radius);
+}
+.app-shell .btn.primary {
+  background:var(--au-action);
+  border-color:var(--au-action);
+  color:var(--au-action-text);
+}
+.app-shell .btn.primary:hover:not(:disabled) {
+  background:color-mix(in srgb,var(--au-action) 85%,var(--au-action-text));
+  color:var(--au-action-text);
+}
+.app-shell .btn.secondary {
+  background:var(--paper);
+  border-color:var(--line);
+  color:var(--text);
+}
+.app-shell .card {border-radius:var(--au-card-radius,var(--au-radius))}
+.app-shell :is(.topbar-datetime,.home-stat strong,.exam-progress-panel strong,.timer-dial strong) {
+  font-variant-numeric:tabular-nums;
+}
+
+/* Shared workspace shell and its active environment. */
+.app-shell .sidebar:not(.is-collapsed) {
+  --sidebar-default-width:clamp(200px,14vw,290px);
+}
+.app-shell .sidebar {
+  background:#20372b url('/brand/final/sidebar-landscape.svg') center bottom / 100% auto no-repeat;
+}
+.app-shell .sidebar .nav-btn {min-height:40px; border-radius:var(--au-control-radius)}
+.app-shell .main-area > .workspace-toolbar {
+  position:sticky; top:0; z-index:15; justify-content:space-between;
+  width:100%; height:var(--au-toolbar-height); min-height:var(--au-toolbar-height);
+  padding:0 clamp(16px,3vw,60px); background:var(--au-toolbar); border-color:var(--au-toolbar-edge);
+}
+.workspace-toolbar .topbar-right {gap:8px}
+.app-shell .workspace-toolbar :is(.topbar-theme,.topbar-datetime,.topbar-quick-focus,.topbar-focus-session) {
+  min-height:var(--au-toolbar-control); height:var(--au-toolbar-control); padding-block:0; border-radius:var(--au-control-radius);
+}
+.app-shell .workspace-toolbar .topbar-theme {width:var(--au-toolbar-control); min-width:var(--au-toolbar-control)}
+.app-shell .workspace-toolbar .topbar-datetime {color:var(--text); background:var(--au-toolbar-chip); border-color:var(--au-toolbar-edge)}
+.app-shell .main-area > .page-content {
+  max-width:2300px; padding:clamp(19px,2vw,36px) clamp(24px,3vw,60px) 80px;
+}
+.workspace-environment {
+  position:absolute; inset:var(--au-toolbar-height) 0 auto; height:clamp(220px,27vw,420px); overflow:hidden;
+  display:block; pointer-events:none; background:var(--bg);
+}
+.workspace-environment img {display:block; width:100%; height:100%; object-fit:cover; object-position:center}
+.workspace-environment:after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(to bottom,transparent 16%,var(--bg) 100%),linear-gradient(to right,color-mix(in srgb,var(--bg) 86%,transparent),transparent 90%);
+}
+.environment-home img {object-position:center 47%}
+.environment-study img {object-position:center 53%}
+.environment-tasks img {object-position:center 42%}
+.environment-calendar img {object-position:center 46%}
+.environment-resources img {object-position:center 42%}
+.environment-focus img {object-position:center 42%}
+.app-shell .dialog {border-radius:var(--au-panel-radius)}
+.app-shell .dialog::backdrop {background:#131a16a5; backdrop-filter:none}
+
+.auleno-feature {
+  position:relative; isolation:isolate; overflow:hidden;
+  background:linear-gradient(112deg,var(--au-feature-start),var(--au-feature-middle) 56%,var(--au-feature-end));
+  color:var(--au-feature-text); border:1px solid var(--line); border-radius:var(--au-radius);
+}
+.auleno-feature::after {
+  content:""; position:absolute; pointer-events:none; z-index:-1; inset:0 0 0 auto; width:min(52%,500px); opacity:.16;
+  background:url('/brand/auleno-mark.svg') right -5px top 39% / clamp(140px,26vw,360px) auto no-repeat;
+}
+.theme-dark .auleno-feature::after {background-image:url('/brand/auleno-mark-reversed.svg'); opacity:.09}
+@media(max-width:810px) {
+  .app-shell .main-area > .workspace-toolbar {
+    height:auto; min-height:calc(var(--au-toolbar-height) + env(safe-area-inset-top));
+    padding:max(4px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 4px max(12px,env(safe-area-inset-left));
+  }
+  .app-shell .main-area > .page-content {padding:17px 14px 96px}
+  .workspace-environment {height:240px}
+  .app-shell .main-area > .workspace-toolbar .topbar-datetime {display:flex}
+  .workspace-toolbar :is(.topbar-date-section,.topbar-datetime-divider) {display:none}
+  .auleno-feature::after {opacity:.07}
+}
+@media(max-width:440px) {
+  .app-shell .main-area > .workspace-toolbar .topbar-datetime {display:none}
+  .app-shell .workspace-toolbar .topbar-right {gap:5px}
+}
+
+/* Home and Study keep course progress in consistent, compact panels. */
+:is(.environment-home,.environment-study)::after {
+  background:linear-gradient(to bottom,transparent 15%,var(--bg) 100%),linear-gradient(90deg,#102019e6 0%,#15241a82 44%,transparent 85%);
+}
+.app-shell .dashboard-intro {min-height:112px; display:block; margin-bottom:0; padding-top:3px}
+.app-shell .dashboard-intro :is(h1,p,.eyebrow),
+.app-shell .planner-study-heading :is(h1,p,.eyebrow) {color:#fffefa; text-shadow:0 1px 4px #102019}
+.app-shell .dashboard-intro .eyebrow {margin-bottom:3px}
+.app-shell .dashboard-intro h1 {margin-bottom:3px}
+.app-shell .dashboard-intro p {font-size:.86rem; margin:0}
+.app-shell :is(.home-stat,.home-panel) {border-radius:var(--au-panel-radius); box-shadow:none}
+.app-shell .home-course-panel .home-course-tile {
+  background:var(--soft); border:1px solid var(--line); grid-template-rows:auto auto 1fr auto auto;
+  border-radius:var(--au-radius); padding:0 10px 10px; overflow:hidden;
+}
+.home-course-cover {aspect-ratio:3.6; overflow:hidden; margin:0 -10px 4px; border-bottom:1px solid var(--line); background:var(--soft)}
+.home-course-cover img {display:block; width:100%; height:100%; object-fit:cover; object-position:center}
+.theme-dark .home-course-cover img {filter:brightness(.84)}
+.app-shell .home-priority-tag.past-plan,.app-shell .home-overdue-pill {
+  color:var(--status-warning); background:var(--status-warning-bg);
+}
+.app-shell .home-priority-row.overdue {border-color:var(--status-danger-line); background:var(--status-danger-bg)}
+.app-shell .planner-study-shell {border-radius:var(--au-panel-radius)}
+.app-shell .planner-hero.auleno-feature {
+  background:linear-gradient(112deg,var(--au-feature-start),var(--au-feature-middle) 56%,var(--au-feature-end));
+  border-color:var(--line); color:var(--au-feature-text); box-shadow:none;
+}
+.app-shell .planner-hero.auleno-feature :is(h3,strong) {color:var(--au-feature-text)}
+.app-shell .planner-hero.auleno-feature :is(p,small,span) {color:var(--au-feature-muted)}
+.app-shell .planner-hero.auleno-feature .progress-track {height:5px; background:var(--au-feature-track)}
+.app-shell .planner-hero.auleno-feature .progress-track>div {background:var(--au-feature-fill)}
+.app-shell .planner-hero.auleno-feature:not(.planner-exam-hero) {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(170px,25%); gap:clamp(18px,4vw,56px); align-items:center;
+}
+.app-shell .planner-hero.auleno-feature .planner-hero-progress {border:0; padding:0; text-align:start}
+.app-shell .planner-hero.auleno-feature h3 {font-size:clamp(1.12rem,1.6vw,1.56rem); overflow-wrap:anywhere}
+.app-shell .planner-hero.auleno-feature .planner-hero-progress strong {font-size:clamp(1.45rem,2vw,2rem)}
+@media(max-width:760px) {
+  .app-shell .planner-hero.auleno-feature:not(.planner-exam-hero) {grid-template-columns:minmax(0,1fr); gap:10px}
+  .app-shell .dashboard-intro {min-height:106px}
+}
+
+/* Compact work panels with readable date and status columns. */
+.app-shell .work-page-heading,.app-shell .resources-view-heading {margin-bottom:15px}
+.app-shell .resources-view-heading {isolation:auto; min-height:0; padding:0}
+.resources-view-heading::before {content:none}
+.app-shell .planner-v05-summary {grid-template-columns:repeat(4,minmax(0,1fr))}
+.app-shell .planner-v05-summary>div {border-radius:var(--au-radius); box-shadow:none; min-width:0}
+.app-shell .planner-v05-summary .planner-missed-summary {background:var(--status-warning-bg); color:var(--status-warning)}
+.app-shell .planner-v05-summary .planner-missed-summary strong {color:inherit}
+.app-shell .planner-v05-agenda-title.auleno-feature {padding:11px; border:1px solid var(--line); color:var(--au-feature-text)}
+.app-shell .planner-v05-agenda-title.auleno-feature :is(h3,span) {color:inherit}
+.app-shell .planner-v05-list-heading.auleno-feature {padding:11px 13px; color:var(--au-feature-text)}
+.app-shell .planner-v05-list-heading.auleno-feature h3 {margin:0}
+.app-shell .resources-source-card.auleno-feature {
+  background:linear-gradient(112deg,var(--au-feature-start),var(--au-feature-middle) 56%,var(--au-feature-end)); color:var(--au-feature-text);
+}
+.app-shell .resources-source-card.auleno-feature .muted {color:var(--au-feature-muted)}
+.resource-library-search {max-width:360px; margin:0 0 12px}
+.app-shell .resources-no-selection .auleno-illustration {display:block; width:132px; margin-inline:auto}
+@media(max-width:620px) {
+  .app-shell .planner-v05-summary {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Focus uses the same session and dial in both layouts. */
+.premium-focus .premium-focus-heading {margin-bottom:15px}
+.focus-heading-actions {display:flex; flex-wrap:wrap; gap:7px; justify-content:flex-end}
+.premium-focus .focus-card,.premium-focus .focus-layout>.stack .card {background:var(--paper)}
+.app-shell .premium-focus .focus-week-goal.auleno-feature {
+  background:linear-gradient(112deg,var(--au-feature-start),var(--au-feature-middle) 56%,var(--au-feature-end));
+}
+.focus-history-empty {display:flex; align-items:center; gap:12px}
+.focus-history-empty .auleno-illustration {width:72px}
+.app-shell[data-immersive-focus] :is(.sidebar,.workspace-toolbar,.mobile-nav,.premium-focus-heading,.focus-layout>.stack,.focus-settings,.focus-modes,.focus-tip) {display:none}
+.app-shell[data-immersive-focus] .main-area>.page-content {max-width:none; padding:0}
+.app-shell[data-immersive-focus] .premium-focus {
+  position:relative; isolation:isolate; min-height:100svh; overflow:hidden;
+  display:grid; align-content:center; justify-items:center; padding:70px 16px 30px; background:#18241d;
+  --text:#fffefa; --paper:#222e27; --line:#879c8c; --muted:#e1eade;
+  --au-ring-track:#d3e2cf56; --au-ring-progress:#e0ebda; --au-accent:#d5e6d3;
+}
+.immersive-focus-art,.immersive-focus-art::after,.immersive-focus-art img {position:absolute; inset:0; width:100%; height:100%}
+.immersive-focus-art {z-index:-1}
+.immersive-focus-art::after {content:""; background:radial-gradient(ellipse at center,#142019a6 0%,#14201943 54%,#14201946 100%)}
+.immersive-focus-art img {object-fit:cover; object-position:center}
+.immersive-focus-header {
+  position:absolute; z-index:1; inset:16px clamp(16px,3vw,44px) auto;
+  display:flex; justify-content:space-between; align-items:center; gap:12px; color:var(--text);
+}
+.immersive-focus-header>div {display:flex; align-items:center; gap:7px}
+.immersive-focus-header .brand-symbol {display:none}
+.immersive-focus-header .brand-symbol-reversed {display:block}
+.app-shell[data-immersive-focus] .focus-layout {display:block; width:min(100%,570px)}
+.app-shell[data-immersive-focus] .focus-card {
+  background:transparent; border:none; box-shadow:none; padding:0; text-align:center; color:var(--text);
+}
+.app-shell[data-immersive-focus] .focus-card .timer-dial {width:clamp(220px,42vh,410px); max-width:94%}
+.app-shell[data-immersive-focus] .focus-card .au-focus-label {color:var(--muted)}
+.app-shell[data-immersive-focus] .focus-card .au-focus-time {color:var(--text)}
+.app-shell[data-immersive-focus] .focus-card .focus-target-summary {background:#23342aca; color:var(--text)}
+.app-shell[data-immersive-focus] .focus-start {min-width:155px; width:auto; margin-inline:auto}
+.app-shell[data-immersive-focus] .focus-target-note {color:#e4efdf}
+.app-shell[data-immersive-focus] .workspace-offline {position:fixed; z-index:16; bottom:10px; left:12px; padding:6px; background:var(--paper)}
+
+/* Public entry and sign-in share the same theme, typography and buttons. */
+.app-shell.public-entry {display:block; min-height:100svh}
+.public-entry-nav {
+  min-height:var(--au-public-nav-height); display:flex; justify-content:space-between; align-items:center;
+  gap:16px; padding:8px clamp(18px,5vw,94px); background:var(--au-toolbar); border-bottom:1px solid var(--line);
+}
+.public-entry-nav nav,.public-entry-nav>div,.public-entry-footer {display:flex; align-items:center; gap:clamp(8px,2vw,24px)}
+.public-entry-nav a,.public-entry-footer a {color:var(--text); text-decoration:none; font-size:.8rem; font-weight:650}
+.public-entry-nav .entry-home-link {flex:none}
+.app-shell :is(.public-entry-nav,.auth-top) .premium-entry-brand {position:static; display:flex}
+.entry-theme {width:34px; min-width:34px; height:34px; background:var(--paper); color:var(--text); border-color:var(--line)}
+.public-entry-hero {
+  min-height:clamp(410px,45vw,700px); padding:40px clamp(20px,6vw,115px);
+  position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(260px,1.05fr) minmax(0,1.35fr); gap:clamp(20px,5vw,90px); align-items:center;
+}
+.public-courtyard,.public-courtyard img,.public-courtyard::after {position:absolute; inset:0; width:100%; height:100%}
+.public-courtyard {z-index:-1}
+.public-courtyard img {object-fit:cover; object-position:center 53%}
+.public-courtyard::after {content:""; background:linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 89%,transparent) 30%,transparent 78%),linear-gradient(0deg,var(--bg),transparent 38%)}
+.public-entry-copy h1 {font-size:clamp(2.45rem,4.8vw,5.3rem); max-width:15ch; line-height:1.02}
+.public-entry-copy p {color:var(--muted); max-width:43ch; font-size:clamp(.91rem,1.18vw,1.15rem)}
+.public-entry-actions {display:flex; gap:8px; flex-wrap:wrap}
+.public-entry-actions a {text-decoration:none}
+.public-entry-features,.public-entry-platforms,.public-entry-footer {
+  max-width:1840px; margin-inline:auto; padding-inline:clamp(18px,5vw,94px);
+}
+.public-entry-features {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; padding-block:12px 32px}
+.public-entry-features article {display:flex; gap:12px; background:var(--paper); border:1px solid var(--line); border-radius:var(--au-radius); padding:15px}
+.public-entry-features article>svg {flex:none; color:var(--teal)}
+.public-entry-features h2 {margin:0 0 4px; font-size:1rem}
+.public-entry-features p,.public-entry-platforms p {margin:0; color:var(--muted); font-size:.86rem}
+.public-entry-platforms {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(20px,5vw,80px); padding-block:22px 44px}
+.public-entry-platforms img {display:block; width:100%; max-height:340px; object-fit:cover; border-radius:var(--au-panel-radius); aspect-ratio:1.8}
+.public-entry-platforms p {margin-bottom:9px}
+.public-entry-platforms p svg {vertical-align:middle; margin-right:4px}
+.public-entry-platforms button {margin-top:8px}
+.public-entry-footer {border-top:1px solid var(--line); padding-block:20px; font-size:.8rem}
+.app-shell.auth-frame {display:grid; grid-template-columns:minmax(0,55fr) minmax(0,45fr); min-height:100svh}
+.auth-scene {position:relative; isolation:isolate; min-height:350px; background:var(--soft)}
+.auth-scene-picture,.auth-scene-picture img,.auth-scene-picture::after {position:absolute; inset:0; width:100%; height:100%}
+.auth-scene-picture img {object-fit:cover; object-position:38% center}
+.auth-scene-picture::after {content:""; background:linear-gradient(0deg,#101b15bd,transparent 43%)}
+.auth-scene-caption {
+  position:absolute; color:#fffefa; bottom:clamp(25px,5vw,90px); left:clamp(22px,5vw,88px);
+  font:750 clamp(1.65rem,3.1vw,3.85rem)/1.09 Manrope,Inter,sans-serif; letter-spacing:-.045em;
+}
+.auth-pane {min-width:0; padding:clamp(21px,4vw,72px); display:grid; grid-template-rows:auto 1fr; align-items:start; gap:18px}
+.auth-top {display:flex; justify-content:space-between; align-items:center}
+.auth-content {
+  align-self:center; width:min(100%,420px); justify-self:center; display:grid; justify-items:start; gap:10px;
+  padding-block:14px; animation:au-enter var(--au-transition) ease-out both;
+}
+.auth-content .eyebrow,.auth-content h1,.auth-content p {margin:0}
+.auth-content h1 {font-size:clamp(2rem,3.5vw,4rem); line-height:1.05; text-wrap:balance}
+.auth-content p {color:var(--muted); font-size:.9rem}
+.auth-content .alert {display:block; color:var(--au-error)}
+.auth-back {margin-bottom:7px; padding-inline:0}
+.app-shell.auth-frame .auth-google {width:100%; margin-top:6px; background:#fffdf9; border-color:#d9e1d6; color:#262d29; justify-content:flex-start}
+.auth-google svg:last-child {margin-inline-start:auto}
+.google-provider {color:#2766c4; font:800 1rem Inter,sans-serif}
+.auth-choices {display:grid; gap:8px; width:100%; margin-top:5px}
+.auth-choices .btn {justify-content:flex-start; text-align:start; white-space:normal}
+.auth-choices .btn span {display:grid; gap:3px}
+.auth-choices small {font-weight:500}
+@media(max-width:760px) {
+  .public-entry-nav nav {display:none}
+  .public-entry-hero,.public-entry-features,.public-entry-platforms {grid-template-columns:1fr}
+  .public-entry-hero {min-height:365px}
+  .public-courtyard::after {background:linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 81%,transparent) 58%,transparent),linear-gradient(0deg,var(--bg),transparent 50%)}
+  .app-shell.auth-frame {grid-template-columns:1fr; grid-template-rows:auto 1fr}
+  .auth-pane {grid-row:1; padding:20px}
+  .auth-scene {min-height:clamp(210px,45svh,470px)}
+}
+@media(prefers-reduced-motion:reduce) {.auth-content {animation:none}}
+
+/* One scene and one readiness indicator from authentication through workspace load. */
+.app-shell.auleno-startup .auleno-interior {opacity:1}
+.auleno-startup .auleno-interior img {object-position:center 50%}
+.auleno-startup.au-scene::after {
+  background:radial-gradient(ellipse at 50% 48%,#f7f6f2ef 0%,#f7f6f2b3 22%,#f7f6f21f 52%,transparent 74%);
+}
+html:not([data-study-hub-theme="light"]) .auleno-startup.au-scene::after {
+  background:radial-gradient(ellipse at 50% 48%,#131f18d4 0%,#131f18a6 24%,#10191129 61%);
+}
+.auleno-startup .au-splash-content .brand-symbol-plain img {width:clamp(55px,9vw,100px)}
+.auleno-startup .au-splash-content .au-wordmark {font-size:clamp(2.2rem,5vw,4.45rem); color:var(--text)}
+.auleno-startup .au-loader {margin-top:16px; width:min(150px,52vw); height:3px}
+.auleno-startup .au-status {font-size:.76rem}
+.premium-not-found {position:relative; justify-items:center; min-height:100svh; padding:90px clamp(20px,6vw,72px) 30px}
+.premium-not-found .premium-not-found-brand {position:absolute; inset:24px auto auto clamp(20px,4vw,72px)}
+.auleno-recovery-layout {display:grid; grid-template-columns:minmax(165px,1fr) minmax(220px,1fr); align-items:center; gap:clamp(16px,5vw,72px); max-width:760px}
+.auleno-recovery-layout .auleno-illustration {display:block; width:100%}
+.auleno-recovery-layout .eyebrow {margin-bottom:5px}
+.auleno-recovery-layout .btn {margin-top:14px}
+@media(max-width:620px) {
+  .auleno-recovery-layout {grid-template-columns:1fr; text-align:center; justify-items:center}
+  .auleno-recovery-layout .auleno-illustration {width:min(50vw,200px)}
+}
+
+/* The document surface remains owned by PDF.js, and only the surrounding chrome changes. */
+.pdf-workspace:not(.pdf-docked) .pdfjs-tabs {
+  min-height:var(--au-toolbar-height); display:grid; align-content:center; background:var(--au-toolbar);
+}
+.pdf-workspace:not(.pdf-docked) :is(.pdfjs-toolbar,.pdfjs-native-toolbar) {
+  min-height:var(--au-reader-controls); padding-block:5px; background:var(--paper);
+}
+.pdf-workspace .pdfjs-stage,.pdf-workspace .pdfjs-native-toolbar {background:var(--soft)}
+.theme-dark .pdf-workspace .pdfjs-stage {background:var(--bg)}
+.pdf-workspace .pdfjs-download {text-decoration:none}
+.pdf-workspace .pdfjs-reader-footer {
+  flex:none; min-height:var(--au-reader-footer); display:flex; align-items:center; justify-content:space-between;
+  color:var(--muted); background:var(--au-toolbar); border-top:1px solid var(--line); padding-inline:12px;
+  font-size:.72rem; font-variant-numeric:tabular-nums;
+}
+@media(max-width:900px) {.pdfjs-download span {display:none}}
+
+/* Keep the landscape continuous with the sidebar and use the sage interaction color. */
+.app-shell .sidebar {
+  background:#20372b;
+}
+.app-shell .sidebar::before {
+  inset:auto 0 0; width:100%; height:clamp(230px,58vh,540px); z-index:-1;
+  background:url('/brand/final/sidebar-landscape.svg') center bottom / 100% auto no-repeat;
+  mask-image:linear-gradient(to bottom,transparent 4%,#000 52%);
+}
+.app-shell .sidebar.is-collapsed::before {background-size:auto 100%}
+.app-shell .dashboard-intro .eyebrow {color:#e4ebdf}
+.app-shell .workspace-toolbar .topbar-theme:hover {border-color:var(--au-focus)}
+.app-shell .workspace-toolbar .topbar-theme:focus-visible {outline-color:var(--au-focus)!important}
+
+.public-product-preview {
+  min-width:0; margin:0; padding:0; background:var(--paper); border:1px solid var(--line);
+  border-radius:var(--au-panel-radius); overflow:hidden; box-shadow:var(--soft-shadow);
+}
+.product-preview-pages {display:flex; flex-wrap:wrap; gap:4px; padding:7px}
+.product-preview-pages .btn {flex:1 0 auto; padding:5px 9px}
+.product-preview-pages .btn[aria-pressed="true"] {background:var(--soft); border-color:var(--au-focus)}
+.public-product-preview img {display:block; width:100%; height:auto; aspect-ratio:1000/562; object-fit:cover; object-position:top}
+.public-product-preview figcaption {font-size:.72rem; color:var(--muted); padding:7px 10px}
+
+.task-list-search {max-width:240px; margin-inline-start:auto}
+@media(max-width:620px) {.task-list-search {max-width:none; margin:0}}
+
+.app-shell :is(.public-entry-nav,.auth-top) .entry-theme {
+  color:var(--teal); background:var(--paper); border-color:var(--line);
+}
+.app-shell :is(.public-entry-nav,.auth-top) .entry-theme:hover {
+  background:var(--soft); border-color:var(--au-focus);
+}
+.app-shell .planner-v052-dot.planned {background:var(--au-info)}
+.app-shell .planner-v052-dot.due {background:var(--au-warning)}
+.app-shell .planner-v052-dot.overdue {background:var(--au-error)}
+.app-shell .planner-v05-day-markers .planned {
+  color:var(--au-info); background:color-mix(in srgb,var(--au-info) 15%,var(--paper));
+}
+.app-shell .planner-v05-day-markers .due {
+  color:var(--status-warning); background:var(--status-warning-bg);
+}

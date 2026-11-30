@@ -3,6 +3,15 @@ import type { Resource } from './types';
 export const desktopBuild = process.env.NEXT_PUBLIC_STUDY_HUB_DESKTOP_BUILD === '1';
 export const desktopLibraryId = 'desktop-library';
 
+export async function enterDesktopFocusFullscreen() {
+  if (!desktopBuild || !/Windows/i.test(navigator.userAgent)) return;
+  const { getCurrentWindow } = await import('@tauri-apps/api/window');
+  const current = getCurrentWindow();
+  if (await current.isFullscreen()) return;
+  await current.setFullscreen(true);
+  return () => current.setFullscreen(false);
+}
+
 export type DesktopWorkspace = 'personal' | 'sample';
 export type DesktopSetup = {
   initialized: boolean;
