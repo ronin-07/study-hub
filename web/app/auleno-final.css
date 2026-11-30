@@ -87,3 +87,45 @@
   .app-shell .main-area > .workspace-toolbar .topbar-datetime {display:none}
   .app-shell .workspace-toolbar .topbar-right {gap:5px}
 }
+
+/* Home and Study keep course progress in consistent, compact panels. */
+:is(.environment-home,.environment-study)::after {
+  background:linear-gradient(to bottom,transparent 15%,var(--bg) 100%),linear-gradient(90deg,#102019e6 0%,#15241a82 44%,transparent 85%);
+}
+.app-shell .dashboard-intro {min-height:112px; display:block; margin-bottom:0; padding-top:3px}
+.app-shell .dashboard-intro :is(h1,p,.eyebrow),
+.app-shell .planner-study-heading :is(h1,p,.eyebrow) {color:#fffefa; text-shadow:0 1px 4px #102019}
+.app-shell .dashboard-intro .eyebrow {margin-bottom:3px}
+.app-shell .dashboard-intro h1 {margin-bottom:3px}
+.app-shell .dashboard-intro p {font-size:.86rem; margin:0}
+.app-shell :is(.home-stat,.home-panel) {border-radius:var(--au-panel-radius); box-shadow:none}
+.app-shell .home-course-panel .home-course-tile {
+  background:var(--soft); border:1px solid var(--line); grid-template-rows:auto auto 1fr auto auto;
+  border-radius:var(--au-radius); padding:0 10px 10px; overflow:hidden;
+}
+.home-course-cover {aspect-ratio:3.6; overflow:hidden; margin:0 -10px 4px; border-bottom:1px solid var(--line); background:var(--soft)}
+.home-course-cover img {display:block; width:100%; height:100%; object-fit:cover; object-position:center}
+.theme-dark .home-course-cover img {filter:brightness(.84)}
+.app-shell .home-priority-tag.past-plan,.app-shell .home-overdue-pill {
+  color:var(--status-warning); background:var(--status-warning-bg);
+}
+.app-shell .home-priority-row.overdue {border-color:var(--status-danger-line); background:var(--status-danger-bg)}
+.app-shell .planner-study-shell {border-radius:var(--au-panel-radius)}
+.app-shell .planner-hero.auleno-feature {
+  background:linear-gradient(112deg,var(--au-feature-start),var(--au-feature-middle) 56%,var(--au-feature-end));
+  border-color:var(--line); color:var(--au-feature-text); box-shadow:none;
+}
+.app-shell .planner-hero.auleno-feature :is(h3,strong) {color:var(--au-feature-text)}
+.app-shell .planner-hero.auleno-feature :is(p,small,span) {color:var(--au-feature-muted)}
+.app-shell .planner-hero.auleno-feature .progress-track {height:5px; background:var(--au-feature-track)}
+.app-shell .planner-hero.auleno-feature .progress-track>div {background:var(--au-feature-fill)}
+.app-shell .planner-hero.auleno-feature:not(.planner-exam-hero) {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(170px,25%); gap:clamp(18px,4vw,56px); align-items:center;
+}
+.app-shell .planner-hero.auleno-feature .planner-hero-progress {border:0; padding:0; text-align:start}
+.app-shell .planner-hero.auleno-feature h3 {font-size:clamp(1.12rem,1.6vw,1.56rem); overflow-wrap:anywhere}
+.app-shell .planner-hero.auleno-feature .planner-hero-progress strong {font-size:clamp(1.45rem,2vw,2rem)}
+@media(max-width:760px) {
+  .app-shell .planner-hero.auleno-feature:not(.planner-exam-hero) {grid-template-columns:minmax(0,1fr); gap:10px}
+  .app-shell .dashboard-intro {min-height:106px}
+}

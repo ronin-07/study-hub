@@ -52,7 +52,7 @@ import { COMPLETION_HOLD_MS, COMPLETION_EXIT_MS, presentCompletingItems, type Co
 import { isActionable, isOverdue, todayPriorities, upcomingDeadlines, focusTasksForContext, focusTaskLabel } from '@/lib/task-view';
 import { bulkPdfLimit, selectListedPdfs } from '@/lib/bulk-resources';
 import { fileSuggestion } from '@/lib/filename-matching';
-import { activityReference } from '@/lib/activity-display';
+import { activityReference, activityStatus, activityStatusLabel } from '@/lib/activity-display';
 import {activityResources,availableExamPapers,isExamResource,resourcePdfId} from '@/lib/resource-links';
 import {BulkResourceLinker} from '@/components/bulk-resource-linker';
 import { todayStudyCourses, completedHomePriorities, nextSevenDays, nextDeadlineDays, agendaForDate } from '@/lib/home-view';
@@ -569,7 +569,7 @@ export default function Page() {
   const today=localToday();
   const openTasks = useMemo(()=>tasks.filter(i=>!i.done),[tasks]);
   const todayWork = useMemo(()=>todayPriorities(openTasks,today),[openTasks,today]);
-  const overdue = useMemo(()=>todayWork.filter(i=>isOverdue(i,today)),[todayWork,today]);
+  const overdue = useMemo(()=>todayWork.filter(i=>activityStatus(i,today)==='overdue'),[todayWork,today]);
   const upcoming = useMemo(()=>upcomingDeadlines(openTasks,today),[openTasks,today]);
   const studyGroups = useMemo(()=>todayStudyCourses(data.courses,presentedItems,today),[data.courses,presentedItems,today]);
   const completedItemIds = useMemo(()=>new Set(data.items.filter(item=>item.done).map(item=>item.id)),[data.items]);
@@ -1355,12 +1355,14 @@ export default function Page() {
         </Card>:<>
           {tab==='today'&&<div className="dashboard-home">
             <div className="dashboard-intro">
-              <h1>{hello}{firstName?`, ${firstName}`:''} <span aria-hidden="true">👋</span></h1>
+              <span className="eyebrow">{dateLabel}</span>
+              <h1>{hello}{firstName?`, ${firstName}`:''}.</h1>
+              <p>Here’s your study plan and progress for today.</p>
             </div>
             <div className="home-layout">
               <div className="home-stats-grid" aria-label="Study overview">
                 <div className="home-stat"><span className="home-stat-icon purple"><ListTodo size={23}/></span><strong>{todayWork.length}</strong><span>Tasks today</span></div>
-                <div className={'home-stat'+(overdue.length?' danger':'')}><span className={"home-stat-icon "+(overdue.length?"red":"purple")}><AlertTriangle size={23}/></span><strong>{overdue.length}</strong><span>Overdue</span></div>
+                <div className={'home-stat'+(overdue.length?' danger':'')}><span className={"home-stat-icon "+(overdue.length?"red":"purple")}><AlertTriangle size={23}/></span><strong>{overdue.length}</strong><span>Overdue deadlines</span></div>
                 <div className="home-stat"><span className="home-stat-icon purple"><CalendarDays size={23}/></span><strong>{upcoming.length}</strong><span>Upcoming deadlines</span></div>
                 <div className="home-stat"><span className="home-stat-icon blue"><BarChart3 size={23}/></span><strong><ProgressValue value={weekSeconds/3600} decimals={1} suffix=" h"/></strong><span>Focus this week</span></div>
               </div>
@@ -1377,7 +1379,8 @@ export default function Page() {
                         const primaryWeek=group.weekNumbers.length===1?group.weekNumbers[0]:null;
                         const weekTopic=primaryWeek!=null?data.weeks.find(w=>w.course_id===group.course.id&&w.number===primaryWeek)?.title:null;
                         return <div key={group.course.id} className="home-course-tile">
-                          <div className="home-course-heading"><div className="home-course-icon"><BookOpen size={24}/></div><div className="home-course-title"><h3>{group.course.code} · {group.course.title}</h3><span>{weekLabel}</span></div>{group.overdueCount>0&&<span className="home-overdue-pill">{group.overdueCount} overdue</span>}</div>
+                          <div className="home-course-cover" aria-hidden="true"><img alt="" decoding="async" loading="lazy" src={/deep learning/i.test(group.course.title)?"/brand/final/cover-deep-learning.webp":"/brand/final/cover-machine-learning.webp"}/></div>
+                          <div className="home-course-heading"><div className="home-course-title"><h3>{group.course.code} · {group.course.title}</h3><span>{weekLabel}</span></div>{group.overdueCount>0&&<span className="home-overdue-pill">{group.overdueCount} to catch up</span>}</div>
                           <div className="home-course-overview">
                             {weekTopic&&<p className="home-course-topic" title={weekTopic}>{weekTopic}</p>}
                             <span className="home-course-workload">{doneCount===group.activityCount?"All caught up for today!":todayCount>0?`${group.activityCount} ${group.activityCount===1?'activity':'activities'} today`:`${group.overdueCount} ${group.overdueCount===1?'activity':'activities'} to catch up on`}</span>
@@ -1392,7 +1395,7 @@ export default function Page() {
                 </section>
                 <section className="home-panel home-priorities" aria-labelledby="home-priorities-title">
                   <div className="home-panel-heading"><div className="home-heading-icon"><CheckCircle2 size={21}/></div><div><h2 id="home-priorities-title">Today’s priorities</h2></div><div className="home-priority-filters" aria-label="Filter priorities">{(['all','course','personal'] as const).map(filter=><button key={filter} onClick={()=>setPriorityFilter(filter)} className={priorityFilter===filter?'active':''} aria-pressed={priorityFilter===filter}>{filter==='all'?'All':filter==='course'?'Course':'Personal'}</button>)}</div></div>
-                  {filteredPriorities.length?<div className="home-priority-list">{filteredPriorities.slice(0,6).map(i=><div key={i.id} className={'home-priority-row task-completion-row'+(isOverdue(i,today)?' overdue':'')+(completingIds.has(i.id)?' is-completing':'')+(exitingIds.has(i.id)?' is-exiting':'')}><input type="checkbox" aria-label={`Complete ${i.title}`} disabled={busy||pendingItems.has(i.id)||completingIds.has(i.id)} className="task-completion-check" checked={i.done||completingIds.has(i.id)} onChange={()=>toggle(i)}/><button type="button" className="home-priority-info" aria-label={`Open ${i.title}`} onClick={()=>openDeadlineDestination(i)}><strong>{i.title}</strong><small>{i.course_id?(data.courses.find(c=>c.id===i.course_id)?.code||'Course'):'Personal'}{i.week_number?` · Week ${i.week_number}`:''}{activityReference(i)?` · ${activityReference(i)}`:''}{i.due_date&&i.due_date<today?` · Due ${dateText(i.due_date)}`:i.planned_date&&i.planned_date<today?` · Planned ${dateText(i.planned_date)}`:''}</small></button>{isOverdue(i,today)&&<span className="home-priority-tag overdue">Overdue</span>}{activityResources(i,data.resources).length>0&&<button className="home-row-action" aria-label={`Open resource for ${i.title}`} disabled={busy} onClick={()=>openTaskResource(i)} title="Open linked resource"><BookOpen size={16}/></button>}<button className="home-row-action" aria-label={`Focus on ${i.title}`} disabled={busy} onClick={()=>startFrom(i)} title="Focus on task"><Play size={15}/></button></div>)}</div>:completedPriorities.length?<div className="home-list-empty"><CheckCircle2 size={19}/> All priorities completed!</div>:studyGroups.length&&priorityFilter==='all'?<IllustratedEmptyState compact scene="empty-activities" title="All caught up" detail="No priorities scheduled for today." actionLabel="Add task" onAction={()=>{setTaskForm(true);setTab('tasks');}}/>:<div className="home-list-empty"><CheckCircle2 size={19}/> {priorityFilter==='all'?'No priorities for today.':`No ${priorityFilter} priorities for today.`}</div>}
+                  {filteredPriorities.length?<div className="home-priority-list">{filteredPriorities.slice(0,6).map(i=><div key={i.id} className={'home-priority-row task-completion-row'+(activityStatus(i,today)==='overdue'?' overdue':'')+(completingIds.has(i.id)?' is-completing':'')+(exitingIds.has(i.id)?' is-exiting':'')}><input type="checkbox" aria-label={`Complete ${i.title}`} disabled={busy||pendingItems.has(i.id)||completingIds.has(i.id)} className="task-completion-check" checked={i.done||completingIds.has(i.id)} onChange={()=>toggle(i)}/><button type="button" className="home-priority-info" aria-label={`Open ${i.title}`} onClick={()=>openDeadlineDestination(i)}><strong>{i.title}</strong><small>{i.course_id?(data.courses.find(c=>c.id===i.course_id)?.code||'Course'):'Personal'}{i.week_number?` · Week ${i.week_number}`:''}{activityReference(i)?` · ${activityReference(i)}`:''}{i.due_date&&i.due_date<today?` · Due ${dateText(i.due_date)}`:i.planned_date&&i.planned_date<today?` · Planned ${dateText(i.planned_date)}`:''}</small></button>{(activityStatus(i,today)==='overdue'||activityStatus(i,today)==='past-plan')&&<span className={"home-priority-tag "+activityStatus(i,today)}>{activityStatusLabel(activityStatus(i,today))}</span>}{activityResources(i,data.resources).length>0&&<button className="home-row-action" aria-label={`Open resource for ${i.title}`} disabled={busy} onClick={()=>openTaskResource(i)} title="Open linked resource"><BookOpen size={16}/></button>}<button className="home-row-action" aria-label={`Focus on ${i.title}`} disabled={busy} onClick={()=>startFrom(i)} title="Focus on task"><Play size={15}/></button></div>)}</div>:completedPriorities.length?<div className="home-list-empty"><CheckCircle2 size={19}/> All priorities completed!</div>:studyGroups.length&&priorityFilter==='all'?<IllustratedEmptyState compact scene="empty-activities" title="All caught up" detail="No priorities scheduled for today." actionLabel="Add task" onAction={()=>{setTaskForm(true);setTab('tasks');}}/>:<div className="home-list-empty"><CheckCircle2 size={19}/> {priorityFilter==='all'?'No priorities for today.':`No ${priorityFilter} priorities for today.`}</div>}
                   {filteredPriorities.length>6&&<button className="home-panel-link home-list-footer" onClick={()=>navigate('tasks')}>View {filteredPriorities.length-6} more tasks <ArrowRight size={14}/></button>}
                   {completedPriorities.length>0&&<details className="home-completed-priorities" key={today+'-'+priorityFilter}>
                     <summary><ChevronDown size={16}/><CheckCircle2 size={17}/> Completed today ({completedPriorities.length})</summary>

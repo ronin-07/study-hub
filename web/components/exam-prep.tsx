@@ -30,7 +30,7 @@ export function ExamHero({course,courseDone,courseTotal,revisionDone,revisionTot
     {scope:'coursework',label:'Coursework',done:courseDone,total:courseTotal,empty:'No coursework activities yet',complete:'Coursework complete'},
     {scope:'revision',label:'Exam revision',done:revisionDone,total:revisionTotal,empty:'No revision tasks yet',complete:'Revision checklist complete'},
   ];
-  return <div className="planner-hero planner-study-hero planner-exam-hero">
+  return <div className="planner-hero planner-study-hero planner-exam-hero auleno-feature">
     <div>
       <span>EXAM PREPARATION</span><h3>{headline}</h3>
       <p>{course.exam_date?formatDate(course.exam_date):'Add the date in course settings'}{course.exam_date&&course.exam_time?` · ${course.exam_time.slice(0,5)}`:''}</p>

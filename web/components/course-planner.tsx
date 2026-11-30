@@ -501,7 +501,7 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
               </>}
             </div>
           </div>
-          {workspaceTab==='exam'?<ExamHero course={selected} courseDone={courseDoneCount} courseTotal={progressCourseItems.length} revisionDone={examDoneCount} revisionTotal={examProgressItems.length} focusSeconds={examFocusSeconds} onEdit={isReadOnly?undefined:()=>openCourseForm(selected)}/>:<><div className="planner-hero planner-study-hero">
+          {workspaceTab==='exam'?<ExamHero course={selected} courseDone={courseDoneCount} courseTotal={progressCourseItems.length} revisionDone={examDoneCount} revisionTotal={examProgressItems.length} focusSeconds={examFocusSeconds} onEdit={isReadOnly?undefined:()=>openCourseForm(selected)}/>:<><div className="planner-hero planner-study-hero auleno-feature">
             <div><span>WEEK {weekNumber} · CONTINUE LEARNING</span><h3>{week?.title||`Continue with Week ${weekNumber}`}</h3>{week?.objectives&&<p>{week.objectives}</p>}</div>
             <div className="planner-hero-progress"><span className="planner-progress-scope">Course progress</span>{progressCourseItems.length?<><strong><ProgressValue key={selectedId} value={courseCompletion}/></strong><small>{courseDoneCount}/{progressCourseItems.length} course activities</small><ProgressTrack key={selectedId} identity={selectedId} value={courseCompletion} label="Course completion"/></>:<small className="planner-no-learning-activities">No learning activities yet</small>}</div>
           </div>
