@@ -24,7 +24,7 @@ import type { MutationHint } from '@/lib/snapshot-cache';
 import { Badge, Card, EmptyState, FormRow, SectionTitle } from '@/components/common';
 import { ProgressTrack, ProgressValue } from '@/components/progress-motion';
 import { TaskActionsMenu } from '@/components/task-actions-menu';
-import { PhotoEmptyState } from '@/components/photo-empty-state';
+import { IllustratedEmptyState } from '@/components/illustrated-empty-state';
 import type { FeedbackMessage } from '@/components/feedback-toasts';
 import { isActionable, sortStudyTasks, sortWeeklyActivities, type StudyTaskSort } from '@/lib/task-view';
 import { courseLearningItems, examPreparationItems } from '@/lib/study-progress';
@@ -488,8 +488,8 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
         </div>}
       </aside>
       <div className="planner-workspace">
-        {!semester ? <div className="planner-empty-main"><PhotoEmptyState scene="study" title="Start with a semester" detail="Create a semester to organize courses and study materials." actionLabel="Add semester" onAction={()=>editSemester()}/></div>
-        : !selected ? showArchived?<div className="planner-empty-main"><BookOpen size={34}/><h2>No archived courses</h2><p>Courses you archive will appear here.</p></div>:<div className="planner-empty-main"><PhotoEmptyState scene="study" title="Add your semester courses" detail="Add a course to organize your weekly studies and resources." actionLabel="Add course" onAction={()=>openCourseForm()}/></div>
+        {!semester ? <div className="planner-empty-main"><IllustratedEmptyState scene="books" title="Start with a semester" detail="Create a semester to organize courses and study materials." actionLabel="Add semester" onAction={()=>editSemester()}/></div>
+        : !selected ? showArchived?<div className="planner-empty-main"><BookOpen size={34}/><h2>No archived courses</h2><p>Courses you archive will appear here.</p></div>:<div className="planner-empty-main"><IllustratedEmptyState scene="books" title="Add your semester courses" detail="Add a course to organize your weekly studies and resources." actionLabel="Add course" onAction={()=>openCourseForm()}/></div>
         : <>
           <div className="planner-course-header planner-study-course-header">
             <div><span className="eyebrow">{selected.code} · COURSE WORKSPACE</span><h2>{selected.title}</h2><p>{semester.name} · {selected.week_count} teaching weeks{selected.exam_date?` · Exam ${formatDate(selected.exam_date)}`:''}</p>{selected.goals&&<p className="planner-goal">{selected.goals}</p>}</div>
@@ -515,7 +515,7 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
             <Card className="planner-study-week-card planner-learning-checklist">
               <div className="planner-classic-card-title"><h3>Weekly learning checklist</h3><div className="planner-classic-heading-actions">
                 <button type="button" className="btn secondary small planner-filter-toggle" aria-expanded={filtersOpen} aria-controls="study-activity-filters" title="Filter weekly activities" onClick={()=>setFiltersOpen(value=>!value)}><ListFilter size={15}/>{activityFilter==='all'?'Filter':activityFilter[0].toUpperCase()+activityFilter.slice(1)}</button>
-                {!isReadOnly&&<button className="btn secondary small" onClick={()=>openActivityForm()}><Plus size={15}/> Add activity</button>}
+                {!isReadOnly&&items.length>0&&<button className="btn secondary small" onClick={()=>openActivityForm()}><Plus size={15}/> Add activity</button>}
               </div></div>
               {progressWeekItems.length>0&&<div className="planner-weekly-progress">
                 <span>Week {weekNumber} progress · {weekDoneCount}/{progressWeekItems.length} complete · <ProgressValue key={`${selectedId}-${weekNumber}`} value={weekCompletion}/></span>
@@ -547,7 +547,10 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
                     <button className="icon-btn danger-hover" disabled={busy} aria-label={`Delete ${i.title}`} title={`Delete ${i.title}`} onClick={()=>void deleteItem(i)}><Trash2 size={16}/></button>
                   </div>}
                 </div>;
-              }):<EmptyState icon={<CheckCircle2 size={23}/>} title={items.length?'No activities in this filter':'A fresh week'} detail={items.length?'Choose All to see every weekly activity.':'Add a lecture, reading, question set, or revision activity to begin.'}/>}
+              }):(items.length?<EmptyState icon={<ListFilter size={20}/>} title="No activities in this filter" detail="Show all weekly activities to find the one you need."
+                action={<button type="button" className="btn secondary small" onClick={()=>setActivityFilter('all')}>Show all activities</button>}/>:
+                <IllustratedEmptyState compact scene="notebook" title="A fresh week" detail="Add a lecture, reading, question set, or revision activity to begin."
+                  actionLabel={isReadOnly?undefined:'Add activity'} onAction={isReadOnly?undefined:()=>openActivityForm()}/>)}
             </Card>
             <div className="stack planner-study-side-cards">
               <Card className="planner-study-week-resources-card planner-resource-preview-card">
@@ -570,11 +573,11 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
             </div>
           </div>}
           {workspaceTab==='course-library'&&<Card className="planner-library-panel"><SectionTitle title="Course Library" aside={!isReadOnly&&<button className="btn primary small" onClick={()=>openResourceForm('course')}><Plus size={14}/> Add shared resource</button>}/>
-            {shared.length?shared.map(resourceRow):<PhotoEmptyState scene="resources" title="No resources yet" detail="Link your textbooks, slides, and Goodnotes PDFs here." actionLabel={isReadOnly?undefined:'Add resource'} onAction={isReadOnly?undefined:()=>openResourceForm('course')}/>}
+            {shared.length?shared.map(resourceRow):<IllustratedEmptyState scene="papers" title="No resources yet" detail="Link your textbooks, slides, and Goodnotes PDFs here." actionLabel={isReadOnly?undefined:'Add resource'} onAction={isReadOnly?undefined:()=>openResourceForm('course')}/>}
             {!isReadOnly&&<button className="btn secondary full" onClick={()=>openDrive(selected.id,weekNumber,'textbook','course')}>{desktopBuild?<><FolderOpen size={16}/> Add local PDFs</>:<><Cloud size={16}/> Browse Goodnotes backups for this course</>}</button>}
           </Card>}
           {workspaceTab==='week-resources'&&<Card><SectionTitle title={`Week ${weekNumber} resources`} aside={!isReadOnly&&<button className="btn primary small" onClick={()=>openResourceForm('week')}><Plus size={14}/> Add link</button>}/>
-            {weekResources.length?weekResources.map(resourceRow):<PhotoEmptyState scene="study" title="No weekly materials" detail="Link lecture slides or annotated PDFs for this week." actionLabel={isReadOnly?undefined:'Add resource'} onAction={isReadOnly?undefined:()=>openResourceForm('week')}/>}
+            {weekResources.length?weekResources.map(resourceRow):<IllustratedEmptyState scene="papers" title="No weekly materials" detail="Link lecture slides or annotated PDFs for this week." actionLabel={isReadOnly?undefined:'Add resource'} onAction={isReadOnly?undefined:()=>openResourceForm('week')}/>}
             {!isReadOnly&&<button className="btn secondary full" onClick={()=>openDrive(selected.id,weekNumber,'annotated','week')}>{desktopBuild?<><FolderOpen size={16}/> Add local PDFs</>:<><Cloud size={16}/> Browse Goodnotes backups</>}</button>}
           </Card>}
           {workspaceTab==='tasks'&&<Card className="planner-course-tasks-card"><SectionTitle title="Course study tasks" aside={!isReadOnly&&<button className="btn primary small" onClick={()=>{openActivityForm();setItemDraft({...itemDraftDefaults,kind:'assignment',is_task:true});}}><Plus size={14}/> Add task</button>}/>

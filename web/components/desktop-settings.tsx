@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { FolderInput, LoaderCircle } from 'lucide-react';
 import { Card, SectionTitle } from '@/components/common';
-import { AulenoMark } from '@/components/auleno-mark';
+import { AulenoIllustration } from '@/components/auleno-art';
 import { aulenoBrand } from '@/lib/brand';
 import type { DesktopSetup, DesktopWorkspace } from '@/lib/desktop';
 
@@ -23,7 +23,7 @@ export function DesktopWelcome({ theme, onSetup, onSample }: {
 
   return <main className={`app-shell theme-${theme} desktop-welcome`}>
     <Card className="desktop-welcome-card">
-      <AulenoMark size={24}/>
+      <AulenoIllustration scene="welcome"/>
       <h1>Welcome to {aulenoBrand.name}</h1>
       <p>Your courses, tasks, and PDFs are available offline on this device.</p>
       {error && <p role="alert" className="exam-attempt-error">{error}</p>}

@@ -5,6 +5,7 @@ import {useEffect,useId,useRef,useState,type CSSProperties,type FormEvent} from 
 import type {User} from 'firebase/auth';
 import {ChevronLeft,ChevronRight,Cloud,FileText,History,ListFilter,LoaderCircle,Pencil,Plus,Timer,Trash2,Unlink,X} from 'lucide-react';
 import {Card,FormRow,SectionTitle} from '@/components/common';
+import { IllustratedEmptyState } from '@/components/illustrated-empty-state';
 import {ProgressTrack,ProgressValue} from '@/components/progress-motion';
 import {WorkspaceActionsMenu} from '@/components/task-actions-menu';
 import {api} from '@/lib/api';
@@ -213,7 +214,7 @@ export function ExamPapers({papers,solutions,editResource,removeResource,addSolu
 
   return <div className="planner-exam-collection">
     <Card className="planner-exam-papers">
-      <SectionTitle title="Past exam papers" aside={!readOnly&&<button className="btn primary small" disabled={busy} onClick={browseDrive}><Cloud size={15} aria-hidden="true"/> {desktopBuild?'Add a local PDF':'Link through Drive'}</button>}/>
+      <SectionTitle title="Past exam papers" aside={!readOnly&&papers.length>0&&<button className="btn primary small" disabled={busy} onClick={browseDrive}><Cloud size={15} aria-hidden="true"/> {desktopBuild?'Add a local PDF':'Link through Drive'}</button>}/>
       <p className="planner-study-hint">{papers.length} {papers.length===1?'paper':'papers'} · {solutions.length-unpaired.length} paired {solutions.length-unpaired.length===1?'solution':'solutions'}</p>
       {papers.length>0&&<>
         <div className="exam-papers-toolbar">
@@ -243,6 +244,8 @@ export function ExamPapers({papers,solutions,editResource,removeResource,addSolu
             ? `Showing ${resultRange} of ${visible.length} ${visible.length===1?'paper':'papers'}`
             : 'No papers match your search and filters.'}
         </p>
+        {!visible.length&&<button type="button" className="btn secondary small exam-clear-filters"
+          onClick={()=>{setQuery('');setAttemptFilter('all');setMissingSolution(false);setRequestedPage(1);}}>Clear search and filters</button>}
         <div className="exam-papers-grid" id={resultsId} style={resultsStyle}>{page.papers.map(p=>{
           const stats=attemptSummary(p.exam_attempts||[]);
           const paired=pairedSolutions(p,solutions);
@@ -286,7 +289,8 @@ export function ExamPapers({papers,solutions,editResource,removeResource,addSolu
           </FormRow>
         </div>
       </>}
-      {!papers.length&&<p className="planner-study-hint">Link past papers and solutions through Drive to start practising.</p>}
+      {!papers.length&&<IllustratedEmptyState compact scene="papers" title="No past papers yet" detail="Add a past paper to practise and pair it with its solution."
+        actionLabel={desktopBuild?'Add a local PDF':'Link exam paper'} onAction={readOnly?undefined:browseDrive} disabled={busy}/>}
     </Card>
 
     {unpaired.length>0&&<Card className="planner-exam-unpaired">

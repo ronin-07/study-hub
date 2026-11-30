@@ -22,7 +22,7 @@ test('task and study forms constrain planned date to the deadline',()=>{
 });
 test('course cards stay equally sized in a responsive scroller rather than stretching the last card',()=>{
   assert.doesNotMatch(home,/compact-wide/);
-  assert.match(home,/studyGroups\.map\(\(group,index\)=>/);
+  assert.match(home,/studyGroups\.map\(group=>/);
   assert.match(css,/grid-auto-columns:calc\(\(100% - 28px\)\/3\)/);
   assert.match(css,/grid-auto-columns:calc\(\(100% - 14px\)\/2\)/);
   assert.match(css,/grid-auto-columns:100%/);

@@ -13,7 +13,7 @@ test('Home priorities follow the course panel in a column independent of the cal
   assert.doesNotMatch(css,/\.home-main-column\{display:contents/);
 });
 test('course carousel is accessible and reaches every course',()=>{
-  assert.match(home,/studyGroups\.map\(\(group,index\)=>/);
+  assert.match(home,/studyGroups\.map\(group=>/);
   assert.match(home,/ref=\{courseScrollerRef\} onScroll=\{syncCourseScroll\}/);
   assert.match(home,/aria-label=\"Previous course cards\"/);
   assert.match(home,/aria-label=\"Next course cards\"/);

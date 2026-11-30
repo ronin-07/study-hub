@@ -5,8 +5,8 @@ import { formatDate, type Item } from '@/lib/types';
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <section className={'card ' + className}>{children}</section>;
 }
-export function EmptyState({ icon, title, detail }: { icon: ReactNode; title: string; detail: string }) {
-  return <div className="empty-state">{icon}<strong>{title}</strong><p>{detail}</p></div>;
+export function EmptyState({ icon, title, detail, action }: { icon: ReactNode; title: string; detail: string; action?: ReactNode }) {
+  return <div className="empty-state">{icon}<strong>{title}</strong><p>{detail}</p>{action}</div>;
 }
 export function SectionTitle({ title, aside }: { title: string; aside?: ReactNode }) {
   return <div className="section-title"><h3>{title}</h3>{aside}</div>;

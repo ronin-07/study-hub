@@ -1,7 +1,7 @@
 // Source-level navigation contracts. These protect the wiring until browser E2E tests run in Preview.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync, existsSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {resolve, dirname} from 'node:path';
 const web=resolve(dirname(fileURLToPath(import.meta.url)),'..');
@@ -42,14 +42,13 @@ test('Calendar deadline-only items open their details without duplicating planne
  assert.match(planner, /<details className="planner-v05-task-extra"/);
 });
 
-test('Home hero uses a standalone optimized panorama asset',()=>{
- assert.ok(existsSync(resolve(web,'public/studyhub-twilight.webp')));
- assert.match(styles, /url\('\/studyhub-twilight\.webp'\)/);
+test('Only Home renders the quiet Auleno landscape',()=>{
+ assert.match(page,/tab==='today'&&<div className="home-landscape"><AulenoLandscape/);
+ assert.doesNotMatch(styles,/studyhub-(twilight|mountains)/);
 });
 
-test('All views inherit the Auleno theme and shared background',()=>{
+test('All views inherit the Auleno theme and shared surfaces',()=>{
  assert.match(styles,/Auleno theme tokens/);
- assert.match(styles,/\.app-shell \.main-area::before/);
  assert.match(styles,/\.app-shell \.home-day\.selected/);
  assert.match(styles,/\.home-inline-agenda-item/);
 });
