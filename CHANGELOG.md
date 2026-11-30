@@ -1,6 +1,6 @@
 # Changelog
 
-Historical version families below are reconstructed from prior engineering notes, not verified Git tags or release dates. Current frontend package and API metadata still declare 0.5.0; do not create retroactive tags. See [release workflow](CONTRIBUTING.md#releases).
+Historical version families below are reconstructed from prior engineering notes, not verified Git tags or release dates. The current web display version is `0.9.0-alpha.1` and the native installer version is `0.9.1`. See [release workflow](CONTRIBUTING.md#releases).
 
 ## Unreleased
 
@@ -9,6 +9,9 @@ Historical version families below are reconstructed from prior engineering notes
 - Recognize lecture/week filename shorthand and unique course-title acronyms when suggesting PDF destinations; review is still required.
 
 ### Changed
+- Apply the supplied Auleno design kit across web, Windows and macOS. The shared interface includes new landing and welcome views, illustrations, recovery states, toasts and a readiness-driven splash.
+- Show elapsed time on a matte Focus arc. The separate ambient outline can be switched off and honors reduced motion.
+- Add an optional desktop workflow check that reopens a synthetic workspace seeded by a previous installer.
 - Share the Resources library and PDF destination controls across web and desktop. Desktop supports dropping local PDFs into the same review flow as the file picker.
 - Enable bounded weekly Dependabot version-update PRs for npm, pip and GitHub Actions; retain manual review, CI and Preview gates, and separate security-update settings. Routine npm/pip major upgrades remain deliberate.
 - Separate Python runtime and development dependency inputs and generated locks; CI installs the locked dependencies and no longer installs unpinned test or audit tools separately. Validate generated locks on Windows and Linux before release.

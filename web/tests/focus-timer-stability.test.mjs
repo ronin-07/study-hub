@@ -38,12 +38,12 @@ test('Resume starts a fresh full second, without an immediate +1 or a backward j
   assert.equal(focusClockSeconds(resumed,1_052_760,52_760),23);
 });
 
-test('Countdown ring drains; Stopwatch has no cyclic progress; paused time stays frozen',()=>{
+test('Countdown arc fills according to elapsed time; Stopwatch has no cyclic progress; paused time stays frozen',()=>{
   const clock=startFocusClock('s',5_000,100);
-  assert.equal(focusClockProgress(clock,'25',5_000,100),1);
+  assert.equal(focusClockProgress(clock,'25',5_000,100),0);
   assert.equal(focusClockProgress(clock,'25',755_000,750_100),0.5);
-  assert.equal(focusClockProgress(clock,'25',1_505_000,1_500_100),0);
-  assert.equal(focusClockProgress(clock,'25',1_605_000,1_600_100),0);
+  assert.equal(focusClockProgress(clock,'25',1_505_000,1_500_100),1);
+  assert.equal(focusClockProgress(clock,'25',1_605_000,1_600_100),1);
   assert.equal(focusClockProgress(clock,'free',35_000,30_100),0);
   const paused=pauseFocusClock(clock,35_000,30_100);
   assert.equal(focusClockProgress(paused,'free',900_000,999_000),0);
@@ -63,17 +63,16 @@ test('Existing paused sessions recover with a stable value',()=>{
 test('Topbar and dial share one anchor; local API responses cannot rebase it',()=>{
   const page=readFileSync(new URL('../app/page.tsx',import.meta.url),'utf8');
   const clock=readFileSync(new URL('../components/focus-elapsed.tsx',import.meta.url),'utf8');
-  const css=readFileSync(new URL('../app/globals.css',import.meta.url),'utf8');
+  const css=readFileSync(new URL('../app/auleno-motion.css',import.meta.url),'utf8');
   assert.match(page,/rekeyFocusClock\(previous,saved.id\)/);
   assert.match(page,/<FocusElapsed session=\{active\} anchor=\{focusClock\}\/>/);
-  assert.match(page,/<FocusDial session=\{active\} anchor=\{focusClock\}\/>/);
+  assert.match(page,/<FocusDial session=\{active\} anchor=\{focusClock\} motion=\{focusMotion\}\/>/);
   assert.match(clock,/focusClockProgress/);
   assert.match(clock,/useSyncExternalStore/);
   assert.match(clock,/const listeners = new Set/);
-  assert.match(css,/\.timer-dial\.focus-dial-progress::before/);
-  assert.match(clock,/focus-dial-stopwatch/);
-  assert.match(css,/\.timer-dial\.focus-dial-stopwatch::before/);
-  assert.match(css,/--focus-progress/);
+  assert.match(clock, /'--au-ring-offset': 100 \* \(1 - progress\)/);
+  assert.match(clock, /progress > 0 && <circle/);
+  assert.match(css, /stroke-dashoffset:var\(--au-ring-offset,100\)/);
 });
 
 
@@ -101,7 +100,7 @@ test('Pausing a countdown freezes it, and resuming has no one-second jump',()=>{
   const clock=startFocusClock('s',1_000_000,1_000);
   const paused=pauseFocusClock(clock,1_021_780,22_780);
   assert.equal(focusClockDisplaySeconds(paused,'50',1_050_000,50_000),2979);
-  assert.equal(focusClockProgress(paused,'25',1_050_000,50_000),1-21/1500);
+  assert.equal(focusClockProgress(paused,'25',1_050_000,50_000),21/1500);
   const resumed=resumeFocusClock(paused,1_050_760,50_760);
   assert.equal(focusClockDisplaySeconds(resumed,'50',1_051_759,51_759),2979);
   assert.equal(focusClockDisplaySeconds(resumed,'50',1_051_760,51_760),2978);
@@ -110,7 +109,6 @@ test('Pausing a countdown freezes it, and resuming has no one-second jump',()=>{
 test('Header and circular Focus dial both use the same countdown function',()=>{
   const source=readFileSync(new URL('../components/focus-elapsed.tsx',import.meta.url),'utf8');
   assert.match(source,/duration\(focusClockDisplaySeconds\(clock, session\.mode, wallMs, monoMs\)\)/);
-  assert.match(source,/const displaySeconds = focusClockDisplaySeconds\(clock, session\.mode, wallMs, monoMs\)/);
-  assert.match(source,/duration\(displaySeconds\)/);
+  assert.match(source,/const time = duration\(focusClockDisplaySeconds/);
   assert.match(source,/targetReached/);
 });

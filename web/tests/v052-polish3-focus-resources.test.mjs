@@ -11,7 +11,7 @@ test('Focus paused and running labels differ; presets are replaced while a timer
   assert.match(page,/active\.status==='paused'\?'Paused':'Focusing'/);
   assert.match(page,/active\?<div className="focus-target-summary"/);
   assert.doesNotMatch(page,/<Badge tone="good">Active session<\/Badge>/);
-  assert.match(page,/<FocusDial session=\{active\} anchor=\{focusClock\}\/>/);
+  assert.match(page,/<FocusDial session=\{active\} anchor=\{focusClock\} motion=\{focusMotion\}\/>/);
 });
 test('Focus review keeps exact backend limit and zero-time discard behavior',()=>{
   assert.match(page,/<FocusDurationFields seconds=\{finishSeconds\} maximum=\{reviewLimit\} onChange=\{setFinishSeconds\}\/>/);

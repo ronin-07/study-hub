@@ -4,9 +4,15 @@ on:
   push:
     branches: [feat/desktop-bundled-backend, feat/desktop-workspace-polish, feat/auleno-brand-redesign, feat/auleno-stage-6]
   workflow_dispatch:
+    inputs:
+      previous_run:
+        description: Successful desktop Actions run to use for upgrade verification
+        required: false
+        type: string
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   desktop:
@@ -92,19 +98,66 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           retention-days: 14
+      - name: Download previous test installer
+        if: inputs.previous_run != ''
+        shell: pwsh
+        env:
+          BASELINE_RUN: ${{ inputs.previous_run }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ($env:BASELINE_RUN -notmatch '^[0-9]+$') { throw 'Expected a numeric Actions run ID' }
+          $conclusion = gh run view $env:BASELINE_RUN --repo $env:GITHUB_REPOSITORY --json conclusion --jq '.conclusion'
+          if ($LASTEXITCODE -ne 0 -or $conclusion -ne 'success') { throw 'The previous Actions run must have succeeded' }
+          gh run download $env:BASELINE_RUN --repo $env:GITHUB_REPOSITORY --name 'studyhub-desktop-${{ matrix.platform }}' --dir (Join-Path $env:RUNNER_TEMP 'auleno-previous')
+          exit $LASTEXITCODE
       - name: Verify startup and shutdown in the packaged app
         shell: pwsh
         env:
           DESKTOP_INSTALLER: ${{ steps.package.outputs.installer }}
           DESKTOP_RELEASE: ${{ steps.package.outputs.release }}
+          BASELINE_RUN: ${{ inputs.previous_run }}
         run: |
+          $previous = Join-Path $env:RUNNER_TEMP 'auleno-previous'
+          function Install-WindowsTestApp($installer, $destination) {
+            $setup = Start-Process -FilePath $installer -ArgumentList '/S', "/D=$destination" -WindowStyle Hidden -Wait -PassThru
+            if ($setup.ExitCode -ne 0) { throw "Installer exited with code $($setup.ExitCode)" }
+          }
+          function Test-ExistingWorkspace($currentBackend, $previousBackend) {
+            python backend/smoke_desktop.py --backend $currentBackend --previous-backend $previousBackend |
+              Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+            if ($LASTEXITCODE -ne 0) { throw 'The previous workspace could not be reopened' }
+          }
           if ($IsWindows) {
             $install = Join-Path $env:RUNNER_TEMP 'studyhub-desktop-install'
-            $setup = Start-Process -FilePath $env:DESKTOP_INSTALLER -ArgumentList '/S', "/D=$install" -WindowStyle Hidden -Wait -PassThru
-            if ($setup.ExitCode -ne 0) { exit $setup.ExitCode }
+            if ($env:BASELINE_RUN) {
+              $oldInstaller = @(Get-ChildItem -LiteralPath $previous -Filter '*.exe' -File)
+              if ($oldInstaller.Count -ne 1) { throw 'Expected one previous Windows installer' }
+              Install-WindowsTestApp $oldInstaller[0].FullName $install
+              $current = "web/src-tauri/binaries/studyhub-backend-$env:TAURI_TARGET.exe"
+              Test-ExistingWorkspace $current (Join-Path $install 'studyhub-backend.exe')
+            }
+            Install-WindowsTestApp $env:DESKTOP_INSTALLER $install
             $executable = Join-Path $install 'studyhub.exe'
           } else {
-            $executable = Join-Path $env:DESKTOP_RELEASE 'bundle/macos/Auleno.app/Contents/MacOS/studyhub'
+            $bundle = Join-Path $env:DESKTOP_RELEASE 'bundle/macos/Auleno.app'
+            $executable = Join-Path $bundle 'Contents/MacOS/studyhub'
+            if ($env:BASELINE_RUN) {
+              $oldInstaller = @(Get-ChildItem -LiteralPath $previous -Filter '*.dmg' -File)
+              if ($oldInstaller.Count -ne 1) { throw 'Expected one previous macOS installer' }
+              $mount = Join-Path $env:RUNNER_TEMP 'auleno-previous-volume'
+              New-Item -ItemType Directory -Path $mount | Out-Null
+              hdiutil attach $oldInstaller[0].FullName -readonly -nobrowse -mountpoint $mount
+              if ($LASTEXITCODE -ne 0) { throw 'Could not mount the previous Auleno DMG' }
+              try {
+                $oldBundle = Join-Path $mount 'Auleno.app'
+                $oldId = /usr/bin/plutil -extract CFBundleIdentifier raw (Join-Path $oldBundle 'Contents/Info.plist')
+                $currentId = /usr/bin/plutil -extract CFBundleIdentifier raw (Join-Path $bundle 'Contents/Info.plist')
+                if ($oldId -ne 'app.studyhub.desktop' -or $oldId -ne $currentId) { throw 'Auleno bundle identity changed' }
+                Test-ExistingWorkspace (Join-Path $bundle 'Contents/MacOS/studyhub-backend') (Join-Path $oldBundle 'Contents/MacOS/studyhub-backend')
+              } finally {
+                hdiutil detach $mount
+              }
+            }
           }
           python backend/smoke_desktop.py --app $executable | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
           exit $LASTEXITCODE

@@ -8,6 +8,8 @@
 
 Built to support a university study routine, originally for coursework at DTU. This is an independent project, not an official university service. The hosted application currently supports a private, owner-authorized workspace, not public student registration.
 
+The web landing and login, native welcome, launch screen and Focus workspace use the shared Auleno design kit. See the [visual QA checklist](docs/premium-visual-experience.md) and [desktop build guide](docs/desktop-install.md).
+
 ## Workspace
 
 <!-- Add authentic, sanitized screenshots only after the capture and rights review in docs/screenshots/README.md. -->
