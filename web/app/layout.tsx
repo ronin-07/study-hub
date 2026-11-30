@@ -3,6 +3,7 @@ import { aulenoBrand } from '@/lib/brand';
 import './auleno-tokens.css';
 import './auleno-motion.css';
 import './globals.css';
+import './auleno-premium.css';
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: aulenoBrand.themeColor.dark };
 

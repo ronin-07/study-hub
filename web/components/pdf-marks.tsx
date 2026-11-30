@@ -1,4 +1,5 @@
 'use client';
+import { AulenoIllustration } from '@/components/auleno-art';
 
 import { useState } from 'react';
 import type { PdfPageMark } from '@/lib/types';
@@ -50,6 +51,6 @@ export function PdfMarks({ page, pages, marks, onJump, onChange }: {
         Page {mark.page}{mark.bookmarked ? ' · Bookmark' : ''}
       </button>
       {mark.note && <p>{mark.note}</p>}
-    </li>)}</ul> : <p>No bookmarks or notes yet.</p>}
+    </li>)}</ul> : <div className="pdf-marks-empty"><AulenoIllustration scene="empty-notes"/><p>No bookmarks or notes yet. Use the controls above to save this page or add a note.</p></div>}
   </aside>;
 }

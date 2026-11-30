@@ -16,7 +16,7 @@ html:not([data-study-hub-theme="light"]) .au-scene::after {background:radial-gra
 .au-focus-dial {position:relative;isolation:isolate;width:min(360px,75vw);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font-variant-numeric:tabular-nums;}
 /* The pulse is an unlit flat halo, separate from progress. No blur, shadow or bright endpoint. */
 .au-focus-pulse {position:absolute;inset:-1.5%;border:1px solid var(--au-accent);border-radius:50%;opacity:.24;pointer-events:none;z-index:-1;}
-.au-focus-dial[data-running="true"] .au-focus-pulse {animation:au-breathe 6500ms ease-in-out infinite;}
+.au-focus-dial[data-running="true"][data-motion="true"] .au-focus-pulse {animation:au-breathe 6500ms ease-in-out infinite;}
 .au-focus-ring {position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none;}
 .au-ring-track,.au-ring-progress {fill:none;stroke-width:2.4;}
 .au-ring-track {stroke:var(--au-ring-track);}

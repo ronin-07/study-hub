@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { FileText, LoaderCircle, RotateCcw } from 'lucide-react';
+import { LoaderCircle, RotateCcw } from 'lucide-react';
+
+import { AulenoIllustration } from '@/components/auleno-art';
 
 type OpeningProps = {
   title: string; status: 'loading'|'error'; error?: string; requestId: number; compact?: boolean;
@@ -39,7 +41,8 @@ export function PdfOpeningOverlay({ title, status, error, requestId, compact, lo
   return <div className={`pdf-overlay pdf-opening${compact?' pdf-dock-opening':''}`} role={compact?'region':'dialog'}
     aria-modal={compact?undefined:true} aria-label={`Opening ${title}`}>
     <div ref={cardRef} className="pdf-opening-card" aria-busy={status==='loading'}>
-      <div className="pdf-opening-icon">{status==='loading'?<LoaderCircle className="spin" size={27}/>:<FileText size={26}/>}</div>
+      {status === 'loading' ? <div className="pdf-opening-icon"><LoaderCircle className="spin" size={27} aria-hidden="true"/></div> :
+        <AulenoIllustration scene={onLocate ? 'resource-unavailable' : 'pdf-unavailable'}/>}
       <h2>{status==='error'?'Could not open this PDF':'Opening your PDF'}</h2>
       <strong className="pdf-opening-filename" title={title}>{title}</strong>
       {status==='loading'?<>

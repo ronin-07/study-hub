@@ -1,0 +1,138 @@
+/* Entry, illustrations and feedback shared by the website and desktop export. */
+.premium-entry.app-shell {
+  display:grid; grid-template-columns:minmax(320px,5fr) minmax(0,6fr);
+  min-height:100svh; padding:0; background:var(--bg);
+}
+.premium-entry-copy,.premium-entry .desktop-welcome-card {
+  position:relative; display:grid; align-content:center;
+  min-width:0; width:100%; padding:clamp(32px,6vw,108px);
+}
+.premium-entry-brand,.premium-not-found-brand {
+  display:flex; align-items:center; gap:10px; color:var(--text);
+  font:750 1.12rem var(--au-font-heading);
+}
+.premium-entry-brand {position:absolute; inset:clamp(20px,4vw,55px) clamp(24px,6vw,108px) auto}
+.premium-entry-brand .icon-btn {margin-inline-start:auto; min-width:38px; min-height:38px}
+.premium-entry-content {display:grid; justify-items:start; gap:20px; padding-block:60px 30px}
+.premium-entry h1 {margin:0; color:var(--text); font-size:clamp(2.3rem,4.3vw,4.6rem); max-width:12ch}
+.premium-entry p {max-width:40ch; margin:0; color:var(--muted); font-size:clamp(.86rem,1.35vw,1.08rem)}
+.premium-entry.is-login h1,.premium-entry.is-welcome h1 {font-size:clamp(1.85rem,3.4vw,3.35rem); max-width:17ch}
+.premium-entry .premium-entry-back {display:inline-flex; align-items:center; gap:6px}
+.premium-entry-content h1:focus-visible {outline-offset:5px}
+.premium-entry .alert {font-size:.8rem; color:var(--au-error); margin:0; display:block}
+.premium-entry .desktop-welcome-card {border:0; border-radius:0; box-shadow:none; background:none; align-self:stretch; max-width:none}
+.premium-entry .desktop-welcome-card .auleno-illustration {width:134px}
+.auleno-interior {display:block; position:relative; min-width:0; overflow:hidden; background:var(--au-accent-soft)}
+.auleno-interior img {display:block; width:100%; height:100%; position:absolute; inset:0; object-fit:cover}
+.premium-entry > .auleno-interior {width:100%; height:100%; min-height:220px}
+.premium-entry.theme-dark > .auleno-interior img {filter:brightness(.58) saturate(.84)}
+.premium-entry > .auleno-interior::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 27%,transparent),transparent 38%);
+}
+
+.auleno-landscape {
+  background:url('/brand/backgrounds/landscape-light.svg') center bottom / 100% 100% no-repeat;
+}
+.theme-dark .auleno-landscape {background-image:url('/brand/backgrounds/landscape-dark.svg')}
+.resources-view-heading {
+  min-height:84px; padding-block:10px; position:relative; isolation:isolate;
+}
+.resources-view-heading::before {
+  content:""; position:absolute; inset:0 0 0 auto; width:min(55%,450px); z-index:-1;
+  background:url('/brand/backgrounds/landscape-light.svg') center bottom / cover no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 54%); opacity:.34; pointer-events:none;
+}
+.theme-dark .resources-view-heading::before {background-image:url('/brand/backgrounds/landscape-dark.svg')}
+.auleno-illustration {flex:none; width:112px}
+.auleno-illustration img {display:block; width:100%; height:auto; object-fit:contain}
+.auleno-illustration img.art-dark {display:none}
+html:not([data-study-hub-theme="light"]) :is(.premium-not-found,.pdf-overlay) img.art-dark,
+.theme-dark .auleno-illustration img.art-dark {display:block}
+html:not([data-study-hub-theme="light"]) :is(.premium-not-found,.pdf-overlay) img.art-light,
+.theme-dark .auleno-illustration img.art-light {display:none}
+.illustrated-empty.is-compact .auleno-illustration {width:84px}
+.illustrated-empty-content h3 {letter-spacing:-.025em}
+.empty-state .auleno-illustration,.pdfjs-marks .auleno-illustration {width:76px; margin-inline:auto}
+.pdf-opening-card > .auleno-illustration {width:90px}
+.workspace-service-issue,.workspace-offline {display:flex; align-items:center; gap:8px}
+.workspace-service-issue {border:1px solid var(--line); border-radius:var(--au-radius); padding:8px; color:var(--au-warning)}
+.workspace-service-issue p {margin:0; font-size:.8rem}
+.workspace-service-issue .auleno-illustration {width:46px}
+.workspace-offline {color:var(--au-warning)}
+.premium-not-found {min-height:100svh; display:grid; place-content:center; justify-items:start; gap:13px; padding:clamp(24px,8vw,128px)}
+.premium-not-found-brand {margin-bottom:12px}
+.premium-not-found > .auleno-illustration {width:clamp(100px,20vw,180px)}
+.premium-not-found h1,.premium-not-found p {margin:0}
+.premium-not-found p {color:var(--muted)}
+.premium-not-found .btn {margin-top:4px;text-decoration:none}
+
+.app-shell .study-feedback-toast {
+  --feedback-accent:var(--au-info); background:var(--paper); color:var(--text); border-color:var(--line);
+  border-left:2px solid var(--feedback-accent); border-radius:var(--au-radius); box-shadow:var(--shadow);
+}
+.app-shell .study-feedback-toast.is-success {--feedback-accent:var(--au-success)}
+.app-shell .study-feedback-toast.is-error {--feedback-accent:var(--au-error)}
+.app-shell .study-feedback-icon {
+  display:grid; place-items:center; width:32px; height:32px; flex:none; margin:0;
+  color:var(--feedback-accent); background:color-mix(in srgb,var(--feedback-accent) 12%,var(--paper)); border-radius:8px;
+}
+.app-shell .study-feedback-body span {color:var(--muted)}
+.app-shell .study-feedback-dismiss {color:var(--muted); border-color:var(--line); background:var(--paper)}
+.app-shell .study-feedback-dismiss:hover {color:var(--text); background:var(--soft)}
+.app-shell .study-feedback-action {color:var(--teal); background:var(--soft); border-color:var(--line)}
+
+.app-shell.auleno-startup {
+  display:grid; place-items:center; min-height:100svh; padding:30px 22px; background:var(--bg);
+}
+.au-scene > .auleno-interior {position:absolute; inset:0; z-index:-2; background:none}
+.au-scene::before {content:none}
+.theme-dark .au-scene > .auleno-interior,.theme-dark.au-scene > .auleno-interior {opacity:.56}
+.au-splash-content {width:min(100%,40rem)}
+.au-splash-content .brand-symbol-plain img {width:clamp(80px,12vw,132px); height:auto}
+.au-splash-content .au-wordmark {font-size:clamp(2.75rem,7vw,5.3rem)}
+.au-splash-content .au-status {color:var(--text)}
+.au-splash-content .au-loader {margin-top:clamp(18px,4vh,44px)}
+
+@media (max-width:760px) {
+  .premium-entry.app-shell {grid-template-columns:1fr; grid-template-rows:1fr minmax(150px,28svh)}
+  .premium-entry-copy,.premium-entry .desktop-welcome-card {padding-inline:clamp(23px,6vw,46px)}
+  .premium-entry-content {padding-block:64px 20px; gap:14px}
+  .premium-entry .desktop-welcome-card {padding-block:35px}
+  .premium-entry > .auleno-interior {min-height:0}
+  .premium-entry > .auleno-interior::after {background:linear-gradient(var(--bg),transparent 40%)}
+  .premium-entry h1 {max-width:16ch}
+  .premium-entry.is-login h1,.premium-entry.is-welcome h1 {max-width:none}
+}
+@media (max-width:480px) {
+  .illustrated-empty.is-compact .auleno-illustration {width:64px}
+}
+
+/* The live timer stays matte. The supplied outline motion is independent of progress. */
+.premium-focus.au-scene {padding:clamp(14px,2.2vw,34px); border:1px solid var(--line); border-radius:16px}
+.premium-focus .premium-focus-heading {position:relative; margin-bottom:15px; align-items:flex-start}
+.premium-focus-heading h1 {margin-bottom:5px}
+.premium-focus .focus-card {background:color-mix(in srgb,var(--paper) 83%,transparent); box-shadow:none}
+.premium-focus .focus-layout > .stack .card {background:color-mix(in srgb,var(--paper) 94%,transparent); box-shadow:none}
+.premium-focus .timer-dial {
+  height:auto; aspect-ratio:1; width:clamp(224px,26vw,348px); margin:12px auto 10px;
+  box-shadow:none; container-type:inline-size; flex:none;
+}
+.premium-focus .timer-dial.au-focus-dial strong {font-size:clamp(1.6rem,15cqw,3.7rem); font-weight:700; letter-spacing:-.045em}
+.premium-focus .au-focus-pulse {inset:2%; z-index:0; opacity:0}
+.premium-focus .au-focus-dial[data-running="true"][data-motion="true"] .au-focus-pulse {opacity:.24}
+.premium-focus .au-focus-inner .au-focus-label {font-size:clamp(.66rem,3.5cqw,.94rem)}
+.premium-focus .au-focus-dial[data-motion="false"] .au-ring-progress {transition:none}
+.premium-focus .focus-tip {margin-top:14px}
+.premium-focus .focus-target-note {
+  display:flex; align-items:center; gap:7px; margin:0 auto 10px; width:fit-content;
+  color:var(--au-success); font-size:.78rem; font-weight:700;
+}
+.focus-target-note .auleno-illustration {width:40px}
+@media (max-width:780px) {
+  .premium-focus .timer-dial {width:min(245px,90%)}
+  .premium-focus .focus-layout {grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce) {
+  .premium-focus .au-focus-dial[data-running="true"][data-motion="true"] .au-focus-pulse {opacity:0}
+}

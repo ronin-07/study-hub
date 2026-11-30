@@ -488,8 +488,8 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
         </div>}
       </aside>
       <div className="planner-workspace">
-        {!semester ? <div className="planner-empty-main"><IllustratedEmptyState scene="books" title="Start with a semester" detail="Create a semester to organize courses and study materials." actionLabel="Add semester" onAction={()=>editSemester()}/></div>
-        : !selected ? showArchived?<div className="planner-empty-main"><BookOpen size={34}/><h2>No archived courses</h2><p>Courses you archive will appear here.</p></div>:<div className="planner-empty-main"><IllustratedEmptyState scene="books" title="Add your semester courses" detail="Add a course to organize your weekly studies and resources." actionLabel="Add course" onAction={()=>openCourseForm()}/></div>
+        {!semester ? <div className="planner-empty-main"><IllustratedEmptyState scene="empty-courses" title="Start with a semester" detail="Create a semester to organize courses and study materials." actionLabel="Add semester" onAction={()=>editSemester()}/></div>
+        : !selected ? showArchived?<div className="planner-empty-main"><BookOpen size={34}/><h2>No archived courses</h2><p>Courses you archive will appear here.</p></div>:<div className="planner-empty-main"><IllustratedEmptyState scene="empty-courses" title="Add your semester courses" detail="Add a course to organize your weekly studies and resources." actionLabel="Add course" onAction={()=>openCourseForm()}/></div>
         : <>
           <div className="planner-course-header planner-study-course-header">
             <div><span className="eyebrow">{selected.code} · COURSE WORKSPACE</span><h2>{selected.title}</h2><p>{semester.name} · {selected.week_count} teaching weeks{selected.exam_date?` · Exam ${formatDate(selected.exam_date)}`:''}</p>{selected.goals&&<p className="planner-goal">{selected.goals}</p>}</div>
@@ -549,7 +549,7 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
                 </div>;
               }):(items.length?<EmptyState icon={<ListFilter size={20}/>} title="No activities in this filter" detail="Show all weekly activities to find the one you need."
                 action={<button type="button" className="btn secondary small" onClick={()=>setActivityFilter('all')}>Show all activities</button>}/>:
-                <IllustratedEmptyState compact scene="notebook" title="A fresh week" detail="Add a lecture, reading, question set, or revision activity to begin."
+                <IllustratedEmptyState compact scene="empty-activities" title="A fresh week" detail="Add a lecture, reading, question set, or revision activity to begin."
                   actionLabel={isReadOnly?undefined:'Add activity'} onAction={isReadOnly?undefined:()=>openActivityForm()}/>)}
             </Card>
             <div className="stack planner-study-side-cards">
@@ -573,11 +573,11 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
             </div>
           </div>}
           {workspaceTab==='course-library'&&<Card className="planner-library-panel"><SectionTitle title="Course Library" aside={!isReadOnly&&<button className="btn primary small" onClick={()=>openResourceForm('course')}><Plus size={14}/> Add shared resource</button>}/>
-            {shared.length?shared.map(resourceRow):<IllustratedEmptyState scene="papers" title="No resources yet" detail="Link your textbooks, slides, and Goodnotes PDFs here." actionLabel={isReadOnly?undefined:'Add resource'} onAction={isReadOnly?undefined:()=>openResourceForm('course')}/>}
+            {shared.length?shared.map(resourceRow):<IllustratedEmptyState scene="empty-resources" title="No resources yet" detail="Link your textbooks, slides, and Goodnotes PDFs here." actionLabel={isReadOnly?undefined:'Add resource'} onAction={isReadOnly?undefined:()=>openResourceForm('course')}/>}
             {!isReadOnly&&<button className="btn secondary full" onClick={()=>openDrive(selected.id,weekNumber,'textbook','course')}>{desktopBuild?<><FolderOpen size={16}/> Add local PDFs</>:<><Cloud size={16}/> Browse Goodnotes backups for this course</>}</button>}
           </Card>}
           {workspaceTab==='week-resources'&&<Card><SectionTitle title={`Week ${weekNumber} resources`} aside={!isReadOnly&&<button className="btn primary small" onClick={()=>openResourceForm('week')}><Plus size={14}/> Add link</button>}/>
-            {weekResources.length?weekResources.map(resourceRow):<IllustratedEmptyState scene="papers" title="No weekly materials" detail="Link lecture slides or annotated PDFs for this week." actionLabel={isReadOnly?undefined:'Add resource'} onAction={isReadOnly?undefined:()=>openResourceForm('week')}/>}
+            {weekResources.length?weekResources.map(resourceRow):<IllustratedEmptyState scene="empty-resources" title="No weekly materials" detail="Link lecture slides or annotated PDFs for this week." actionLabel={isReadOnly?undefined:'Add resource'} onAction={isReadOnly?undefined:()=>openResourceForm('week')}/>}
             {!isReadOnly&&<button className="btn secondary full" onClick={()=>openDrive(selected.id,weekNumber,'annotated','week')}>{desktopBuild?<><FolderOpen size={16}/> Add local PDFs</>:<><Cloud size={16}/> Browse Goodnotes backups</>}</button>}
           </Card>}
           {workspaceTab==='tasks'&&<Card className="planner-course-tasks-card"><SectionTitle title="Course study tasks" aside={!isReadOnly&&<button className="btn primary small" onClick={()=>{openActivityForm();setItemDraft({...itemDraftDefaults,kind:'assignment',is_task:true});}}><Plus size={14}/> Add task</button>}/>
