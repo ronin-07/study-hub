@@ -1,0 +1,46 @@
+:root, html[data-study-hub-theme="light"], .app-shell:not(.theme-dark) {
+  --au-background: #F7F6F2;
+  --au-surface: #FFFFFF;
+  --au-surface-muted: #E9EDE5;
+  --au-text: #262D29;
+  --au-muted-text: #56665C;
+  --au-primary: #30483C;
+  --au-on-primary: #FFFFFF;
+  --au-accent: #789582;
+  --au-accent-soft: #C8D6C6;
+  --au-border: #CDD6CB;
+  --au-focus: #527460;
+  --au-ring-track: #D7DED4;
+  --au-ring-progress: #527460;
+  --au-success: #356747;
+  --au-warning: #815B22;
+  --au-error: #A23735;
+  --au-info: #3B647C;
+}
+html:not([data-study-hub-theme="light"]), .app-shell.theme-dark {
+  --au-background: #161D19;
+  --au-surface: #202A24;
+  --au-surface-muted: #2B3930;
+  --au-text: #E8EDE6;
+  --au-muted-text: #B3C1B5;
+  --au-primary: #A4BCA3;
+  --au-on-primary: #161D19;
+  --au-accent: #A4BCA3;
+  --au-accent-soft: #344A3B;
+  --au-border: #3E5045;
+  --au-focus: #A4BCA3;
+  --au-ring-track: #3E5045;
+  --au-ring-progress: #A4BCA3;
+  --au-success: #A7D4AD;
+  --au-warning: #E6C28A;
+  --au-error: #F2AAA5;
+  --au-info: #A4C9DF;
+}
+:root {
+  --au-font-heading: Manrope, Inter, system-ui, sans-serif;
+  --au-font-body: Inter, system-ui, sans-serif;
+  --au-radius: 12px;
+  --au-enter: 240ms;
+  --au-transition: 180ms;
+  --au-pulse-duration: 6500ms;
+}
