@@ -265,7 +265,6 @@
 /* v0.5 Home redesign — dashboard styling isolated from Study, Tasks, Focus and Library. */
 .main-area:has(.dashboard-home){position:relative;isolation:isolate;}
 .main-area:has(.dashboard-home)::before{content:'';position:absolute;z-index:0;inset:0 0 auto;height:320px;pointer-events:none;background:linear-gradient(90deg,#111426f7 0%,#15172cc0 36%,#17182a3d 77%,#121425ab 100%),linear-gradient(0deg,var(--bg),transparent 75%),url('/studyhub-mountains.svg') center 20% / cover no-repeat;}
-.theme-dark .main-area:has(.dashboard-home){background:#101220;}
 .theme-dark .main-area:has(.dashboard-home)::before{background:linear-gradient(90deg,#101220f4 0%,#15172dd0 32%,#17182a45 78%,#111422ba 100%),linear-gradient(0deg,#101220 0%,transparent 72%),url('/studyhub-mountains.svg') center 20% / cover no-repeat;}
 .dashboard-topbar{position:absolute;top:0;right:0;z-index:2;width:max-content;max-width:100%;height:63px;background:transparent;border:0;padding:0 clamp(20px,3vw,44px);}
 .dashboard-topbar .breadcrumb{display:none;}
@@ -499,15 +498,15 @@
   content:'';position:absolute;z-index:0;inset:0 0 auto;
   height:clamp(315px,30vw,460px);pointer-events:none;
   background:
+    linear-gradient(180deg,#161d1922 0%,#161d190d 24%,#161d1998 67%,var(--bg) 100%),
     linear-gradient(90deg,#161d19f2 0%,#202a24cd 30%,#2b393073 60%,#202a244c 100%),
-    linear-gradient(180deg,#161d1922 0%,#161d190d 24%,#161d1998 67%,#161d19 100%),
     url('/studyhub-twilight.webp') 62% 48% / cover no-repeat;
 }
 .app-shell:not(.theme-dark) .main-area::before,
 .app-shell:not(.theme-dark) .main-area:has(.dashboard-home)::before{
   background:
+    linear-gradient(180deg,#f7f6f229 0%,#f7f6f2bb 63%,var(--bg) 100%),
     linear-gradient(90deg,#f7f6f2f5 0%,#f7f6f2d6 36%,#f7f6f289 72%),
-    linear-gradient(180deg,#f7f6f229 0%,#f7f6f2bb 63%,#f7f6f2 100%),
     url('/studyhub-twilight.webp') 62% 48% / cover no-repeat;
 }
 .app-shell .main-area>.topbar,.app-shell .main-area>.page-content{position:relative;z-index:1}
@@ -551,7 +550,7 @@
 .app-shell .home-overdue-pill,.app-shell .home-priority-tag.overdue{background:#9d304c;color:#fff}
 .app-shell.theme-dark .home-course-title>span,.app-shell.theme-dark .home-course-progress>span{color:#e0c9d4}
 .app-shell.theme-dark .home-course-task-title{color:#fff5f0}
-.app-shell.theme-dark .home-panel-link{color:#ffc2a3}
+.app-shell .home-panel-link,.app-shell:not(.theme-dark) .home-panel-link{color:var(--teal)}
 .app-shell .home-open-course{background:var(--auleno-soft-sage);color:var(--auleno-charcoal)}
 .app-shell .home-open-course:hover{box-shadow:0 0 24px #f7b4a061}
 .app-shell .home-focus-widget{background:var(--home-panel)}
@@ -560,9 +559,9 @@
 .app-shell .home-priority-filters button.active{background:var(--auleno-forest)}
 .app-shell .home-priority-tag:not(.overdue){background:#845f9b}
 .app-shell.theme-dark .home-deadline-date{background:#ac688747;color:#ffdfcd}
-.app-shell.theme-dark .home-day{background:#201a267a;color:#fff6f1}
-.app-shell .home-day.current{border-color:#e9a7ae;background:#ac738433}
-.app-shell .home-day.selected{border-color:#f8c79f;background:#c089a747;box-shadow:0 0 0 2px #eba3ad38;transform:translateY(-2px)}
+.app-shell .home-day,.app-shell:not(.theme-dark) .home-day{background:var(--soft);color:var(--text)}
+.app-shell .home-day.current{border-color:var(--teal)}
+.app-shell .home-day.selected{border-color:var(--teal);box-shadow:0 0 0 2px var(--line);transform:translateY(-2px)}
 .app-shell .home-day-dot.has-work{background:#f6af9c;box-shadow:0 0 9px #ffc2a6c0}
 .app-shell .home-priority-row.overdue{background:linear-gradient(90deg,#a23c4d65,#70405420);border-left-color:#ff7c87}
 .app-shell .home-course-task input,.app-shell .home-priority-row input,.app-shell .home-inline-agenda-item input{accent-color:#ca93bd}
@@ -570,10 +569,7 @@
 .app-shell:not(.theme-dark) .home-course-tile{background:var(--soft);border-color:var(--line)}
 .app-shell:not(.theme-dark) .home-course-tile.tile-1,.app-shell:not(.theme-dark) .home-course-tile.tile-3{background:linear-gradient(145deg,#e4f4ed,#f3f9f1);border-color:#abd0c1}
 .app-shell:not(.theme-dark) .home-focus-widget{background:var(--home-panel)}
-.app-shell:not(.theme-dark) .home-day{background:#f5e9eb;color:#3a2b39}
-.app-shell:not(.theme-dark) .home-day.selected{background:#f4d9e2;border-color:#c8829a}
-.app-shell:not(.theme-dark) .home-panel-link{color:#985b79}
-.app-shell:not(.theme-dark) .home-progress-track{background:#dbcbd4}
+.app-shell .home-progress-track{background:var(--line)}
 /* Inline seven-day agenda: compact by default, keyboard-accessible, no route change. */
 .home-inline-agenda{margin-top:15px;border-top:1px solid var(--home-border);padding-top:13px;animation:homeAgendaIn .2s ease both}
 .home-inline-agenda-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
@@ -620,10 +616,10 @@
 .app-shell .planner-v05-dialog{box-shadow:0 26px 100px #0d0710a0}
 .app-shell.theme-dark .alert{background:#5e2a3b;border-color:#b55c6b;color:#ffe2e2}
 .app-shell.theme-dark .home-focus-select-wrap select{background:#5a3b50;color:#fff3ed;border-color:#a97c90}
-.app-shell.theme-dark .home-day span:first-child{color:#e0c6d1}
+.app-shell .home-day span:first-child{color:var(--muted)}
 .app-shell .home-deadline:hover .home-deadline-info>strong{color:var(--home-accent)}
 .app-shell.theme-dark .home-goal-foot input{background:#3d2d3e;color:#fff6f0;border-color:#85667c}
-.app-shell .home-count-pill,.app-shell .home-days-away{background:#c08aa52f;color:var(--home-text)}
+.app-shell .home-count-pill,.app-shell .home-days-away{background:var(--soft);color:var(--home-text)}
 .app-shell.theme-dark .home-course-empty{border-color:#a66a8c99}
 .app-shell :focus-visible{outline-color:var(--control-focus)!important}
 .login-shell{background:linear-gradient(90deg,#f8eeebf2,#f3e3e8dc),url('/studyhub-twilight.webp') center / cover no-repeat}
@@ -1117,11 +1113,11 @@
    Preserve the shared PhotoEmptyState for priorities, calendars and resources. */
 .home-course-panel > .photo-empty-home{
   min-height:242px;margin:0;max-width:none;justify-content:center;
-  text-align:left;background:#271a30;box-shadow:none
+  text-align:left;background:var(--auleno-night);border-color:var(--line);box-shadow:none
 }
 .home-course-panel > .photo-empty-home .photo-empty-backdrop{
-  background-color:#271a30;
-  background-image:linear-gradient(90deg,#271a30 0%,#271a30 23%,rgba(39,26,48,.98) 36%,rgba(39,26,48,.78) 51%,rgba(39,26,48,.25) 68%,rgba(39,26,48,.04) 87%),url('/empty-states/home.webp');
+  background-color:var(--auleno-night);
+  background-image:linear-gradient(90deg,#161d19 0%,#161d19 23%,#161d19fa 36%,#161d19c7 51%,#161d1940 68%,#161d190a 87%),url('/empty-states/home.webp');
   background-size:100% 100%,68% auto;
   background-position:center,right center;
   background-repeat:no-repeat
@@ -1133,13 +1129,13 @@
 }
 .home-course-panel > .photo-empty-home .photo-empty-icon{
   width:42px;height:42px;border-radius:13px;
-  background:rgba(107,65,93,.66);border-color:rgba(233,163,205,.28)
+  background:var(--auleno-forest);border-color:var(--auleno-sage);color:var(--auleno-soft-sage)
 }
 .home-course-panel > .photo-empty-home h3{
   font-size:clamp(1.33rem,1.85vw,1.7rem);line-height:1.2;letter-spacing:-.035em
 }
 .home-course-panel > .photo-empty-home p{
-  max-width:560px;font-size:.81rem;line-height:1.55;color:#e9dce9!important
+  max-width:560px;font-size:.81rem;line-height:1.55;color:var(--auleno-ivory)!important
 }
 .home-course-panel > .photo-empty-home .photo-empty-actions{
   justify-content:flex-start;gap:10px;margin-top:12px
@@ -1147,10 +1143,13 @@
 .home-course-panel > .photo-empty-home .photo-empty-actions button{
   min-height:38px;padding:9px 17px;font-size:.76rem
 }
+.home-course-panel .photo-empty-home .photo-empty-primary{background:var(--auleno-soft-sage);border-color:var(--auleno-sage);color:var(--auleno-charcoal)}
+.home-course-panel .photo-empty-home .photo-empty-secondary{background:#161d198f;border-color:var(--auleno-sage);color:var(--auleno-ivory)}
+.app-shell .home-course-panel .photo-empty-home button:focus-visible{outline-color:var(--auleno-soft-sage)!important}
 @media(max-width:700px){
   .home-course-panel > .photo-empty-home{min-height:232px}
   .home-course-panel > .photo-empty-home .photo-empty-backdrop{
-    background-image:linear-gradient(90deg,rgba(39,26,48,.99) 0%,rgba(39,26,48,.95) 36%,rgba(39,26,48,.81) 65%,rgba(39,26,48,.48) 100%),url('/empty-states/home.webp');
+    background-image:linear-gradient(90deg,#161d19fc 0%,#161d19f2 36%,#161d19cf 65%,#161d197a 100%),url('/empty-states/home.webp');
     background-size:100% 100%,auto 100%;background-position:center,68% center
   }
   .home-course-panel > .photo-empty-home .photo-empty-content{
@@ -1518,7 +1517,7 @@ html[data-study-hub-theme="light"]{color-scheme:light}
 .home-course-panel .home-course-progress>span{text-align:left}
 .home-course-panel .home-course-overview{gap:5px}
 .home-priority-row:not(.overdue) .home-priority-tag{display:none}
-.home-stat:not(.danger) .home-stat-icon.purple{color:#bb9aff}
+.home-stat:not(.danger) .home-stat-icon.purple{color:var(--teal)}
 @media (min-width:1121px) and (max-width:1360px){
   .home-layout{grid-template-columns:minmax(0,1.5fr) minmax(285px,.85fr)}
   .home-course-grid.course-count-2{grid-auto-columns:100%}

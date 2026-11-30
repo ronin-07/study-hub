@@ -36,7 +36,7 @@ def serve(data_dir: Path, token: str, picker_token: str, smoke: bool, managed: b
         try:
             listener.bind((HOST, port))
         except OSError as error:
-            raise RuntimeError(f'Could not open local port {port}. Close any other Study Hub window and retry.') from error
+            raise RuntimeError(f'Could not open local port {port}. Close any other Auleno window and retry.') from error
 
         workspaces = load_workspaces(data_dir) if managed else None
         if workspaces is not None:

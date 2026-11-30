@@ -25,7 +25,7 @@ export function ProfileName({name}:{name:string}) {
     <div ref={anchor} className="sidebar-profile-copy" tabIndex={0}
       aria-label={`Account: ${name}`} aria-describedby={position?id:undefined}
       onPointerEnter={show} onPointerLeave={()=>setPosition(null)} onFocus={show} onBlur={()=>setPosition(null)}>
-      <strong>{name}</strong><small>DTU student</small>
+      <strong>{name}</strong>
     </div>
     {position&&typeof document!=='undefined'&&createPortal(<div id={id} className="sidebar-profile-tooltip" role="tooltip" style={position}>{name}</div>,document.body)}
   </>;
