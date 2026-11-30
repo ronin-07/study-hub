@@ -12,9 +12,30 @@ export function AulenoIllustration({ scene }: { scene: AulenoScene }) {
   </span>;
 }
 
-export function AulenoLandscape() {
-  return <span className="auleno-landscape" aria-hidden="true"/>;
+const workspaceArt = {
+  today: 'home', courses: 'study', tasks: 'tasks', calendar: 'calendar', library: 'resources', focus: 'focus',
+} as const;
+
+type ArtworkTheme = 'light' | 'dark';
+type ArtworkName = 'home' | 'study' | 'tasks' | 'calendar' | 'resources' | 'focus' | 'splash' | 'courtyard' | 'auth';
+
+export function EnvironmentArtwork({ scene, theme, className = '', compact, priority = false }: {
+  scene: ArtworkName; theme: ArtworkTheme; className?: string; compact?: boolean; priority?: boolean;
+}) {
+  const source = '/brand/final/' + scene + (theme === 'dark' ? '-night' : '-day');
+  return <picture className={className} aria-hidden="true">
+    {compact && <source media="(max-width: 960px)" srcSet={source+'-960.webp'}/>}
+    <img src={source+'.webp'} alt="" decoding="async" fetchPriority={priority ? 'high' : undefined}/>
+  </picture>;
 }
+
+export function WorkspaceEnvironment({ tab, theme }: { tab: string; theme: ArtworkTheme }) {
+  const scene = workspaceArt[tab as keyof typeof workspaceArt];
+  if (!scene) return null;
+  return <EnvironmentArtwork scene={scene} theme={theme} className={'workspace-environment environment-'+scene}
+    compact={scene==='home'||scene==='focus'}/>;
+}
+
 
 export function AcademicInterior({ portrait = false, priority = false }: { portrait?: boolean; priority?: boolean }) {
   return <picture className="auleno-interior" aria-hidden="true">

@@ -21,3 +21,69 @@
 .app-shell :is(.topbar-datetime,.home-stat strong,.exam-progress-panel strong,.timer-dial strong) {
   font-variant-numeric:tabular-nums;
 }
+
+/* Shared workspace shell and its active environment. */
+.app-shell .sidebar:not(.is-collapsed) {
+  --sidebar-default-width:clamp(200px,14vw,290px);
+}
+.app-shell .sidebar {
+  background:#20372b url('/brand/final/sidebar-landscape.svg') center bottom / 100% auto no-repeat;
+}
+.app-shell .sidebar .nav-btn {min-height:40px; border-radius:var(--au-control-radius)}
+.app-shell .main-area > .workspace-toolbar {
+  position:sticky; top:0; z-index:15; justify-content:space-between;
+  width:100%; height:var(--au-toolbar-height); min-height:var(--au-toolbar-height);
+  padding:0 clamp(16px,3vw,60px); background:var(--au-toolbar); border-color:var(--au-toolbar-edge);
+}
+.workspace-toolbar .topbar-right {gap:8px}
+.app-shell .workspace-toolbar :is(.topbar-theme,.topbar-datetime,.topbar-quick-focus,.topbar-focus-session) {
+  min-height:var(--au-toolbar-control); height:var(--au-toolbar-control); padding-block:0; border-radius:var(--au-control-radius);
+}
+.app-shell .workspace-toolbar .topbar-theme {width:var(--au-toolbar-control); min-width:var(--au-toolbar-control)}
+.app-shell .workspace-toolbar .topbar-datetime {color:var(--text); background:var(--au-toolbar-chip); border-color:var(--au-toolbar-edge)}
+.app-shell .main-area > .page-content {
+  max-width:2300px; padding:clamp(19px,2vw,36px) clamp(24px,3vw,60px) 80px;
+}
+.workspace-environment {
+  position:absolute; inset:var(--au-toolbar-height) 0 auto; height:clamp(220px,27vw,420px); overflow:hidden;
+  display:block; pointer-events:none; background:var(--bg);
+}
+.workspace-environment img {display:block; width:100%; height:100%; object-fit:cover; object-position:center}
+.workspace-environment:after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(to bottom,transparent 16%,var(--bg) 100%),linear-gradient(to right,color-mix(in srgb,var(--bg) 86%,transparent),transparent 90%);
+}
+.environment-home img {object-position:center 47%}
+.environment-study img {object-position:center 53%}
+.environment-tasks img {object-position:center 42%}
+.environment-calendar img {object-position:center 46%}
+.environment-resources img {object-position:center 42%}
+.environment-focus img {object-position:center 42%}
+.app-shell .dialog {border-radius:var(--au-panel-radius)}
+.app-shell .dialog::backdrop {background:#131a16a5; backdrop-filter:none}
+
+.auleno-feature {
+  position:relative; isolation:isolate; overflow:hidden;
+  background:linear-gradient(112deg,var(--au-feature-start),var(--au-feature-middle) 56%,var(--au-feature-end));
+  color:var(--au-feature-text); border:1px solid var(--line); border-radius:var(--au-radius);
+}
+.auleno-feature::after {
+  content:""; position:absolute; pointer-events:none; z-index:-1; inset:0 0 0 auto; width:min(52%,500px); opacity:.16;
+  background:url('/brand/auleno-mark.svg') right -5px top 39% / clamp(140px,26vw,360px) auto no-repeat;
+}
+.theme-dark .auleno-feature::after {background-image:url('/brand/auleno-mark-reversed.svg'); opacity:.09}
+@media(max-width:810px) {
+  .app-shell .main-area > .workspace-toolbar {
+    height:auto; min-height:calc(var(--au-toolbar-height) + env(safe-area-inset-top));
+    padding:max(4px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 4px max(12px,env(safe-area-inset-left));
+  }
+  .app-shell .main-area > .page-content {padding:17px 14px 96px}
+  .workspace-environment {height:240px}
+  .app-shell .main-area > .workspace-toolbar .topbar-datetime {display:flex}
+  .workspace-toolbar :is(.topbar-date-section,.topbar-datetime-divider) {display:none}
+  .auleno-feature::after {opacity:.07}
+}
+@media(max-width:440px) {
+  .app-shell .main-area > .workspace-toolbar .topbar-datetime {display:none}
+  .app-shell .workspace-toolbar .topbar-right {gap:5px}
+}

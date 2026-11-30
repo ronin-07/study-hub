@@ -42,8 +42,8 @@ test('Calendar deadline-only items open their details without duplicating planne
  assert.match(planner, /<details className="planner-v05-task-extra"/);
 });
 
-test('Only Home renders the quiet Auleno landscape',()=>{
- assert.match(page,/tab==='today'&&<div className="home-landscape"><AulenoLandscape/);
+test('The active page mounts one shared workspace environment',()=>{
+ assert.match(page,/snapshotReady&&<WorkspaceEnvironment tab=\{tab\} theme=\{theme\}/);
  assert.doesNotMatch(styles,/studyhub-(twilight|mountains)/);
 });
 
