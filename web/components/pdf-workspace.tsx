@@ -48,6 +48,10 @@ export function PdfWorkspace({ pdf, session, opening, items, course, resource, r
   onMark, onLoadMarks, onOpenResource, onBrowseCourse, onToggleItem, onFocus }: Props) {
   const [draft,setDraft] = useState(String(pdf.page));
   const [studyOpen,setStudyOpen] = useState(!!course);
+  const [readingMode,setReadingMode] = useState(false);
+  const readingModeButton = useRef<HTMLButtonElement>(null);
+  const exitReadingModeButton = useRef<HTMLButtonElement>(null);
+  const restoreReadingModeFocus = useRef(false);
   const [frameReady,setFrameReady] = useState(false);
   const [frameSlow,setFrameSlow] = useState(false);
   const [frameError,setFrameError] = useState(false);
@@ -100,6 +104,17 @@ export function PdfWorkspace({ pdf, session, opening, items, course, resource, r
   };
   useEffect(()=>setDraft(String(pdf.page)),[pdf.page]);
   useEffect(()=>{
+    if(readingMode)exitReadingModeButton.current?.focus({preventScroll:true});
+    else if(restoreReadingModeFocus.current){
+      restoreReadingModeFocus.current=false;
+      readingModeButton.current?.focus({preventScroll:true});
+    }
+  },[readingMode]);
+  const exitReadingMode=useCallback((restoreFocus=true)=>{
+    restoreReadingModeFocus.current=restoreFocus;
+    setReadingMode(false);
+  },[]);
+  useEffect(()=>{
     if(!restoreTabFocus.current)return;
     restoreTabFocus.current=false;
     activeTabRef.current?.focus();
@@ -139,13 +154,22 @@ export function PdfWorkspace({ pdf, session, opening, items, course, resource, r
       if(event.key==='Escape'){
         const options=[optionsRef.current,splitPickerRef.current,otherTabsRef.current].find(menu=>menu?.open);
         if(options?.open){options.open=false;options.querySelector('summary')?.focus();}
+        else if(readingMode)exitReadingMode();
         else onClose();
         return;
       }
       if(!minimized&&(event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='f'
         && event.target instanceof Node&&dialogRef.current?.contains(event.target)){
         const search=toolbarHost?.querySelector<HTMLInputElement>('input[type="search"]:not(:disabled)');
-        if(search){event.preventDefault();search.focus();search.select();}
+        const toggle=toolbarHost?.querySelector<HTMLButtonElement>('.pdfjs-search-toggle:not(:disabled)');
+        if(search||toggle){
+          event.preventDefault();
+          if(readingMode)exitReadingMode(false);
+          if(search){
+            if(readingMode)window.requestAnimationFrame(()=>{search.focus();search.select();});
+            else {search.focus();search.select();}
+          }else toggle?.click();
+        }
         return;
       }
       if(event.key!=='Tab'||minimized)return;
@@ -164,7 +188,7 @@ export function PdfWorkspace({ pdf, session, opening, items, course, resource, r
     document.addEventListener('keydown',handler);
     document.addEventListener('pointerdown',dismiss);
     return ()=>{document.removeEventListener('keydown',handler);document.removeEventListener('pointerdown',dismiss);};
-  },[minimized,onClose,opening,toolbarHost]);
+  },[minimized,onClose,opening,toolbarHost,readingMode,exitReadingMode]);
   const savePage=()=>{
     const page=Number(draft);
     if(!draft.trim()||!Number.isFinite(page)){setDraft(String(pdf.page));return;}
@@ -233,7 +257,7 @@ export function PdfWorkspace({ pdf, session, opening, items, course, resource, r
           onClick={()=>onOpenResource(entry,true)}><Columns2 size={14} aria-hidden="true"/> Open beside</button>}
     </div>;
   };
-  return <div ref={dialogRef} className={'pdf-overlay pdf-workspace'+(studyOpen?'':' pdf-expanded')+(minimized?' pdf-docked':'')}
+  return <div ref={dialogRef} className={'pdf-overlay pdf-workspace'+(studyOpen?'':' pdf-expanded')+(minimized?' pdf-docked':'')} data-reading-mode={readingMode||undefined}
     style={splitStyle} role={minimized?'region':'dialog'} aria-modal={minimized?undefined:true} aria-label={`Reading ${pdf.title}`}>
     <div className={'pdfjs-tabs'+(split&&!minimized?' is-split':'')}>
       <nav className="pdfjs-tab-list" aria-label="Open PDFs">
@@ -288,6 +312,8 @@ export function PdfWorkspace({ pdf, session, opening, items, course, resource, r
               <summary className="btn secondary small" aria-label="Reader options" title="Reader options"><Ellipsis size={17} aria-hidden="true"/></summary>
               <div className="pdfjs-options-popover"><button type="button" className="btn secondary small" onClick={changeViewer}><ExternalLink size={15} aria-hidden="true"/> Use browser viewer</button></div>
             </details>}
+            {!minimized&&usePdfJs&&<button ref={readingModeButton} type="button" className="btn secondary small pdfjs-reading-mode-toggle"
+              aria-label="Enter distraction-free reading" title="Distraction-free reading" onClick={()=>setReadingMode(true)}><Maximize2 size={16} aria-hidden="true"/></button>}
             {minimized?<button type="button" className="btn secondary small pdfjs-expand-reader" title="Expand reader" aria-label="Expand"
               onClick={()=>{restoreModeFocus.current=true;onExpand();}}><Maximize2 size={15} aria-hidden="true"/><span>Expand</span></button>
               :<button type="button" className="btn secondary small pdfjs-minimize-reader" title="Minimize reader" aria-label="Minimize"
@@ -385,8 +411,11 @@ export function PdfWorkspace({ pdf, session, opening, items, course, resource, r
       </aside>}
     </div>
     {!minimized&&<footer className="pdfjs-reader-footer">
-      <span>Page {pdf.page}</span><span>{usePdfJs?'PDF.js':'Browser reader'}</span>
+      <span><FileText size={13} aria-hidden="true"/> Page {pdf.page}</span><span>{usePdfJs?'PDF.js':'Browser reader'}</span>
     </footer>}
+    {readingMode&&<button ref={exitReadingModeButton} type="button" className="btn secondary pdfjs-exit-reading-mode" onClick={()=>exitReadingMode()}>
+      <Minimize2 size={15} aria-hidden="true"/> Exit reading mode
+    </button>}
   </div>;
 }
 

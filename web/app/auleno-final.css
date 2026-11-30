@@ -211,6 +211,7 @@
 .public-courtyard {z-index:-1}
 .public-courtyard img {object-fit:cover; object-position:center 53%}
 .public-courtyard::after {content:""; background:linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 89%,transparent) 30%,transparent 78%),linear-gradient(0deg,var(--bg),transparent 38%)}
+.public-entry-hero :is(.public-entry-copy,.public-product-preview) {min-width:0}
 .public-entry-copy h1 {font-size:clamp(2.45rem,4.8vw,5.3rem); max-width:15ch; line-height:1.02}
 .public-entry-copy p {color:var(--muted); max-width:43ch; font-size:clamp(.91rem,1.18vw,1.15rem)}
 .public-entry-actions {display:flex; gap:8px; flex-wrap:wrap}
@@ -258,12 +259,14 @@
 .auth-choices small {font-weight:500}
 @media(max-width:760px) {
   .public-entry-nav nav {display:none}
-  .public-entry-hero,.public-entry-features,.public-entry-platforms {grid-template-columns:1fr}
+  .public-entry-hero,.public-entry-features,.public-entry-platforms {grid-template-columns:minmax(0,1fr)}
   .public-entry-hero {min-height:365px}
   .public-courtyard::after {background:linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 81%,transparent) 58%,transparent),linear-gradient(0deg,var(--bg),transparent 50%)}
   .app-shell.auth-frame {grid-template-columns:1fr; grid-template-rows:auto 1fr}
   .auth-pane {grid-row:1; padding:20px}
-  .auth-scene {min-height:clamp(210px,45svh,470px)}
+  .auth-scene {grid-row:2; height:clamp(220px,39svh,335px); min-height:0}
+  .auth-scene-picture img {object-position:38% 53%}
+  .auth-scene-caption {bottom:20px; font-size:clamp(1.35rem,6vw,1.9rem)}
 }
 @media(prefers-reduced-motion:reduce) {.auth-content {animation:none}}
 
@@ -293,19 +296,26 @@ html:not([data-study-hub-theme="light"]) .auleno-startup.au-scene::after {
 
 /* The document surface remains owned by PDF.js, and only the surrounding chrome changes. */
 .pdf-workspace:not(.pdf-docked) .pdfjs-tabs {
-  min-height:var(--au-toolbar-height); display:grid; align-content:center; background:var(--au-toolbar);
+  min-height:var(--au-toolbar-height); display:grid; align-content:center; padding:5px clamp(10px,1.15vw,22px); background:var(--au-toolbar);
 }
 .pdf-workspace:not(.pdf-docked) :is(.pdfjs-toolbar,.pdfjs-native-toolbar) {
-  min-height:var(--au-reader-controls); padding-block:5px; background:var(--paper);
+  min-height:var(--au-reader-controls); padding:5px clamp(10px,1.15vw,22px); background:var(--paper);
 }
+.pdf-workspace:not(.pdf-docked) .pdfjs-tabs.is-split {padding-inline:0}
+.pdf-workspace:not(.pdf-docked) .pdfjs-tabs:not(.is-split) .pdfjs-select-tab {padding-block:3px; min-height:40px}
+.pdf-workspace .pdfjs-tab-text {line-height:1.2}
+.pdf-workspace .pdfjs-tab-text strong {font-size:14px}
+.pdf-workspace:not(.pdf-docked) .pdfjs-toolbar .pdfjs-page-controls {margin-inline:auto}
+.pdf-workspace:not(.pdf-docked) .pdfjs-toolbar .pdfjs-zoom {margin-inline-start:auto}
 .pdf-workspace .pdfjs-stage,.pdf-workspace .pdfjs-native-toolbar {background:var(--soft)}
 .theme-dark .pdf-workspace .pdfjs-stage {background:var(--bg)}
 .pdf-workspace .pdfjs-download {text-decoration:none}
 .pdf-workspace .pdfjs-reader-footer {
   flex:none; min-height:var(--au-reader-footer); display:flex; align-items:center; justify-content:space-between;
-  color:var(--muted); background:var(--au-toolbar); border-top:1px solid var(--line); padding-inline:12px;
+  color:var(--muted); background:var(--au-toolbar); border-top:1px solid var(--line); padding-inline:clamp(10px,1.15vw,22px);
   font-size:.72rem; font-variant-numeric:tabular-nums;
 }
+.pdf-workspace .pdfjs-reader-footer span {display:flex; align-items:center; gap:7px}
 @media(max-width:900px) {.pdfjs-download span {display:none}}
 
 /* Keep the landscape continuous with the sidebar and use the sage interaction color. */

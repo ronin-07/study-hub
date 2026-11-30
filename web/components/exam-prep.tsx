@@ -214,8 +214,10 @@ export function ExamPapers({papers,solutions,editResource,removeResource,addSolu
 
   return <div className="planner-exam-collection">
     <Card className="planner-exam-papers">
-      <SectionTitle title="Past exam papers" aside={!readOnly&&papers.length>0&&<button className="btn primary small" disabled={busy} onClick={browseDrive}><Cloud size={15} aria-hidden="true"/> {desktopBuild?'Add a local PDF':'Link through Drive'}</button>}/>
-      <p className="planner-study-hint">{papers.length} {papers.length===1?'paper':'papers'} · {solutions.length-unpaired.length} paired {solutions.length-unpaired.length===1?'solution':'solutions'}</p>
+      <SectionTitle title="Past exam papers" aside={<div className="exam-papers-heading-actions">
+        <small>{papers.length} {papers.length===1?'paper':'papers'} · {solutions.length-unpaired.length} paired {solutions.length-unpaired.length===1?'solution':'solutions'}</small>
+        {!readOnly&&papers.length>0&&<button className="btn primary small" disabled={busy} onClick={browseDrive}><Cloud size={15} aria-hidden="true"/> {desktopBuild?'Add a local PDF':'Link through Drive'}</button>}
+      </div>}/>
       {papers.length>0&&<>
         <div className="exam-papers-toolbar">
           <FormRow label="Search exams"><input type="search" value={query} onChange={e=>{setQuery(e.target.value);setRequestedPage(1);}} placeholder="Name, year or filename"/></FormRow>

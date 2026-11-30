@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { FolderInput, LoaderCircle } from 'lucide-react';
+import { ArrowRight, BookOpen, FolderInput, LoaderCircle } from 'lucide-react';
 import { Card, SectionTitle } from '@/components/common';
 import { AuthFrame } from '@/components/auleno-entry';
 import { aulenoBrand } from '@/lib/brand';
@@ -27,13 +27,15 @@ export function DesktopWelcome({ theme, onToggleTheme, onSetup, onSample }: {
     <p>Choose how to begin. Your desktop workspace is available offline.</p>
     {error&&<p role="alert" className="alert">{error}</p>}
     <div className="auth-choices">
-      <button type="button" className="btn primary" disabled={!!pending} onClick={()=>void begin('personal',onSetup)}>
-        {pending==='personal'&&<LoaderCircle size={16} className="spin" aria-hidden="true"/>}
+      <button type="button" className="btn primary auth-choice-card" disabled={!!pending} onClick={()=>void begin('personal',onSetup)}>
+        {pending==='personal'?<LoaderCircle size={18} className="spin" aria-hidden="true"/>:<FolderInput size={18} aria-hidden="true"/>}
         <span><strong>Create your workspace</strong><small>Start blank with your own courses and materials.</small></span>
+        <ArrowRight size={16} aria-hidden="true"/>
       </button>
-      {onSample&&<button type="button" className="btn secondary" disabled={!!pending} onClick={()=>void begin('sample',onSample)}>
-        {pending==='sample'&&<LoaderCircle size={16} className="spin" aria-hidden="true"/>}
+      {onSample&&<button type="button" className="btn secondary auth-choice-card" disabled={!!pending} onClick={()=>void begin('sample',onSample)}>
+        {pending==='sample'?<LoaderCircle size={18} className="spin" aria-hidden="true"/>:<BookOpen size={18} aria-hidden="true"/>}
         <span><strong>Explore a sample workspace</strong><small>Try existing features with sample courses and PDFs.</small></span>
+        <ArrowRight size={16} aria-hidden="true"/>
       </button>}
     </div>
   </AuthFrame>;

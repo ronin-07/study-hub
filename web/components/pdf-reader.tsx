@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Bookmark, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ListTree, LoaderCircle, Minus, PanelLeft, Plus, Search } from 'lucide-react';
+import { Bookmark, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ListTree, LoaderCircle, Minus, PanelLeft, Plus, Scan, Search, StretchHorizontal, X } from 'lucide-react';
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import { createPortal } from 'react-dom';
 import type { EventBus, PDFLinkService, PDFViewer } from 'pdfjs-dist/web/pdf_viewer.mjs';
@@ -37,6 +37,8 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
   const container = useRef<HTMLDivElement>(null);
   const pageSurface = useRef<HTMLDivElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
+  const searchButton = useRef<HTMLButtonElement>(null);
+  const pagesButton = useRef<HTMLButtonElement>(null);
   const runtime = useRef<ViewerRuntime | null>(null);
   const startPage = useRef(initialPage);
   const fullZoom = useRef(initialZoom);
@@ -53,11 +55,22 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
   const [scalePercent, setScalePercent] = useState(100);
   const [panel, setPanel] = useState<'pages' | 'outline' | 'marks' | null>(null);
   const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
   const activeSearch = useRef(false);
   const [findStatus, setFindStatus] = useState('');
   const [matches, setMatches] = useState<Matches>({ current: 0, total: 0 });
   const [firstPaint, setFirstPaint] = useState(false);
   useEffect(() => { onZoomRef.current = onZoom; }, [onZoom]);
+  useLayoutEffect(() => {
+    if (searchOpen) searchInput.current?.focus();
+  }, [searchOpen]);
+
+  function closeSearch() {
+    activeSearch.current = false;
+    runtime.current?.events.dispatch('findbarclose', { source: searchInput.current });
+    setSearchOpen(false);
+    searchButton.current?.focus();
+  }
   const restoreModePage = useCallback(() => {
     const target = modePage.current;
     const viewer = runtime.current?.viewer;
@@ -97,7 +110,13 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
       resizeTimer = window.setTimeout(() => {
         if (!viewer?.pagesCount) return;
         const preset = viewer.currentScaleValue;
-        if (preset === 'page-width' || preset === 'page-fit') viewer.currentScaleValue = preset;
+        if (preset === 'page-width' || preset === 'page-fit') {
+          const currentPage = viewer.currentPageNumber;
+          viewer.currentScaleValue = preset;
+          if (preset === 'page-fit' && modePage.current === null) {
+            viewer.scrollPageIntoView({ pageNumber: currentPage });
+          }
+        }
         restoreModePage();
       }, 80);
     });
@@ -258,7 +277,9 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
   function chooseZoom(zoom: string) {
     const viewer = runtime.current?.viewer;
     if (!viewer?.pagesCount) return;
+    const currentPage = viewer.currentPageNumber;
     viewer.currentScaleValue = zoom;
+    if (zoom === 'page-fit') viewer.scrollPageIntoView({ pageNumber: currentPage });
     setScale(zoom);
     onZoomRef.current(zoom);
   }
@@ -273,10 +294,10 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
   function shortcuts(event: KeyboardEvent<HTMLElement>) {
     const command = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
-    if (!compact && command && key === 'f' && toolbarHost) {
+    if (!compact && firstPaint && command && key === 'f' && toolbarHost?.getClientRects().length) {
       event.preventDefault();
-      searchInput.current?.focus();
-      searchInput.current?.select();
+      if (searchOpen) { searchInput.current?.focus(); searchInput.current?.select(); }
+      else setSearchOpen(true);
     } else if (!compact && firstPaint && command && ['=', '+', '-', '0'].includes(key)) {
       event.preventDefault();
       if (key === '0') chooseZoom(defaultPdfZoom);
@@ -287,10 +308,10 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
     }
   }
 
-  return <section className="pdfjs-reader" aria-label={autoFocus ? 'PDF.js reader' : `PDF.js reader for ${title}`} onKeyDown={shortcuts}>
+  return <section className="pdfjs-reader" data-zoom={scale} aria-label={autoFocus ? 'PDF.js reader' : `PDF.js reader for ${title}`} onKeyDown={shortcuts}>
     {toolbarHost && createPortal(<div className="pdfjs-toolbar" role="group" aria-label="PDF controls">
       <div className="pdfjs-panel-tools" role="group" aria-label="Document panels">
-      <button type="button" className="btn secondary small" aria-label="Pages" title="Pages" disabled={!firstPaint} aria-expanded={panel === 'pages'} onClick={() => setPanel(value => value === 'pages' ? null : 'pages')}>
+      <button ref={pagesButton} type="button" className="btn secondary small" aria-label="Pages" title="Pages" disabled={!firstPaint} aria-expanded={panel === 'pages'} onClick={() => setPanel(value => value === 'pages' ? null : 'pages')}>
         <PanelLeft size={15} aria-hidden="true"/><span>Pages</span>
       </button>
       <button type="button" className="btn secondary small" aria-label="Outline" title="Outline" disabled={!firstPaint} aria-expanded={panel === 'outline'} onClick={() => setPanel(value => value === 'outline' ? null : 'outline')}>
@@ -302,6 +323,8 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
       }}>
         <Bookmark size={15} aria-hidden="true"/><span>Bookmarks &amp; notes</span>
       </button>
+      <button ref={searchButton} type="button" className="btn secondary small pdfjs-search-toggle" aria-label="Search document" title="Search document" disabled={!firstPaint} aria-expanded={searchOpen}
+        onClick={() => searchOpen ? closeSearch() : setSearchOpen(true)}><Search size={16} aria-hidden="true"/></button>
       </div>
       <form className="pdfjs-page-controls" aria-label="Page navigation" onSubmit={event => {
         event.preventDefault();
@@ -328,8 +351,13 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
           <ChevronDown size={13} aria-hidden="true"/>
         </span>
         <button type="button" className="btn secondary small" aria-label="Zoom in" disabled={!firstPaint || scalePercent >= 400} onClick={() => changeZoom(1)}><Plus size={14}/></button>
+        <div className="pdfjs-fit-shortcuts" role="group" aria-label="Page fit">
+          <button type="button" className="btn secondary small" aria-label="Fit page" aria-pressed={scale==='page-fit'} title="Fit page" disabled={!firstPaint} onClick={()=>chooseZoom('page-fit')}><Scan size={16} aria-hidden="true"/></button>
+          <button type="button" className="btn secondary small" aria-label="Fit width" aria-pressed={scale==='page-width'} title="Fit width" disabled={!firstPaint} onClick={()=>chooseZoom('page-width')}><StretchHorizontal size={16} aria-hidden="true"/></button>
+        </div>
       </div>
-      <form className="pdfjs-find" role="search" aria-label="Find in PDF" onSubmit={event => { event.preventDefault(); find(); }}>
+      {searchOpen&&<form className="pdfjs-find" role="search" aria-label="Find in PDF" onSubmit={event => { event.preventDefault(); find(); }}
+        onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();closeSearch();}}}>
         <Search className="pdfjs-find-icon" size={15} aria-hidden="true"/>
         <input ref={searchInput} type="search" aria-label="Find in PDF" placeholder="Find in PDF" value={query} disabled={!firstPaint}
           onChange={event => {
@@ -343,10 +371,11 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
         <output aria-live="polite">{findStatus || (matches.total ? `${matches.current} / ${matches.total}` : '')}</output>
         <button type="button" className="btn secondary small" aria-label="Previous match" disabled={!firstPaint || !query.trim()} onClick={() => find(true)}><ChevronUp size={15}/></button>
         <button type="submit" className="btn secondary small" aria-label="Find next match" disabled={!firstPaint || !query.trim()}><ChevronDown size={15}/></button>
-      </form>
+        <button type="button" className="btn secondary small" aria-label="Close search" onClick={closeSearch}><X size={15}/></button>
+      </form>}
     </div>, toolbarHost)}
     <div className="pdfjs-stage">
-      {pdf && panel === 'pages' && <PdfThumbnails pdf={pdf} current={page} onPage={go} onRendered={finishThumbnail}/>}
+      {pdf && panel === 'pages' && <PdfThumbnails pdf={pdf} current={page} onPage={go} onRendered={finishThumbnail} onClose={()=>{setPanel(null);pagesButton.current?.focus();}}/>}
       {pdf && panel === 'outline' && <PdfOutline pdf={pdf} onJump={jumpToOutline}/>}
       {pdf && panel === 'marks' && (marksStatus === 'ready'
         ? <PdfMarks page={page} pages={pdf.numPages} marks={marks} onJump={go} onChange={onMark}/>
