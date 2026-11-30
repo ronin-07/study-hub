@@ -16,6 +16,7 @@
 | 5 | Standard and immersive Focus share the existing timestamp and session state. Added the approved clock format, theme-specific environments, Escape and Windows native fullscreen with exit restoration. TypeScript, 267 tests and production build passed. Native window appearance remains a separate check. |
 | 6 | Public courtyard hero with working section and sign-in actions, responsive fixed authentication framing shared with desktop welcome, and genuine local workspace choices. TypeScript, 267 tests and production build passed. Synthetic product captures follow in final verification. Public download links stay unpublished until approved releases exist. |
 | 7 | Theme-matched splash stays through the first account-matched workspace snapshot, with real retry on failure. Recovery uses final transparent art and the 404 is aligned with reference. Existing semantic notifications retain critical messages during Immersive Focus. TypeScript, 267 tests and production build passed. |
-| 8–10 | Pending. |
+| 8 | Reader chrome uses the approved row heights and status footer. Web can download the already opened PDF. PDF.js, request gates and the existing dock/split/zoom features were preserved. TypeScript, 267 tests and production build passed. |
+| 9–10 | Pending. |
 
-Next action: finish the reader chrome and verify PDF loading.
+Next action: run platform builds and the live browser acceptance suite.

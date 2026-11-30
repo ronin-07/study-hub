@@ -290,3 +290,20 @@ html:not([data-study-hub-theme="light"]) .auleno-startup.au-scene::after {
   .auleno-recovery-layout {grid-template-columns:1fr; text-align:center; justify-items:center}
   .auleno-recovery-layout .auleno-illustration {width:min(50vw,200px)}
 }
+
+/* The document surface remains owned by PDF.js, and only the surrounding chrome changes. */
+.pdf-workspace:not(.pdf-docked) .pdfjs-tabs {
+  min-height:var(--au-toolbar-height); display:grid; align-content:center; background:var(--au-toolbar);
+}
+.pdf-workspace:not(.pdf-docked) :is(.pdfjs-toolbar,.pdfjs-native-toolbar) {
+  min-height:var(--au-reader-controls); padding-block:5px; background:var(--paper);
+}
+.pdf-workspace .pdfjs-stage,.pdf-workspace .pdfjs-native-toolbar {background:var(--soft)}
+.theme-dark .pdf-workspace .pdfjs-stage {background:var(--bg)}
+.pdf-workspace .pdfjs-download {text-decoration:none}
+.pdf-workspace .pdfjs-reader-footer {
+  flex:none; min-height:var(--au-reader-footer); display:flex; align-items:center; justify-content:space-between;
+  color:var(--muted); background:var(--au-toolbar); border-top:1px solid var(--line); padding-inline:12px;
+  font-size:.72rem; font-variant-numeric:tabular-nums;
+}
+@media(max-width:900px) {.pdfjs-download span {display:none}}

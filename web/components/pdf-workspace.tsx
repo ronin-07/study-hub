@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Columns2, Ellipsis, ExternalLink, Files, FileText, LoaderCircle, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Plus, RotateCcw, Timer, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Columns2, Download, Ellipsis, ExternalLink, Files, FileText, LoaderCircle, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Plus, RotateCcw, Timer, X } from 'lucide-react';
 import type { Course, Item, Resource } from '@/lib/types';
 import { activityResources, isExamResource, readerMaterials, resourcePdfId } from '@/lib/resource-links';
 import { examName } from '@/lib/exam-prep';
@@ -250,6 +250,10 @@ export function PdfWorkspace({ pdf, session, opening, items, course, resource, r
               </div>
             </details>}
             {(split||minimized)&&openTabButton}
+            {!desktop&&!minimized&&!split&&<a className="btn secondary small pdfjs-download" href={pdf.url}
+              download={pdf.title.toLowerCase().endsWith('.pdf')?pdf.title:pdf.title+'.pdf'} aria-label={`Download ${pdf.title}`}>
+              <Download size={15} aria-hidden="true"/><span>Download</span>
+            </a>}
             {!minimized&&usePdfJs&&session.tabs.length>1&&<details className="pdfjs-options pdfjs-split-picker" ref={splitPickerRef} onKeyDown={event=>{
               if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
               const picker=event.currentTarget;
@@ -380,6 +384,9 @@ export function PdfWorkspace({ pdf, session, opening, items, course, resource, r
         </div>}
       </aside>}
     </div>
+    {!minimized&&<footer className="pdfjs-reader-footer">
+      <span>Page {pdf.page}</span><span>{usePdfJs?'PDF.js':'Browser reader'}</span>
+    </footer>}
   </div>;
 }
 
