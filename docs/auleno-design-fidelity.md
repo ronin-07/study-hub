@@ -196,3 +196,46 @@ The [desktop build instructions](desktop-install.md) cover Windows x64 and Apple
 | Dependency and lockfile versions | None |
 
 Browser PDF uploads require a supported storage path. The existing **Upload file** action is available in the desktop Resources view, and web Resources uses Drive linking.
+
+## Group 01 · Shared design system and Home
+
+The group starts at `bc75a85` and the visual changes are in `a6cbe49` and `5c5c588`. See the [progress checkpoint](auleno-design-fidelity-progress.md) for the execution record. The review ZIP is `Auleno-polish-G01-review.zip`, outside the application repository.
+
+### Changes
+
+- `web/components/common.tsx` and `web/app/auleno-fidelity.css` scope the supporting-label style to the label. Home's figures use the same Manrope hierarchy at 29 CSS px in the reference viewport. `web/lib/focus-display.ts` and `web/app/page.tsx` retain decimal hours and show short sessions in minutes or seconds.
+- `web/app/auleno-final.css` and `web/app/globals.css` route the existing **Open course** and **Quick focus** actions through the primary color tokens. Light uses forest and dark uses pale sage. Home's compact checkbox, supporting-text, and footer styles follow the same palette.
+- `web/app/auleno-fidelity.css` tightens the Home hero and course cards and keeps the approved 110 px panoramic cover at the reference viewport. `web/app/page.tsx` and `web/components/activity-icon.tsx` keep planned and due dates readable together, show a separate count for true overdue deadlines when present, and distinguish exam questions in the Home rows. Task classification and completion behavior remain shared with Tasks and Calendar.
+- `web/tests/home-polish.test.mjs` covers short Focus durations and the metric label selector. `web/tests/v052-polish1-home-study.test.mjs` preserves its semantic checks against the refactored row markup.
+
+### Results and visual review
+
+| Landmark in CSS pixels | Stage C | Before | After |
+| --- | ---: | ---: | ---: |
+| Toolbar height | 54 | 54 | 54 |
+| Sidebar width | 268.8 | 268.8 | 268.8 |
+| Weekly Focus figure | 29 | 12 | 29 |
+| Course card height | 268.5 | 284.0 | 267.0 |
+| Course cover height | 110 | 118 | 110 |
+| Priority row height | 49 | 46 | 46 |
+| View all tasks bottom | 1041.9 | 1093.2 | 1056.5 |
+| Seven-day cell height | 59.1 | 62.0 | 62.0 |
+
+Both themes fit all six priorities and the footer at 1920 × 1080 CSS px, DPR 4/3 and normal browser zoom. The initial corrected screenshot exposed legacy purple on Home. The second commit removes it and reduces all Home figure sizes to match Stage C. The final review inspected both desktop boards and narrow screenshots with full-length course names. The footer is still about 15 px lower than Stage C. The application preserves real controls and natural wrapping. At narrow widths the footer is reachable by scrolling above the fixed navigation.
+
+The gallery compares 88 decoded PNGs, including the other five main pages in each theme and laptop/mobile Home. Stage C's authored Home sample is separate from application data. The true-overdue, empty, long-course, and Quick Focus menu states use actual application captures and explicitly mark the lack of an exact approved equivalent.
+
+### Verification
+
+| Command or check | Actual result |
+| --- | --- |
+| `npm --prefix web test` | 271 passed. Two focused tests added. An initial assertion tied to repeated calls in the old markup was updated to check the status computation and display separately. |
+| `npm --prefix web run lint` | TypeScript passed. |
+| `npm --prefix web run desktop:export` then `npm --prefix web run build` | Both passed. The web build used the synthetic Firebase values above. |
+| Group 01 Chromium comparison | Passed in both themes. Checked 320, 390, 430, 1366, 1920 and 2560 CSS px, loaded fonts, the 54 px toolbar, primary and secondary colors, sidebar tooltips, theme switching, keyboard completion, the task shortcut, and matching missed/overdue totals across Home, Tasks and Calendar. The mobile footer has a 44 px hit target. |
+| Desktop export smoke | Passed in Chromium using the local sidecar and simulated native picker and window calls. Included keyboard navigation, Focus continuity, and existing PDF flows. |
+| Backend suite and native release gates | The backend suite was outside Group 01's frontend changes. Current native installers/upgrades and live Google sign-in or Drive writes remain manual checks. |
+
+Run the [PowerShell commands above](#final-iteration-powershell-commands) against this branch. For manual Preview, compare Home in both themes at normal zoom, collapse the sidebar, try Quick Focus, complete a task from Home and compare the totals in Tasks and Calendar. Test a long title and the footer at 390 px, then review the six-priority and true-overdue cases at 1920 px. The [production matrix above](#production-configuration-matrix) records zero configuration changes for this group.
+
+To roll back Group 01, revert its documentation commit, `5c5c588`, and `a6cbe49` in that order. The starting comparison remains available at `bc75a85`.
