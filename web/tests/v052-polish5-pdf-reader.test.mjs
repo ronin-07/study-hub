@@ -67,7 +67,7 @@ test('profile tooltip uses a viewport-clamped portal and branding stays readable
 });
 
 test('Focus and Resources text-entry focus ring uses one sage-green outline',()=>{
-  assert.match(css,/\.app-shell \.focus-duration-fields label:focus-within\{[\s\S]*?border-color:#9ed3b2/);
-  assert.match(css,/\.app-shell \.resources-search:focus-within\{[\s\S]*?border-color:#9ed3b2/);
+  assert.match(css,/\.app-shell \.focus-duration-fields label:focus-within\{[\s\S]*?border-color:var\(--control-focus\)/);
+  assert.match(css,/\.app-shell \.resources-search:focus-within\{[\s\S]*?border-color:var\(--control-focus\)/);
   assert.match(css,/\.app-shell \.resources-search :is\(input:focus,input:focus-visible\)/);
 });
