@@ -1,8 +1,8 @@
-name: Study Hub desktop (5.5B–D)
+name: Auleno desktop checks
 
 on:
   push:
-    branches: [feat/desktop-bundled-backend, feat/desktop-workspace-polish]
+    branches: [feat/desktop-bundled-backend, feat/desktop-workspace-polish, feat/auleno-brand-redesign]
   workflow_dispatch:
 
 permissions:

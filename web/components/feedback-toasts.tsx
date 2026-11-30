@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
+import { aulenoBrand } from '@/lib/brand';
 import { appendFeedback, feedbackDismissDelay } from '@/lib/feedback-queue';
 
 export type FeedbackAction = { label: string; onClick: () => void | Promise<void> };
@@ -45,7 +46,7 @@ export function useFeedbackToasts() {
 
 export function FeedbackToasts({ messages, dismiss }: { messages: Toast[]; dismiss: (id: number) => void }) {
   if (!messages.length) return null;
-  return <div className="study-feedback-stack" aria-label="Study Hub notifications">
+  return <div className="study-feedback-stack" aria-label={`${aulenoBrand.name} notifications`}>
     {messages.map(message => {
       const kind = message.kind ?? 'info';
       const Icon = kind === 'success' ? CheckCircle2 : kind === 'error' ? AlertCircle : Info;

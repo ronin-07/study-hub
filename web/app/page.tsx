@@ -81,6 +81,8 @@ function dateText(d: string|null|undefined) { return d ? formatDate(d) : '—'; 
 export default function Page() {
   const [user,setUser] = useState<User|null>(null);
   const [authReady,setAuthReady] = useState(!useFirebase);
+  const [signInPending,setSignInPending] = useState(false);
+  const [signInError,setSignInError] = useState(false);
   const [tab,setTab] = useState<Tab>('today');
   const [theme,setTheme] = useState<'light'|'dark'>('dark');
   const [sidebarCollapsed,setSidebarCollapsed] = useState(false);
@@ -1257,7 +1259,14 @@ export default function Page() {
   </main>;
   if (useFirebase&&!user) return <main className={`app-shell ${theme==='dark'?'theme-dark':''} auleno-entry`}><Card className="login-card">
     <AulenoMark size={27}/><h1>{aulenoBrand.name}</h1><p>{aulenoBrand.tagline}</p>
-    <button className="btn primary" onClick={()=>void signIn()}>Sign in with Google</button>
+    <button type="button" className="btn primary" disabled={signInPending} onClick={async()=>{
+      setSignInError(false);
+      setSignInPending(true);
+      try { await signIn(); }
+      catch { setSignInError(true); }
+      finally { setSignInPending(false); }
+    }}>{signInPending?'Signing in…':'Sign in with Google'}</button>
+    {signInError&&<p className="alert auleno-sign-in-error" role="alert">Sign-in did not complete. Try again and allow the Google sign-in window to open.</p>}
   </Card></main>;
 
   return <><div inert={desktopChanging} className={`app-shell ${theme==='dark'?'theme-dark':''}${sidebarResizing?' sidebar-is-resizing':''}`}>
@@ -1283,7 +1292,7 @@ export default function Page() {
       {!sidebarCollapsed&&<div className="sidebar-resize-handle" role="separator" aria-label="Resize sidebar" aria-orientation="vertical" aria-valuemin={205} aria-valuemax={340} aria-valuenow={sidebarWidth??252} aria-valuetext={sidebarWidth===null?"Default width":`${sidebarWidth} pixels`} tabIndex={0} title="Drag to resize sidebar · double-click to reset" onPointerDown={onSidebarPointerDown} onPointerMove={onSidebarPointerMove} onPointerUp={onSidebarPointerEnd} onPointerCancel={onSidebarPointerEnd} onLostPointerCapture={()=>{sidebarDragRef.current=null;setSidebarResizing(false);}} onKeyDown={onSidebarResizeKey} onDoubleClick={()=>saveSidebarWidth(null)}/>}
     </aside>
     <div className="main-area">
-      <header className={'topbar'+(tab==='today'?' dashboard-topbar':'')}><div className="mobile-topbar-brand"><AulenoMark size={19} plain/><span>{aulenoBrand.name}</span></div><div className="breadcrumb"><Sparkles size={16} aria-hidden="true"/> {aulenoBrand.name.toUpperCase()} <span>/</span> <strong>{pageNames[tab]}</strong></div><div className="topbar-right">
+      <header className={'topbar'+(tab==='today'?' dashboard-topbar':'')}><div className="mobile-topbar-brand"><AulenoMark size={19} plain/><span className="mobile-brand-wordmark">{aulenoBrand.name}</span></div><div className="breadcrumb"><Sparkles size={16} aria-hidden="true"/> {aulenoBrand.name.toUpperCase()} <span>/</span> <strong>{pageNames[tab]}</strong></div><div className="topbar-right">
           <span className="topbar-datetime"><span className="topbar-date-section"><CalendarDays size={15} aria-hidden="true"/>{dateLabel}</span><span className="topbar-datetime-divider" aria-hidden="true"/><span title="Your local time (24-hour clock)" aria-label={`Local time ${timeLabel}`}><Clock3 size={15} aria-hidden="true"/><time dateTime={clockReady?new Date(now*1000).toISOString():undefined}>{timeLabel}</time></span></span>
           <div className="topbar-focus-wrap" ref={quickFocusRef}>
             {active?<>

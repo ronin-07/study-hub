@@ -12,6 +12,7 @@
       {
         "label": "main",
         "title": "Auleno",
+        "backgroundColor": "#161d19",
         "width": 1360,
         "height": 900,
         "minWidth": 720,

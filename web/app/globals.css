@@ -596,10 +596,7 @@
 @media(prefers-reduced-motion:reduce){.home-inline-agenda{animation:none}.app-shell .home-day.selected{transform:none}}
 @media(max-width:780px){.app-shell .main-area::before,.app-shell .main-area:has(.dashboard-home)::before{background-position:center,center,68% center}}
 /* Home retains exactly the same shell tones as the other sections. */
-.app-shell.theme-dark .main-area:has(.dashboard-home){background:
-  radial-gradient(ellipse at 90% 2%,#8a4b6845,transparent 36%),
-  radial-gradient(ellipse at 18% 40%,#55324e25,transparent 62%),var(--bg)}
-.app-shell.theme-dark .home-focus-widget{background:radial-gradient(circle at 88% 50%,#b477914f,transparent 45%),linear-gradient(140deg,#38283a,#2b2031)}
+.app-shell.theme-dark .home-focus-widget{background:var(--paper)}
 /* Secondary page accents: course hero, focus dial, calendar markers, resource cards. */
 .app-shell.theme-dark .planner-hero{background:radial-gradient(circle at 85% 5%,#eba89346,transparent 42%),linear-gradient(115deg,#56324b,#784c65 60%,#4b3a52)}
 .app-shell .planner-hero span{color:#ffe0cc}
@@ -608,12 +605,10 @@
 .app-shell.theme-dark .planner-course-icon{background:#6a485f;color:#ffe0d1}
 .app-shell:not(.theme-dark) .planner-course-icon{background:#ecd6df;color:#844f74}
 .app-shell .planner-course-btn.selected{border-color:#c692b178;box-shadow:0 5px 15px #bd8e9c13}
-.app-shell.theme-dark .focus-card{background:radial-gradient(circle at 50% 52%,#4b3044,var(--paper) 67%)}
-.app-shell .timer-dial:before{background:conic-gradient(from 0deg,#b280ba,#efacb1 42%,#ffd0a9 64%,#79586a 67%,#79586a)}
+.app-shell .focus-card{background:radial-gradient(circle at 50% 52%,var(--soft),var(--paper) 67%)}
 .app-shell .dial-label{color:var(--teal)}
-.app-shell.theme-dark .focus-modes button.current{background:#70465a;color:#fff1e5;border-color:#c58da1}
-.app-shell:not(.theme-dark) .focus-modes button.current{background:#f3dfe8;color:#88526f;border-color:#d2a4ba}
-.app-shell.theme-dark .session-row>span,.app-shell.theme-dark .date-tile{background:#624256;color:#ffc8a5}
+.app-shell .focus-modes button.current{background:var(--soft);color:var(--teal);border-color:var(--teal)}
+.app-shell .session-row>span,.app-shell .date-tile{background:var(--soft);color:var(--teal)}
 .app-shell .planner-v05-day-markers .planned{background:#c385a82c;color:var(--teal)}
 .app-shell .planner-v05-day-markers .due{background:#f2a47d29;color:#e8aa87}
 .app-shell .planner-v05-day.drop-target{background:#b8819835}
@@ -630,7 +625,7 @@
 .app-shell.theme-dark .home-goal-foot input{background:#3d2d3e;color:#fff6f0;border-color:#85667c}
 .app-shell .home-count-pill,.app-shell .home-days-away{background:#c08aa52f;color:var(--home-text)}
 .app-shell.theme-dark .home-course-empty{border-color:#a66a8c99}
-:focus-visible{outline-color:#ffbc9e!important}
+.app-shell :focus-visible{outline-color:var(--control-focus)!important}
 .login-shell{background:linear-gradient(90deg,#f8eeebf2,#f3e3e8dc),url('/studyhub-twilight.webp') center / cover no-repeat}
 @media(max-width:650px){.home-inline-agenda-item{padding:8px 7px}.home-inline-agenda-header>div{align-items:flex-start;flex-direction:column}.home-day-grid{gap:3px}}
 
@@ -743,8 +738,8 @@
 
 /* v0.5: keep Home for planning; provide Focus controls on every page. */
 .topbar-focus-wrap{position:relative;flex:0 0 auto;z-index:50;}
-.topbar-quick-focus,.topbar-focus-session,.topbar-focus-control{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:35px;border-radius:10px;border:1px solid rgba(244,175,166,.45);background:linear-gradient(110deg,#b77398,#d99a96);color:#211522;font-size:.73rem;font-weight:800;padding:8px 12px;white-space:nowrap;}
-.topbar-quick-focus:hover:not(:disabled){background:linear-gradient(110deg,#d08aad,#f4b4a6);box-shadow:0 4px 18px #7f4b6d45;}
+.topbar-quick-focus,.topbar-focus-session,.topbar-focus-control{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:35px;border-radius:10px;border:1px solid var(--auleno-sage);background:var(--auleno-soft-sage);color:var(--auleno-charcoal);font-size:.73rem;font-weight:800;padding:8px 12px;white-space:nowrap;}
+.topbar-quick-focus:hover:not(:disabled){background:#dce7d9;}
 .topbar-quick-focus svg{flex-shrink:0;}
 .topbar-focus-active{display:flex;align-items:center;gap:5px;}
 .topbar-focus-session{background:rgba(121,187,159,.17);border-color:rgba(135,207,173,.55);color:var(--text);font-variant-numeric:tabular-nums;}
@@ -752,19 +747,14 @@
 .topbar-focus-session:hover,.topbar-focus-control:hover:not(:disabled){background:rgba(121,187,159,.27);}
 .topbar-focus-dot{width:7px;height:7px;border-radius:50%;background:#85d7ab;box-shadow:0 0 0 3px rgba(113,210,163,.14);}
 .topbar-focus-dot.paused{background:#f0b683;box-shadow:0 0 0 3px rgba(240,182,131,.15);}
-.quick-focus-menu{position:absolute;right:0;top:calc(100% + 10px);width:min(310px,calc(100vw - 30px));z-index:60;padding:17px;background:#332537;color:#f9eff2;border:1px solid #b77e9b80;border-radius:16px;box-shadow:0 18px 50px #0c0811a8;display:flex;flex-direction:column;gap:12px;}
+.quick-focus-menu{position:absolute;right:0;top:calc(100% + 10px);width:min(310px,calc(100vw - 30px));z-index:60;padding:17px;background:var(--paper);color:var(--text);border:1px solid var(--line);border-radius:16px;box-shadow:var(--soft-shadow);display:flex;flex-direction:column;gap:12px;}
 .quick-focus-menu-heading{display:flex;align-items:center;gap:9px;font-size:.84rem;margin-bottom:2px;}
-.quick-focus-menu-heading svg{color:#f0b4b2;}
-.quick-focus-menu label{display:flex;flex-direction:column;gap:6px;font-size:.69rem;font-weight:750;color:#edcfdd;}
-.quick-focus-menu select{width:100%;padding:10px 11px;background:#261d2b;border:1px solid #9d759061;border-radius:10px;color:#f9eef1;font-size:.75rem;}
-.quick-focus-menu select option{background:#261d2b;color:#f9eef1;}
-.quick-focus-menu .quick-focus-start{width:100%;margin-top:2px;background:#f1b29f;border-color:#f1b29f;color:#32202b;}
-.quick-focus-menu p{font-size:.67rem;color:#d2b9c9;margin:0;line-height:1.5;}
-.app-shell:not(.theme-dark) .quick-focus-menu{background:#fff9f8;color:#472e41;border-color:#d9a8bd;box-shadow:0 20px 50px #61445b3a;}
-.app-shell:not(.theme-dark) .quick-focus-menu label{color:#694d62;}
-.app-shell:not(.theme-dark) .quick-focus-menu select{background:#fff;color:#422e3e;border-color:#dac3cf;}
-.app-shell:not(.theme-dark) .quick-focus-menu select option{background:#fff;color:#422e3e;}
-.app-shell:not(.theme-dark) .quick-focus-menu p{color:#856979;}
+.quick-focus-menu-heading svg{color:var(--teal);}
+.quick-focus-menu label{display:flex;flex-direction:column;gap:6px;font-size:.69rem;font-weight:750;color:var(--muted);}
+.quick-focus-menu select{width:100%;padding:10px 11px;background:var(--soft);border:1px solid var(--line);border-radius:10px;color:var(--text);font-size:.75rem;}
+.quick-focus-menu select option{background:var(--paper);color:var(--text);}
+.quick-focus-menu .quick-focus-start{width:100%;margin-top:2px;}
+.quick-focus-menu p{font-size:.67rem;color:var(--muted);margin:0;line-height:1.5;}
 @media(max-width:810px){.topbar-focus-session{padding:8px 9px;}.topbar-quick-focus{padding:8px 10px;}.topbar-right{gap:7px;}}
 @media(max-width:530px){.topbar-quick-focus{font-size:0;gap:0;min-width:36px;padding:8px;}.topbar-quick-focus svg:last-child{display:none;}.topbar-quick-focus svg:first-child{width:18px;height:18px;}.topbar-focus-session{font-size:.65rem;gap:5px;padding:8px;}.topbar-focus-control{min-width:30px;padding:7px;}.quick-focus-menu{right:-73px;}}
 @media(max-width:380px){.topbar-clock{display:none;}}
@@ -890,7 +880,7 @@
 .topbar .topbar-quick-focus,.topbar .topbar-theme{min-height:38px;height:38px;}
 .topbar .topbar-theme{width:38px;}
 .topbar .topbar-right{gap:10px;}
-.dashboard-topbar .topbar-datetime{background:#19182fb3;border-color:#b29cfb24;color:#eee9ff;backdrop-filter:blur(12px);}
+.dashboard-topbar .topbar-datetime{background:var(--paper);border-color:var(--line);color:var(--text);backdrop-filter:blur(12px);}
 @media(max-width:810px){.topbar-datetime .topbar-date-section{display:none;}.topbar-datetime-divider{display:none;}}
 
 
@@ -899,12 +889,10 @@
 .app-shell .main-area>.topbar.dashboard-topbar{z-index:12}
 .topbar-focus-session{gap:10px;min-height:38px;border-radius:11px;padding:8px 13px}
 .topbar-focus-session>svg:last-child{margin-left:3px;opacity:.9}
-.active-focus-menu{position:absolute;top:calc(100% + 8px);right:0;width:218px;display:flex;flex-direction:column;gap:4px;padding:6px;background:#302230;color:#fff4f7;border:1px solid #b87d9b70;border-radius:13px;box-shadow:0 16px 36px #140c1caa;z-index:70}
+.active-focus-menu{position:absolute;top:calc(100% + 8px);right:0;width:218px;display:flex;flex-direction:column;gap:4px;padding:6px;background:var(--paper);color:var(--text);border:1px solid var(--line);border-radius:13px;box-shadow:var(--soft-shadow);z-index:70}
 .active-focus-menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;border:0;border-radius:9px;background:transparent;color:inherit;text-align:left;font-size:.75rem;font-weight:750;padding:9px 12px}
-.active-focus-menu button:hover:not(:disabled),.active-focus-menu button:focus-visible{background:#a36691a6;color:white}
+.active-focus-menu button:hover:not(:disabled),.active-focus-menu button:focus-visible{background:var(--soft);color:var(--text)}
 .active-focus-menu button svg{flex-shrink:0}
-.app-shell:not(.theme-dark) .active-focus-menu{background:#fff8f6;color:#43283e;border-color:#d8afc5;box-shadow:0 16px 36px #53354d35}
-.app-shell:not(.theme-dark) .active-focus-menu button:hover:not(:disabled){background:#f3e0ec;color:#43283e}
 
 /* Approved Study desktop layout: classic weekly cards, informative week banner. */
 .planner-study-shell{grid-template-columns:minmax(200px,245px) minmax(0,1fr)}
@@ -964,9 +952,8 @@
 
 /* Active Focus dial is driven by the same monotonic clock as the header digits. */
 .timer-dial.focus-dial-progress::before {
-  background:conic-gradient(from -90deg, var(--focus-ring-fill, #b780b3) 0 var(--focus-progress,0%), var(--focus-ring-track, #49374c) var(--focus-progress,0%) 100%);
+  background:conic-gradient(from -90deg, var(--teal) 0 var(--focus-progress,0%), var(--line) var(--focus-progress,0%) 100%);
 }
-.theme-light .timer-dial.focus-dial-progress::before { --focus-ring-track:#e5d9e6; }
 
 /* v0.5 UI polish #1 — completion is visible before active rows are removed.
    All animation state is presentational; saving and recurrence run immediately. */
@@ -1436,11 +1423,11 @@ html[data-study-hub-theme="light"]{color-scheme:light}
 .sidebar-header .brand-mark{flex:0 0 39px;width:39px;height:39px}
 .sidebar-brand-copy{min-width:0;overflow:hidden}
 .sidebar-brand-copy strong{white-space:nowrap;font-size:.97rem}
-.sidebar-collapse-button{flex:0 0 30px;display:grid;place-items:center;width:30px;height:34px;margin:4px 0 0 0;padding:0;border:1px solid #a889b73e;border-radius:9px;color:#e4c1d9;background:#ffffff12;position:relative;z-index:1}
+.sidebar-collapse-button{flex:0 0 30px;display:grid;place-items:center;width:30px;height:34px;margin:4px 0 0 0;padding:0;border:1px solid #a4bca336;border-radius:9px;color:#d4dfd5;background:#ffffff12;position:relative;z-index:1}
 .sidebar-collapse-button:hover{background:#ffffff27;color:#fff}
 .sidebar-resize-handle{position:absolute;z-index:10;right:-5px;top:74px;bottom:14px;width:10px;border-radius:10px;cursor:col-resize;touch-action:none;outline-offset:3px}
 .sidebar-resize-handle::after{content:'';position:absolute;left:4px;top:18px;bottom:18px;width:2px;border-radius:3px;background:transparent;transition:background .15s}
-.sidebar-resize-handle:hover::after,.sidebar-resize-handle:focus-visible::after,.sidebar-is-resizing .sidebar-resize-handle::after{background:#dc9abf}
+.sidebar-resize-handle:hover::after,.sidebar-resize-handle:focus-visible::after,.sidebar-is-resizing .sidebar-resize-handle::after{background:var(--auleno-soft-sage)}
 .sidebar-is-resizing,.sidebar-is-resizing *{cursor:col-resize!important;user-select:none!important}
 .app-shell .sidebar.is-collapsed{width:76px;padding:20px 9px 15px}
 .sidebar.is-collapsed .sidebar-header{flex-direction:column;align-items:center;gap:9px;margin-bottom:15px}
@@ -1466,7 +1453,6 @@ html[data-study-hub-theme="light"]{color-scheme:light}
   .dashboard-topbar .mobile-topbar-brand{color:#fff1f5}
   .app-shell:not(.theme-dark) .main-area>.topbar.dashboard-topbar{background:linear-gradient(110deg,#f9eef5,#eddfe9);border-color:#ead1df}
   .app-shell:not(.theme-dark) .dashboard-topbar .mobile-topbar-brand{color:#4c2f44}
-  .app-shell:not(.theme-dark) .dashboard-topbar .topbar-theme,.app-shell:not(.theme-dark) .dashboard-topbar .topbar-quick-focus{color:#4c2f44;background:#fff9f9;border-color:#d8c0ce}
   .mobile-topbar-brand svg{flex-shrink:0;color:#dca4bc}
   .topbar .breadcrumb{display:none}
   .app-shell .main-area>.topbar .topbar-right{gap:7px;margin-left:auto;flex-shrink:0}
@@ -1477,12 +1463,12 @@ html[data-study-hub-theme="light"]{color-scheme:light}
   .dashboard-intro{min-height:0;padding-top:8px}
 }
 @media (max-width:390px){
-  .mobile-topbar-brand span{font-size:.76rem}
+  .mobile-topbar-brand .mobile-brand-wordmark{font-size:.76rem}
   .app-shell .main-area>.topbar{gap:7px;padding-inline:12px}
   .app-shell .main-area>.topbar .topbar-right{gap:5px}
   .app-shell .main-area>.topbar .topbar-theme{width:35px;min-height:35px;height:35px}
   .mobile-nav button{min-width:0;flex:1;padding-inline:3px}
-  .app-shell .main-area>.topbar:has(.topbar-focus-session) .mobile-topbar-brand span{display:none}
+  .app-shell .main-area>.topbar:has(.topbar-focus-session) .mobile-brand-wordmark{display:none}
 }
 
 /* v0.5.1 Overview architecture: the checklist is for work, resource cards are
@@ -1770,8 +1756,8 @@ html[data-study-hub-theme="light"]{color-scheme:light}
 .resources-filter-label select{border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--text);padding:9px 10px;min-height:39px}
 .resources-index-rows{display:flex;flex-direction:column;gap:7px}
 .resources-index-row{display:flex;align-items:center;gap:8px;min-width:0;border:1px solid var(--line);border-radius:12px;padding:4px 7px 4px 0;background:transparent;transition:background .15s,border-color .15s}
-.resources-index-row:hover,.resources-index-row:focus-within{border-color:#bd8da868;background:var(--soft)}
-.resources-index-row.selected{border-color:#d4a1b2aa;background:rgba(191,132,170,.12)}
+.resources-index-row:hover,.resources-index-row:focus-within{border-color:var(--teal);background:var(--soft)}
+.resources-index-row.selected{border-color:var(--teal);background:var(--soft)}
 .resources-index-row>.icon-btn{flex-shrink:0;margin-right:3px}
 .resources-select-pdf{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0;text-align:left;padding:10px 8px;border:0;border-radius:10px;background:transparent;color:inherit;cursor:pointer}
 .resources-select-pdf>.resource-icon{flex-shrink:0}
@@ -1817,14 +1803,14 @@ html[data-study-hub-theme="light"]{color-scheme:light}
 /* Only fixed-duration sessions show percentage. An open-ended Stopwatch uses a
    continuous, non-resetting ring; its visual effect is unrelated to elapsed time. */
 .timer-dial.focus-dial-stopwatch::before{
-  background:conic-gradient(from -40deg,#bc88b8 0%,#e7acbc 46%,#f0b69d 75%,#bc88b8 100%);
+  background:conic-gradient(from -40deg,var(--teal) 0%,var(--line) 50%,var(--teal) 100%);
 }
 .timer-dial.focus-dial-stopwatch.is-running{
   animation:focus-stopwatch-ambient 7s ease-in-out infinite;
 }
 @keyframes focus-stopwatch-ambient{
-  0%,100%{box-shadow:0 12px 50px rgba(121,75,118,.12)}
-  50%{box-shadow:0 12px 60px rgba(211,142,180,.25)}
+  0%,100%{box-shadow:var(--shadow)}
+  50%{box-shadow:var(--soft-shadow)}
 }
 .timer-dial.focus-dial-stopwatch:not(.is-running){animation:none}
 
@@ -1856,7 +1842,7 @@ html[data-study-hub-theme="light"]{color-scheme:light}
    Hide native number steppers without breaking arrow-key numeric editing. */
 .focus-duration-fields{row-gap:12px;margin-top:5px}
 .focus-duration-fields label{gap:7px;min-height:89px;padding:14px 12px 12px;transition:border-color .15s,box-shadow .15s}
-.focus-duration-fields label:focus-within{border-color:#dda1bb;box-shadow:0 0 0 3px rgba(221,161,187,.22)}
+.focus-duration-fields label:focus-within{border-color:var(--control-focus)}
 .focus-duration-fields input,
 .focus-duration-fields input:focus,
 .focus-duration-fields input:focus-visible{
@@ -1955,30 +1941,30 @@ html[data-study-hub-theme="light"]{color-scheme:light}
   box-shadow:0 0 0 3px rgba(136,194,160,.20)!important;
 }
 .app-shell .focus-duration-fields label:focus-within{
-  border-color:#9ed3b2;box-shadow:0 0 0 3px rgba(136,194,160,.25);
+  border-color:var(--control-focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--control-focus) 22%,transparent);
 }
 .app-shell .resources-search:focus-within{
-  border-color:#9ed3b2!important;box-shadow:0 0 0 3px rgba(136,194,160,.25)!important;
+  border-color:var(--control-focus)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--control-focus) 22%,transparent)!important;
 }
 .app-shell .resources-search :is(input:focus,input:focus-visible),
 .app-shell .focus-duration-fields :is(input:focus,input:focus-visible){
   outline:0!important;outline-offset:0!important;box-shadow:none!important;
 }
 /* Loading starts in the same click that requests a PDF; never fake a % indicator. */
-.pdf-opening{background:rgba(25,19,31,.96);display:grid;place-items:center;padding:24px;z-index:110}
+.pdf-opening{background:color-mix(in srgb,var(--bg) 96%,transparent);display:grid;place-items:center;padding:24px;z-index:110}
 .pdf-opening-card{
-  background:#302531;border:1px solid #685062;border-radius:21px;
+  background:var(--paper);border:1px solid var(--line);border-radius:21px;
   display:flex;flex-direction:column;align-items:center;text-align:center;
   gap:13px;padding:clamp(24px,4vw,42px);width:min(96vw,500px);
   box-shadow:0 25px 70px rgba(5,3,8,.35);
 }
-.pdf-opening-icon{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;background:#405347;color:#badfc4}
-.pdf-opening-card h2{font-size:1.32rem;color:#fff5fb;margin:4px 0 0}
-.pdf-opening-filename{display:block;max-width:100%;font-size:.9rem;color:#fae4f0;overflow-wrap:anywhere}
-.pdf-opening-card p{font-size:.82rem;line-height:1.6;color:#d8bfcf;margin:0;max-width:38ch}
+.pdf-opening-icon{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;background:var(--soft);color:var(--teal)}
+.pdf-opening-card h2{font-size:1.32rem;color:var(--text);margin:4px 0 0}
+.pdf-opening-filename{display:block;max-width:100%;font-size:.9rem;color:var(--text);overflow-wrap:anywhere}
+.pdf-opening-card p{font-size:.82rem;line-height:1.6;color:var(--muted);margin:0;max-width:38ch}
 .pdf-opening-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:7px}
-.pdf-opening-indicator{display:block;position:relative;overflow:hidden;height:5px;width:min(100%,280px);background:#534354;border-radius:999px}
-.pdf-opening-indicator:after{content:'';position:absolute;inset:0 auto 0 0;width:34%;border-radius:999px;background:#a2d2b4;animation:pdf-opening-slide 1.5s ease-in-out infinite alternate}
+.pdf-opening-indicator{display:block;position:relative;overflow:hidden;height:5px;width:min(100%,280px);background:var(--line);border-radius:999px}
+.pdf-opening-indicator:after{content:'';position:absolute;inset:0 auto 0 0;width:34%;border-radius:999px;background:var(--teal);animation:pdf-opening-slide 1.5s ease-in-out infinite alternate}
 @keyframes pdf-opening-slide{from{transform:translateX(-30%)}to{transform:translateX(230%)}}
 /* A single concise toolbar: Chrome's native reader owns zoom/search/print. */
 .pdf-workspace .pdf-topbar{padding:8px 17px;min-height:58px;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line)}
@@ -1996,11 +1982,11 @@ html[data-study-hub-theme="light"]{color-scheme:light}
 .pdf-workspace .pdf-document-scroll{overflow:hidden;position:relative}
 .pdf-workspace .pdf-frame-wrap{position:relative;height:100%;min-height:0;overflow:hidden;background:#262428}
 .pdf-workspace .pdf-frame{height:100%;min-height:0;display:block;width:100%;border:0;background:#fff}
-.pdf-frame-loading{position:absolute;inset:0;z-index:2;background:#29232d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;color:#e1c2d4;text-align:center}
-.pdf-frame-loading strong{color:#fff3fa;font-size:1rem}
-.pdf-frame-loading p{color:#d0b7c7;max-width:38ch;font-size:.79rem;line-height:1.6}
+.pdf-frame-loading{position:absolute;inset:0;z-index:2;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;color:var(--muted);text-align:center}
+.pdf-frame-loading strong{color:var(--text);font-size:1rem}
+.pdf-frame-loading p{color:var(--muted);max-width:38ch;font-size:.79rem;line-height:1.6}
 .pdf-frame-loading-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-.pdf-study-side{gap:14px;scrollbar-width:thin;scrollbar-color:#9a7790 transparent}
+.pdf-study-side{gap:14px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .pdf-side-block{padding-bottom:14px}
 .pdf-study-side .pdf-side-block h3{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:0 0 8px}
 .pdf-study-side .pdf-side-block :is(h3 small,.pdf-study-header small){color:var(--muted);font-size:.71rem}
@@ -2339,12 +2325,12 @@ html[data-study-hub-theme="light"]{color-scheme:light}
 .app-shell .mobile-nav button.current{background:#456250;color:#fffefa}
 .app-shell .sidebar :is(.nav-btn,.sidebar-collapse-button,.sidebar-profile-copy):focus-visible{outline-color:#c8d6c6!important}
 .app-shell.auleno-entry{display:grid;place-items:center;padding:24px}
-.auleno-entry .login-card{width:min(100%,390px)}
+.auleno-entry .login-card{width:min(100%,390px);padding:clamp(24px,6vw,43px)}
 .auleno-entry .login-card h1{font-size:2.2rem}
+.auleno-entry .login-card .auleno-sign-in-error{margin:16px 0 0;color:var(--text)}
 .auleno-startup{display:grid;justify-items:center;gap:10px;text-align:center}
 .auleno-startup .brand-mark{width:60px;height:60px;border-radius:15px}
 .auleno-startup>strong{font-family:Manrope,Inter,sans-serif;font-size:2rem;letter-spacing:-.045em}
 .auleno-startup>p,.auleno-startup [role="status"]{margin:0;color:var(--muted)}
 .auleno-startup [role="status"]{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.8rem}
 .app-shell .pdf-overlay{background:var(--bg)}
-.desktop-workspace-shield{background:#161d19dc;color:#e8ede6}

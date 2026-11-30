@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { BookOpen, FileText, LoaderCircle, ShieldCheck, Unlink, X } from 'lucide-react';
 import { api } from '@/lib/api';
+import { aulenoBrand } from '@/lib/brand';
 import type { Item, Resource } from '@/lib/types';
 import type { MutationHint } from '@/lib/snapshot-cache';
 import type { FeedbackMessage } from '@/components/feedback-toasts';
@@ -72,7 +73,7 @@ export function ResourceRemovalDialog({resource,user,busy,run,onClose}:Props){
       <p>{preview.affected_count?`This resource is linked to ${preview.affected_count} study ${preview.affected_count===1?'activity':'activities'}. Removing it will clear these file links.`:'This resource has no linked study activities.'}</p>
       {!!preview.activities.length&&<div className="planner-resource-removal-list"><strong>Affected activities</strong><div className="planner-resource-removal-scroll" tabIndex={0} role="region" aria-label="Affected activities">{preview.activities.map(item=><div key={item.id}><BookOpen size={15}/><span><strong>{item.title}</strong><small>{preview.course_code} · {item.week_number===null?'Course-wide':`Week ${item.week_number}`}</small></span></div>)}</div></div>}
       {preview.paired_paper_title&&<p>This solution is paired with “{preview.paired_paper_title}”. The question paper and its attempts will be kept.</p>}{preview.blockers.length>0&&<div className="planner-delete-course-warning" role="alert">{preview.blockers.map(reason=><p key={reason}>{reason}</p>)}</div>}
-      <div className="planner-resource-removal-safe"><ShieldCheck size={20}/><p>{imported?'The imported copy will be removed from Study Hub.':'Only the Study Hub resource entry and its links are removed.'} Your original file, activities, completion progress, dates, notes and Focus history will be kept. Any saved page bookmark on this resource will be removed with it.</p></div>
+      <div className="planner-resource-removal-safe"><ShieldCheck size={20}/><p>{imported?`The imported copy will be removed from ${aulenoBrand.name}.`:`Only the ${aulenoBrand.name} resource entry and its links are removed.`} Your original file, activities, completion progress, dates, notes and Focus history will be kept. Any saved page bookmark on this resource will be removed with it.</p></div>
     </>}
     <div className="form-actions"><button type="button" className="btn secondary" disabled={disabled} onClick={onClose}>Cancel</button><button type="button" className="btn planner-delete-course-confirm" disabled={disabled||!preview||preview.resource_id!==resource.id||!!preview.blockers.length} aria-busy={submitting} onClick={()=>void remove()}>{submitting?<><LoaderCircle size={15} className="spin"/> Removing…</>:preview?.affected_count?'Unlink and remove':'Remove resource'}</button></div>
   </div></div>;
