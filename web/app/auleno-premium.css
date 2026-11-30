@@ -32,6 +32,7 @@
 }
 
 .auleno-landscape {
+  display:block; width:100%; height:100%;
   background:url('/brand/backgrounds/landscape-light.svg') center bottom / 100% 100% no-repeat;
 }
 .theme-dark .auleno-landscape {background-image:url('/brand/backgrounds/landscape-dark.svg')}
@@ -62,6 +63,8 @@ html:not([data-study-hub-theme="light"]) :is(.premium-not-found,.pdf-overlay) im
 .workspace-offline {color:var(--au-warning)}
 .premium-not-found {min-height:100svh; display:grid; place-content:center; justify-items:start; gap:13px; padding:clamp(24px,8vw,128px)}
 .premium-not-found-brand {margin-bottom:12px}
+html:not([data-study-hub-theme="light"]) .premium-not-found .brand-symbol-plain .brand-symbol {display:none}
+html:not([data-study-hub-theme="light"]) .premium-not-found .brand-symbol-plain .brand-symbol-reversed {display:block}
 .premium-not-found > .auleno-illustration {width:clamp(100px,20vw,180px)}
 .premium-not-found h1,.premium-not-found p {margin:0}
 .premium-not-found p {color:var(--muted)}
