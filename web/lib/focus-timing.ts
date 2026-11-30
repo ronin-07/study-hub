@@ -1,4 +1,9 @@
-import { type FocusSession, elapsedFocus } from './types.ts';
+import { type FocusSession, duration, elapsedFocus } from './types.ts';
+
+export function formatFocusDialTime(seconds: number): string {
+  const time = duration(seconds);
+  return seconds < 3600 ? time.slice(3) : time;
+}
 
 /** Optimistic transitions are local previews only; the API remains authoritative. */
 export function previewPause(session: FocusSession, nowSeconds: number): FocusSession {

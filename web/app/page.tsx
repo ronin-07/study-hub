@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { api, ApiRequestError, pdfBlob } from '@/lib/api';
 import {
-  applyDesktopTitleBar, desktopBuild, desktopLibraryId, moveDesktopWorkspace, relinkDesktopPdf,
+  applyDesktopTitleBar, desktopBuild, desktopLibraryId, enterDesktopFocusFullscreen, moveDesktopWorkspace, relinkDesktopPdf,
   switchDesktopWorkspace, type DesktopDestination, type DesktopSetup, type DesktopWorkspace,
 } from '@/lib/desktop';
 import { DesktopLibrary } from '@/components/desktop-library';
@@ -30,7 +30,7 @@ import { ProfileName } from '@/components/profile-name';
 import { AulenoMark } from '@/components/auleno-mark';
 import { WebEntry } from '@/components/auleno-entry';
 import { NotificationIcon } from '@/components/notification-icon';
-import { AcademicInterior, AulenoIllustration, AulenoStartup, WorkspaceEnvironment } from '@/components/auleno-art';
+import { AulenoIllustration, AulenoStartup, EnvironmentArtwork, WorkspaceEnvironment } from '@/components/auleno-art';
 import { aulenoBrand } from '@/lib/brand';
 import { upcomingExams, examCountdown } from '@/lib/exam-prep';
 import { CoursePlanner } from '@/components/course-planner';
@@ -42,7 +42,7 @@ import { formatFocusDuration } from '@/lib/focus-display';
 import { driveLinksByFile, filterIndexedPdfs, type IndexedPdfFilter } from '@/lib/resource-view';
 import {
   previewPause, previewResume, recoverFocusClock, startFocusClock, pauseFocusClock,
-  resumeFocusClock, focusClockSeconds, rekeyFocusClock, type FocusClockAnchor,
+  resumeFocusClock, focusClockSeconds, formatFocusDialTime, rekeyFocusClock, type FocusClockAnchor,
 } from '@/lib/focus-timing';
 import { TasksPlanner } from '@/components/tasks-planner';
 import { IllustratedEmptyState } from '@/components/illustrated-empty-state';
@@ -86,6 +86,11 @@ export default function Page() {
   const [authReady,setAuthReady] = useState(!useFirebase);
   const [online,setOnline] = useState(true);
   const [focusMotion,setFocusMotion] = useState(true);
+  const [focusImmersive,setFocusImmersive] = useState(false);
+  const immersiveButton=useRef<HTMLButtonElement>(null);
+  const immersiveExit=useRef<HTMLButtonElement>(null);
+  const immersiveWasOpen=useRef(false);
+  const fullscreenTransition=useRef(Promise.resolve());
   useEffect(()=>{
     if(desktopBuild)return;
     const update=()=>setOnline(navigator.onLine);
@@ -593,6 +598,34 @@ export default function Page() {
   const timeLabel=clockReady?formatLocalClock(now*1000):'--:--';
   const active=focusPreview??data.sessions.find(s=>s.status==='running'||s.status==='paused');
   const activeFocusItem=active?.item_id?data.items.find(i=>i.id===active.item_id):undefined;
+  const immersive=tab==='focus'&&focusImmersive;
+  useEffect(()=>{
+    if(tab!=='focus')setFocusImmersive(false);
+  },[tab]);
+  useEffect(()=>{
+    if(!immersive){
+      if(immersiveWasOpen.current)immersiveButton.current?.focus();
+      immersiveWasOpen.current=false;
+      return;
+    }
+    immersiveWasOpen.current=true;
+    immersiveExit.current?.focus();
+    let restore: (()=>Promise<void>)|undefined;
+    const entered=fullscreenTransition.current.then(async()=>{restore=await enterDesktopFocusFullscreen();}).catch(()=>{});
+    fullscreenTransition.current=entered;
+    return ()=>{fullscreenTransition.current=entered.then(async()=>{await restore?.();}).catch(()=>{});};
+  },[immersive]);
+  useEffect(()=>{
+    if(!immersive)return;
+    const handleEscape=(event:KeyboardEvent)=>{
+      if(event.key==='Escape'&&!event.defaultPrevented&&!finishReview&&!document.querySelector('dialog[open]')){
+        event.preventDefault();
+        setFocusImmersive(false);
+      }
+    };
+    window.addEventListener('keydown',handleEscape);
+    return ()=>window.removeEventListener('keydown',handleEscape);
+  },[immersive,finishReview]);
   // A Firestore snapshot only initializes a clock when it truly represents a
   // new session or externally changed status; local API responses never reset
   // the clock's fractional second and therefore cannot make it jump backward.
@@ -1272,8 +1305,8 @@ export default function Page() {
   }
   if (useFirebase&&!user) return <WebEntry theme={theme} onToggleTheme={toggleTheme} onSignIn={signIn}/>;
 
-  return <><div inert={desktopChanging} className={`app-shell ${theme==='dark'?'theme-dark':''}${sidebarResizing?' sidebar-is-resizing':''}`}>
-    <FeedbackToasts messages={feedbackMessages} dismiss={dismissFeedback}/>
+  return <><div inert={desktopChanging} data-immersive-focus={immersive||undefined} className={`app-shell ${theme==='dark'?'theme-dark':''}${sidebarResizing?' sidebar-is-resizing':''}`}>
+    <FeedbackToasts messages={immersive?feedbackMessages.filter(message=>message.kind==='error'):feedbackMessages} dismiss={dismissFeedback}/>
     <aside className={'sidebar'+(sidebarCollapsed?' is-collapsed':'')} style={sidebarWidth===null?undefined:{'--sidebar-user-width':`${sidebarWidth}px`} as CSSProperties}>
       <div className="sidebar-header">
         <div className="brand"><AulenoMark/><div className="sidebar-brand-copy"><strong>{aulenoBrand.name}</strong></div></div>
@@ -1341,7 +1374,7 @@ export default function Page() {
           <button className="topbar-theme" disabled={loading||refreshing||busy} aria-label="Refresh study data" title="Refresh study data" onClick={()=>void load()}>{loading||refreshing?<LoaderCircle size={17} className="spin"/>:<RotateCcw size={17}/>}</button>
           <button className="topbar-theme" aria-label={theme==='light'?'Switch to dark theme':'Switch to light theme'} title={theme==='light'?'Dark theme':'Light theme'} onClick={toggleTheme}>{theme==='light'?<Moon size={17}/>:<Sun size={17}/>}</button>
         </div></header>
-      {snapshotReady&&<WorkspaceEnvironment tab={tab} theme={theme}/>}
+      {snapshotReady&&!immersive&&<WorkspaceEnvironment tab={tab} theme={theme}/>}
       <main className={'page-content'+(tab==='today'?' dashboard-page':'')}>
         {!online&&snapshotReady&&<div className="workspace-offline" role="status"><NotificationIcon name="offline"/>You’re offline. Showing the last loaded workspace.</div>}
         {error&&<div className="alert" role="alert"><span>{error}</span><button onClick={()=>setError('')} aria-label="Dismiss error"><X size={17}/></button></div>}
@@ -1432,14 +1465,17 @@ export default function Page() {
             run={act} onToggle={toggle} onFocus={startFrom} onOpenResource={openTaskResource} createOpen={taskForm} setCreateOpen={setTaskForm}
             calendarOnly calendarJump={calendarJump} onOpenExam={id=>openCourse(id,undefined,undefined,'exam')}/>}
 
-          {tab==='focus'&&<section className="premium-focus au-scene" aria-labelledby="premium-focus-title">
-            <AcademicInterior/>
+          {tab==='focus'&&<section className="premium-focus" aria-label={immersive?'Immersive Focus':'Deep Work'}>
+            {immersive&&<EnvironmentArtwork scene="focus" theme={theme} compact className="immersive-focus-art" priority/>}
+            {immersive&&<header className="immersive-focus-header"><div><AulenoMark plain/><strong>{aulenoBrand.name}</strong></div>
+              <button ref={immersiveExit} type="button" className="btn secondary" onClick={()=>setFocusImmersive(false)}>Exit immersive</button>
+            </header>}
             <div className="page-heading premium-focus-heading">
-              <div><h1 id="premium-focus-title">Deep Work</h1><p>Set a focus target or track your study time.</p></div>
-              <button type="button" className="btn secondary small" aria-label="Animate focus timer" aria-pressed={focusMotion}
+              <div><span className="eyebrow">A calm space for focused learning</span><h1>Deep Work</h1><p>Set a focus target or track your study time.</p></div>
+              <div className="focus-heading-actions"><button type="button" className="btn secondary small" aria-label="Animate focus timer" aria-pressed={focusMotion}
                 onClick={()=>{const enabled=!focusMotion;setFocusMotion(enabled);window.localStorage.setItem('studyhub-focus-motion',enabled?'on':'off');}}>
                 Motion {focusMotion?'on':'off'}
-              </button>
+              </button><button ref={immersiveButton} type="button" className="btn primary small" onClick={()=>setFocusImmersive(true)}>Immersive focus</button></div>
             </div>
             <div className="focus-layout"><Card className="focus-card">
               {!active&&<div className="focus-settings">
@@ -1457,7 +1493,7 @@ export default function Page() {
                 </div>}
               {active?<FocusDial session={active} anchor={focusClock} motion={focusMotion}/>:<FocusFace
                 label={preparedFocusMode==='free'?'Stopwatch':'Focus target'}
-                time={preparedFocusMode==='free'?'00:00:00':duration(Number(preparedFocusMode)*60)} detail="Ready when you are"/>}
+                time={formatFocusDialTime(preparedFocusMode==='free'?0:Number(preparedFocusMode)*60)} detail="Ready when you are"/>}
               {active?<div className="focus-buttons"><button className="btn secondary" onClick={()=>sessionAction(active.status==='running'?'pause':'resume')} disabled={focusBusy}>{active.status==='running'?<Pause size={17}/>:<Play size={17}/>} {active.status==='running'?'Pause':'Resume'}</button><button className="btn primary" disabled={focusBusy} onClick={reviewFinish}><Square size={15}/> Finish & review</button></div>
                 :<button className="btn primary focus-start" disabled={busy||focusBusy} onClick={beginFocus}><Play size={18}/> Start focusing</button>}
               <p className="focus-tip">{active?.status==='paused'?'Paused time is excluded from your focus total.':active?'Keep this session open or return when you are ready to review it.':'Timed sessions end manually. Pause or review a session whenever you need.'}</p>
@@ -1467,7 +1503,7 @@ export default function Page() {
                 <div className="focus-stat"><span>All time</span><strong>{formatFocusDuration(totalSeconds)}</strong></div>
                 <div className="focus-stat"><span>Completed sessions</span><strong>{data.focus_stats?.completed_sessions ?? data.sessions.filter(s=>s.status==='finished'&&(s.focus_seconds||0)>0).length}</strong></div>
               </Card>
-              <Card className="focus-week-goal"><SectionTitle title="Weekly focus goal" aside={<div className="focus-goal-aside"><span>{formatFocusDuration(weekSeconds)} / {weeklyGoal}h</span><button className="icon-btn" type="button" aria-label={editingFocusGoal?'Done editing weekly goal':'Edit weekly focus goal'} aria-expanded={editingFocusGoal} onClick={()=>setEditingFocusGoal(v=>!v)}>{editingFocusGoal?<Check size={16}/>:<Pencil size={16}/>}</button></div>}/>
+              <Card className="focus-week-goal auleno-feature"><SectionTitle title="Weekly focus goal" aside={<div className="focus-goal-aside"><span>{formatFocusDuration(weekSeconds)} / {weeklyGoal}h</span><button className="icon-btn" type="button" aria-label={editingFocusGoal?'Done editing weekly goal':'Edit weekly focus goal'} aria-expanded={editingFocusGoal} onClick={()=>setEditingFocusGoal(v=>!v)}>{editingFocusGoal?<Check size={16}/>:<Pencil size={16}/>}</button></div>}/>
                 <ProgressTrack className="home-progress-track" label="Weekly focus goal progress" value={weekPct} identity="focus-weekly-goal"/>
                 <div className="focus-week-goal-footer"><span><ProgressValue value={weekPct}/> of your weekly goal</span><span>This week</span></div>
                 {editingFocusGoal&&<div className="focus-goal-editor"><label>Target <input type="number" min={1} max={80} aria-label="Weekly focus target in hours" value={weeklyGoal} onChange={e=>{const n=Math.max(1,Math.min(80,Number(e.target.value)||1));setWeeklyGoal(n);localStorage.setItem('studyhub-focus-goal',String(n));}}/> hours/week</label><small>Saved on this device.</small></div>}
@@ -1476,7 +1512,7 @@ export default function Page() {
                 {data.sessions.filter(s=>s.status==='finished'&&(s.focus_seconds||0)>0).sort((a,b)=>(b.ended_at||0)-(a.ended_at||0)).slice(0,5).map(s=><div className="session-row" key={s.id}>
                   <span><Check size={15}/></span><div className="session-main"><strong>{data.items.find(i=>i.id===s.item_id)?.title||'Focus session'}</strong><small>{data.courses.find(c=>c.id===s.course_id)?`${data.courses.find(c=>c.id===s.course_id)?.code} · ${data.courses.find(c=>c.id===s.course_id)?.title} · `:''}{new Date(s.started_at*1000).toLocaleDateString()}</small></div><b className="session-duration">{formatFocusDuration(s.focus_seconds||0)}</b>
                 </div>)}
-                {!data.sessions.some(s=>s.status==='finished'&&(s.focus_seconds||0)>0)&&<p className="muted">Your finished sessions will appear here.</p>}
+                {!data.sessions.some(s=>s.status==='finished'&&(s.focus_seconds||0)>0)&&<div className="focus-history-empty"><AulenoIllustration scene="history-empty"/><p className="muted">Your finished sessions will appear here.</p></div>}
               </Card>
             </div></div>
           </section>}

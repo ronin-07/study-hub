@@ -4,7 +4,7 @@ import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore, type 
 import { AulenoIllustration } from '@/components/auleno-art';
 import { type FocusSession, duration } from '@/lib/types';
 import {
-  type FocusClockAnchor, recoverFocusClock, focusClockDisplaySeconds, focusClockProgress,
+  type FocusClockAnchor, recoverFocusClock, focusClockDisplaySeconds, focusClockProgress, formatFocusDialTime,
 } from '@/lib/focus-timing';
 
 function monotonicNow(): number {
@@ -89,7 +89,7 @@ export const FocusDial = memo(function FocusDial({session, anchor, motion}: {
   const stopwatch = session.mode === 'free';
   const progress = focusClockProgress(clock, session.mode, wallMs, monoMs);
   const targetReached = !stopwatch && progress >= 1;
-  const time = duration(focusClockDisplaySeconds(clock, session.mode, wallMs, monoMs));
+  const time = formatFocusDialTime(focusClockDisplaySeconds(clock, session.mode, wallMs, monoMs));
   const previousTarget = useRef({sessionId:session.id, reached:targetReached});
   const [showCompletion, setShowCompletion] = useState(false);
   useEffect(() => {

@@ -43,7 +43,7 @@ test('Calendar deadline-only items open their details without duplicating planne
 });
 
 test('The active page mounts one shared workspace environment',()=>{
- assert.match(page,/snapshotReady&&<WorkspaceEnvironment tab=\{tab\} theme=\{theme\}/);
+ assert.match(page,/snapshotReady&&!immersive&&<WorkspaceEnvironment tab=\{tab\} theme=\{theme\}/);
  assert.doesNotMatch(styles,/studyhub-(twilight|mountains)/);
 });
 

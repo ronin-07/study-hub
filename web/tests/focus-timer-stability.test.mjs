@@ -109,6 +109,6 @@ test('Pausing a countdown freezes it, and resuming has no one-second jump',()=>{
 test('Header and circular Focus dial both use the same countdown function',()=>{
   const source=readFileSync(new URL('../components/focus-elapsed.tsx',import.meta.url),'utf8');
   assert.match(source,/duration\(focusClockDisplaySeconds\(clock, session\.mode, wallMs, monoMs\)\)/);
-  assert.match(source,/const time = duration\(focusClockDisplaySeconds/);
+  assert.match(source,/const time = formatFocusDialTime\(focusClockDisplaySeconds/);
   assert.match(source,/targetReached/);
 });

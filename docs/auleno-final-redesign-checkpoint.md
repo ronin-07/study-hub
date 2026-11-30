@@ -13,6 +13,7 @@
 | 2 | Persistent 54 px shared toolbar, adaptive shell, forest sidebar, one active themed page environment and shared important-block styling. TypeScript, 267 tests and Next production build passed. Native dialogs retain platform focus and Escape behavior. |
 | 3 | Home panoramic course cards, greeting, and accurate overdue labels. Study weekly feature banner and Exam Prep retain all calculations and five tabs. TypeScript, 267 tests and Next production build passed after correcting the prior overdue-only badge assertion. |
 | 4 | Tasks separates missed plans from overdue deadlines. Calendar keeps its single selected-day create action and uses contextual artwork. Resources uses library search and the real Drive/linking states. TypeScript, 267 tests and production build passed. |
-| 5–10 | Pending. |
+| 5 | Standard and immersive Focus share the existing timestamp and session state. Added the approved clock format, theme-specific environments, Escape and Windows native fullscreen with exit restoration. TypeScript, 267 tests and production build passed. Native window appearance remains a separate check. |
+| 6–10 | Pending. |
 
-Next action: add Immersive Focus and native Windows fullscreen.
+Next action: integrate the courtyard landing and shared authentication frame.
