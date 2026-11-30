@@ -1300,10 +1300,11 @@ export default function Page() {
       await api<DesktopSetup>('/api/desktop/setup',null,{method:'POST',body:{mode:'blank'},timeoutMs:15000});
       await load(true);
     }}/>;
-  if ((useFirebase&&!authReady)||(desktopBuild&&!desktopSetup&&loading)) {
-    return <AulenoStartup theme={theme} status={desktopBuild?'Opening your workspace…':'Checking sign-in…'}/>;
+  if (useFirebase&&authReady&&!user) return <WebEntry theme={theme} onToggleTheme={toggleTheme} onSignIn={signIn}/>;
+  const currentWorkspaceReady=snapshotReady&&loadedUserRef.current===(user?.uid||'local');
+  if (!authReady||(!currentWorkspaceReady&&(loading||!snapshotIssue))) {
+    return <AulenoStartup theme={theme} status="Loading your workspace…"/>;
   }
-  if (useFirebase&&!user) return <WebEntry theme={theme} onToggleTheme={toggleTheme} onSignIn={signIn}/>;
 
   return <><div inert={desktopChanging} data-immersive-focus={immersive||undefined} className={`app-shell ${theme==='dark'?'theme-dark':''}${sidebarResizing?' sidebar-is-resizing':''}`}>
     <FeedbackToasts messages={immersive?feedbackMessages.filter(message=>message.kind==='error'):feedbackMessages} dismiss={dismissFeedback}/>
@@ -1378,7 +1379,7 @@ export default function Page() {
       <main className={'page-content'+(tab==='today'?' dashboard-page':'')}>
         {!online&&snapshotReady&&<div className="workspace-offline" role="status"><NotificationIcon name="offline"/>You’re offline. Showing the last loaded workspace.</div>}
         {error&&<div className="alert" role="alert"><span>{error}</span><button onClick={()=>setError('')} aria-label="Dismiss error"><X size={17}/></button></div>}
-        {(loading||(!snapshotIssue&&(!snapshotReady||loadedUserRef.current!==(user?.uid||'local'))))?<div className="workspace-loading" role="status"><p>Loading your workspace…</p><div className="workspace-placeholders" aria-hidden="true"><span className="au-skeleton"/><span className="au-skeleton"/><span className="au-skeleton"/></div></div>:!snapshotReady?<Card className="load-error" >
+        {!currentWorkspaceReady?<Card className="load-error" >
           <AulenoIllustration scene={online ? "resource-unavailable" : "offline"}/>
           <span className="eyebrow">WORKSPACE UNAVAILABLE</span>
           <h2>{snapshotIssue?.title||'Could not load your workspace'}</h2>

@@ -7,7 +7,9 @@ test('initial auth resolution never marks the page as failed before fetching',()
  assert.match(page,/const hadSnapshot=loadedUserRef\.current===uid;/);
  assert.match(page,/if \(!hadSnapshot\) \{/);
  assert.match(page,/setLoading\(true\);/);
- assert.match(page,/loadedUserRef\.current!==\(user\?\.uid\|\|'local'\)/);
+ assert.match(page,/const currentWorkspaceReady=snapshotReady&&loadedUserRef\.current===\(user\?\.uid\|\|'local'\)/);
+ assert.match(page,/return <AulenoStartup theme=\{theme\} status="Loading your workspace…"/);
+ assert.doesNotMatch(page,/className="workspace-placeholders"/);
 });
 test('failed background refresh does not replace last valid dashboard',()=>{
  assert.match(page,/if \(hadSnapshot\) setError\(/);

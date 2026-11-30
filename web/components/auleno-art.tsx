@@ -52,19 +52,11 @@ export function WorkspaceEnvironment({ tab, theme }: { tab: string; theme: Artwo
 }
 
 
-export function AcademicInterior({ portrait = false, priority = false }: { portrait?: boolean; priority?: boolean }) {
-  return <picture className="auleno-interior" aria-hidden="true">
-    <source media="(max-width: 600px)" srcSet="/brand/backgrounds/academic-interior-compact.webp"/>
-    <img src={portrait ? '/brand/backgrounds/academic-interior-portrait.webp' : '/brand/backgrounds/academic-interior-wide.webp'}
-      alt="" loading={priority ? 'eager' : 'lazy'} decoding="async" fetchPriority={priority ? 'high' : 'auto'}/>
-  </picture>;
-}
-
 export function AulenoStartup({ theme, status }: { theme: 'light' | 'dark'; status: string }) {
   return <main className={`app-shell theme-${theme} au-scene au-splash auleno-startup`}>
-    <AcademicInterior priority/>
+    <EnvironmentArtwork scene="splash" theme={theme} compact priority className="auleno-interior"/>
     <div className="au-splash-content">
-      <AulenoMark size={112} plain/>
+      <AulenoMark size={88} plain/>
       <h1 className="au-wordmark">{aulenoBrand.name}</h1>
       <p className="au-splash-tag">{aulenoBrand.tagline}</p>
       <div className="au-loader" data-indeterminate="true" aria-hidden="true"><span className="au-loader-fill"/></div>

@@ -9,7 +9,7 @@ const page = read('app/page.tsx');
 const styles = read('app/globals.css');
 const motion = read('app/auleno-motion.css');
 
-test('workspace illustrations are local decorative vectors with separate text and actions', () => {
+test('workspace illustrations are local decorative artwork with separate text and actions', () => {
   assert.match(art, /<img[^>]+src=\{[^}]+}\s*[^>]+alt=""/);
   assert.match(card, /<AulenoIllustration scene=\{scene\}/);
   assert.match(card, /<h3>\{title\}<\/h3>/);
@@ -19,10 +19,10 @@ test('workspace illustrations are local decorative vectors with separate text an
   assert.doesNotMatch(styles, /url\(['"]\/empty-states\//);
 });
 
-test('startup uses the shared academic interior during workspace initialization', () => {
-  assert.match(art, /<AcademicInterior priority\/>/);
+test('startup stays visible through authentication and the first real workspace response', () => {
+  assert.match(art, /<EnvironmentArtwork scene="splash" theme=\{theme\} compact priority/);
   assert.match(art, /role="status">\{status\}/);
-  assert.match(page, /useFirebase&&!authReady\)\|\|\(desktopBuild&&!desktopSetup&&loading/);
+  assert.match(page, /!authReady\|\|\(!currentWorkspaceReady&&\(loading\|\|!snapshotIssue\)\)/);
 });
 
 test('startup progress honors reduced motion and cannot delay the workspace', () => {

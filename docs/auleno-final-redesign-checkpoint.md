@@ -15,6 +15,7 @@
 | 4 | Tasks separates missed plans from overdue deadlines. Calendar keeps its single selected-day create action and uses contextual artwork. Resources uses library search and the real Drive/linking states. TypeScript, 267 tests and production build passed. |
 | 5 | Standard and immersive Focus share the existing timestamp and session state. Added the approved clock format, theme-specific environments, Escape and Windows native fullscreen with exit restoration. TypeScript, 267 tests and production build passed. Native window appearance remains a separate check. |
 | 6 | Public courtyard hero with working section and sign-in actions, responsive fixed authentication framing shared with desktop welcome, and genuine local workspace choices. TypeScript, 267 tests and production build passed. Synthetic product captures follow in final verification. Public download links stay unpublished until approved releases exist. |
-| 7–10 | Pending. |
+| 7 | Theme-matched splash stays through the first account-matched workspace snapshot, with real retry on failure. Recovery uses final transparent art and the 404 is aligned with reference. Existing semantic notifications retain critical messages during Immersive Focus. TypeScript, 267 tests and production build passed. |
+| 8–10 | Pending. |
 
-Next action: complete the readiness-driven splash and recovery states.
+Next action: finish the reader chrome and verify PDF loading.
