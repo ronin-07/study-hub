@@ -268,7 +268,7 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
       </div><div className="planner-v05-agenda"><div className="planner-v05-agenda-title"><div><span>SELECTED DAY</span><h3>{selectedDayLabel}</h3></div>
         {(scheduled.length>0||due.length>0)&&<button type="button" className="btn secondary small planner-v052-day-add" onClick={()=>startCreate(selectedDay)} aria-label={`Plan task for ${selectedDayLabel}`}><Plus size={16}/> Plan task</button>}</div>
         {dayExams.length>0&&<><h4>Exams <span>{dayExams.length}</span></h4>{dayExams.map(c=><button key={c.id} className="exam-agenda-row" onClick={()=>onOpenExam?.(c.id)}><strong>{c.code} · {c.title}</strong><small>{[c.exam_time?.slice(0,5),c.exam_format,c.exam_location].filter(Boolean).join(' · ')||'Exam · time not set'}</small><ArrowRight size={16}/></button>)}</>}
-        {!scheduled.length&&!due.length&&!dayExams.length?<IllustratedEmptyState compact scene="notebook" title="Your calendar is free" detail="Nothing planned or due on this day." actionLabel="Add task" onAction={()=>startCreate(selectedDay)}/>:<>
+        {!scheduled.length&&!due.length&&!dayExams.length?<IllustratedEmptyState compact scene="empty-activities" title="Your calendar is free" detail="Nothing planned or due on this day." actionLabel="Add task" onAction={()=>startCreate(selectedDay)}/>:<>
           {scheduled.length>0&&<><h4>Planned work <span>{scheduled.length}</span></h4>{scheduled.map(i=>showRow(i,true,false,'planned'))}</>}
           {due.length>0&&<><h4>Other deadlines <span>{due.length}</span></h4>{due.map(i=>showRow(i,false,false,'due'))}</>}
         </>}
@@ -283,7 +283,7 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
         {upcomingUnscheduled.length?upcomingUnscheduled.map(i=>showRow(i,false,true,undefined,true)):<p className="planner-v05-hint">No unscheduled tasks.</p>}
       </>:<>
         <div className="planner-v05-list-heading"><h3>{mode==='today'?"Today's priorities":'Completed tasks'}</h3><span>{listed.length} {listed.length===1?'task':'tasks'}</span></div>
-        {listed.length?listed.map(i=>showRow(i,false,mode!=='completed')):<IllustratedEmptyState scene="notebook" title={mode==='completed'?'No completed tasks yet':'Your day is clear'} detail={mode==='completed'?'Finished tasks will appear here as you make progress.':'Create a study task or add a personal reminder.'} actionLabel={mode==='completed'?"View today's tasks":"Add task"} onAction={()=>mode==='completed'?setMode('today'):startCreate()}/>}
+        {listed.length?listed.map(i=>showRow(i,false,mode!=='completed')):<IllustratedEmptyState scene="empty-activities" title={mode==='completed'?'No completed tasks yet':'Your day is clear'} detail={mode==='completed'?'Finished tasks will appear here as you make progress.':'Create a study task or add a personal reminder.'} actionLabel={mode==='completed'?"View today's tasks":"Add task"} onAction={()=>mode==='completed'?setMode('today'):startCreate()}/>}
       </>}</div>}
     </Card>
     {formVisible&&<div className="planner-v05-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget&&!busy)closeForm();}}>

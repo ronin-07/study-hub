@@ -10,30 +10,30 @@ const css=read('app/globals.css');
 
 test('Home illustrations appear only for empty course/day projections, without altering live task rows',()=>{
   assert.match(page,/studyGroups\.length\?<\>/);
-  assert.match(page,/<IllustratedEmptyState compact scene="notebook" title="Your day is clear"/);
+  assert.match(page,/<IllustratedEmptyState compact scene="empty-activities" title="Your day is clear"/);
   assert.match(page,/filteredPriorities\.length\?<div className="home-priority-list"/);
-  assert.match(page,/priorityFilter==='all'\?<IllustratedEmptyState compact scene="notebook"/);
+  assert.match(page,/priorityFilter==='all'\?<IllustratedEmptyState compact scene="empty-activities"/);
   assert.match(page,/onAction=\{\(\)=>\{setTaskForm\(true\);setTab\('tasks'\);\}\}/);
 });
 
 test('Study illustrations appear only for no semester, no selected active course, or empty resource tabs',()=>{
-  assert.match(course,/!semester \? <div className="planner-empty-main"><IllustratedEmptyState scene="books"/);
+  assert.match(course,/!semester \? <div className="planner-empty-main"><IllustratedEmptyState scene="empty-courses"/);
   assert.match(course,/: !selected \? showArchived\?<div/);
   assert.match(course,/workspaceTab==='course-library'/);
-  assert.match(course,/shared\.length\?shared\.map\(resourceRow\):<IllustratedEmptyState scene="papers"/);
-  assert.match(course,/weekResources\.length\?weekResources\.map\(resourceRow\):<IllustratedEmptyState scene="papers"/);
+  assert.match(course,/shared\.length\?shared\.map\(resourceRow\):<IllustratedEmptyState scene="empty-resources"/);
+  assert.match(course,/weekResources\.length\?weekResources\.map\(resourceRow\):<IllustratedEmptyState scene="empty-resources"/);
 });
 
 test('Calendar and Tasks illustrations are conditional and only expose existing add-task flow',()=>{
-  assert.match(tasks,/!scheduled\.length&&!due\.length&&!dayExams\.length\?<IllustratedEmptyState compact scene="notebook"/);
+  assert.match(tasks,/!scheduled\.length&&!due\.length&&!dayExams\.length\?<IllustratedEmptyState compact scene="empty-activities"/);
   assert.match(tasks,/listed\.length\?listed\.map/);
-  assert.match(tasks,/:<IllustratedEmptyState scene="notebook"/);
+  assert.match(tasks,/:<IllustratedEmptyState scene="empty-activities"/);
   assert.match(tasks,/onAction=\{\(\)=>startCreate\(selectedDay\)\}/);
 });
 
 test('Resources illustration does not incorrectly describe filtered or populated index as empty',()=>{
-  assert.match(page,/!drive\.connected&&data\.resources\.length===0&&<IllustratedEmptyState compact scene="papers"/);
-  assert.match(page,/indexedVisible\.length===0&&\(driveIndex\.length===0\?<IllustratedEmptyState compact scene="papers"/);
+  assert.match(page,/!drive\.connected&&data\.resources\.length===0&&<IllustratedEmptyState compact scene="empty-resources"/);
+  assert.match(page,/indexedVisible\.length===0&&\(driveIndex\.length===0\?<IllustratedEmptyState compact scene="empty-resources"/);
 });
 
 test('course actions menu has three contextual actions, escape/outside dismiss, and accessible keyboard navigation',()=>{

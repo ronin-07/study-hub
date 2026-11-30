@@ -50,16 +50,16 @@ def run_backend(executable: Path, data: Path, *options: str, port: int):
             raise RuntimeError(f'The bundled backend exited with code {code}.')
 
 
-def check_backend(executable: Path, data: Path) -> None:
+def check_backend(executable: Path, data: Path, previous: Path | None = None) -> None:
     opener = build_opener(ProxyHandler({}))
     port = 0
     origin = 'http://tauri.localhost' if os.name == 'nt' else 'tauri://localhost'
     caller = {'Origin': origin, 'X-Study-Hub-Desktop': 'prototype-5.5a'}
 
     @contextmanager
-    def open_backend(profile, *options):
+    def open_backend(profile, *options, binary=executable):
         nonlocal port
-        with run_backend(executable, profile, *options, port=port) as (token, picker, listening):
+        with run_backend(binary, profile, *options, port=port) as (token, picker, listening):
             port = listening
             yield token, picker
 
@@ -78,7 +78,7 @@ def check_backend(executable: Path, data: Path) -> None:
                 return response.read()
             return json.load(response) if status != 204 else None
 
-    with open_backend(data) as (token, picker):
+    with open_backend(data, binary=previous or executable) as (token, picker):
         headers = {'X-Study-Hub-Session': token}
         native = {**headers, 'X-Study-Hub-Picker': picker}
         call('/snapshot', {}, status=403)
@@ -115,15 +115,19 @@ def check_backend(executable: Path, data: Path) -> None:
         call(f'/desktop/pdfs/{linked}', headers, status=404)
         call(f'/desktop/pdfs/{linked}/relink', native, method='POST', body={'path': str(moved)})
         assert call(f'/desktop/pdfs/{linked}', headers, raw=True) == edited
-        call(f'/resources/{copied}', headers, method='DELETE', status=204)
-        assert not (data / 'pdfs' / f'{copied}.pdf').exists() and moved.read_bytes() == edited
-
     with open_backend(data) as (token, _):
         headers = {'X-Study-Hub-Session': token}
         assert call('/desktop/setup', headers)['initialized']
         assert any(item['id'] == 'prototype-check' and item['done'] for item in call('/items', headers))
         assert any(entry['id'] == linked and entry['last_page'] == 3 for entry in call('/snapshot', headers)['resources'])
         assert call(f'/resources/{linked}/pdf-marks', headers)[0]['bookmarked']
+        assert call(f'/desktop/pdfs/{linked}', headers, raw=True) == edited
+        assert call(f'/desktop/pdfs/{copied}', headers, raw=True) == pdf
+        call(f'/resources/{copied}', headers, method='DELETE', status=204)
+        assert not (data / 'pdfs' / f'{copied}.pdf').exists() and moved.read_bytes() == edited
+
+    if previous:
+        print('The new bundle reopened a workspace from the previous installer. Completed tasks, linked and imported PDFs, reading position and bookmarks were retained.')
 
     with open_backend(data / 'blank-profile') as (token, _):
         headers = {'X-Study-Hub-Session': token}
@@ -205,10 +209,14 @@ def main() -> None:
     target = parser.add_mutually_exclusive_group(required=True)
     target.add_argument('--backend', type=Path)
     target.add_argument('--app', type=Path)
+    parser.add_argument('--previous-backend', type=Path, help='Seed the synthetic workspace with the previous installer’s backend.')
     args = parser.parse_args()
+    if args.previous_backend and not args.backend:
+        parser.error('--previous-backend requires --backend')
     with TemporaryDirectory(prefix='studyhub-desktop-smoke-') as directory:
         if args.backend:
-            check_backend(args.backend.resolve(strict=True), Path(directory))
+            previous = args.previous_backend.resolve(strict=True) if args.previous_backend else None
+            check_backend(args.backend.resolve(strict=True), Path(directory), previous)
         else:
             check_app(args.app.resolve(strict=True), Path(directory))
 

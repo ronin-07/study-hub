@@ -1,6 +1,6 @@
 # Auleno desktop test installers
 
-The branding preview shows product version `0.9.0-alpha.1` and uses native installer version `0.9.1`. The bundle identifier remains `app.studyhub.desktop`. Use a clean Windows or macOS installation for this preview. Upgrade and uninstall verification are part of 5.5G.
+The branding preview shows product version `0.9.0-alpha.1` and uses native installer version `0.9.1`. The bundle identifier remains `app.studyhub.desktop`. Use a disposable workspace for preview and upgrade testing. Uninstall and automatic-update verification remain part of 5.5G.
 
 Auleno includes its local backend and opens without a sign-in, Python setup,
 or terminal commands. The test installers offer a personal workspace and a
@@ -71,7 +71,7 @@ Use native Python 3.12 and Node.js 24, plus the
 [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS.
 From the repository root, install the locked desktop requirements into a
 dedicated build environment. Run the following using that environment's Python.
-Set `STUDY_HUB_DESKTOP_BETA=1` in your shell when building a beta installer.
+For a beta build, use `$env:STUDY_HUB_DESKTOP_BETA = '1'` in PowerShell or `export STUDY_HUB_DESKTOP_BETA=1` in a macOS shell. Omit the flag for a personal-workspace build.
 
 ```sh
 python -m pip install -r backend/requirements-desktop.txt
@@ -88,3 +88,7 @@ Builds are under `web/src-tauri/target/<target>/release/bundle/`. The workflow
 tests the frozen backend, including setup and local PDF storage, then runs the
 native startup and shutdown check from the installed Windows app and the signed
 macOS app bundle.
+
+To compare packaged versions in CI, use **Auleno desktop checks → Run workflow** and enter a successful earlier desktop run ID in **previous_run**. Its Windows and Apple Silicon artifacts must still be available. The workflow verifies the Windows installer over the prior installation, compares the macOS bundle identifier and reopens synthetic data seeded through the old backend. It then launches the newly packaged app.
+
+The Windows workflow produces a test NSIS installer without Authenticode signing. The Apple Silicon DMG contains an ad-hoc-signed app. Review the actual startup appearance, taskbar and Dock icons, and an upgrade with a backed-up local workspace before distribution.

@@ -1,0 +1,34 @@
+/* Shared, framework-neutral motion primitives. Use existing app readiness/timer state. */
+.au-scene {position:relative; isolation:isolate; overflow:hidden; background:var(--au-background); color:var(--au-text);}
+.au-scene::before {content:"";position:absolute;inset:0;z-index:-2;background:var(--au-scene-image) center center/cover no-repeat;opacity:.76;}
+.au-scene::after {content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 43%,rgba(247,246,242,.96) 0%,rgba(247,246,242,.78) 27%,rgba(247,246,242,.10) 68%);}
+html:not([data-study-hub-theme="light"]) .au-scene::before {opacity:.38;}
+html:not([data-study-hub-theme="light"]) .au-scene::after {background:radial-gradient(ellipse at 50% 43%,rgba(22,29,25,.98) 0%,rgba(22,29,25,.84) 29%,rgba(22,29,25,.24) 76%);}
+.au-splash {display:grid;place-items:center;min-height: min(100svh, 100%);padding:24px;text-align:center;}
+.au-splash-content {display:grid;justify-items:center;gap:12px;max-width:36rem;animation:au-enter var(--au-enter,240ms) ease-out both;}
+.au-splash-symbol {width:clamp(72px,12vw,126px);height:auto;}
+.au-wordmark {font-family:var(--au-font-heading);font-weight:650;font-size:clamp(2rem,6vw,4.2rem);line-height:1.04;letter-spacing:-.05em;margin:0;color:var(--au-primary);}
+.au-splash-tag {margin:0;color:var(--au-text);font-size:clamp(.9rem,2vw,1.3rem);}
+.au-loader {position:relative;overflow:hidden;height:4px;width:min(220px,70vw);background:var(--au-ring-track);border-radius:100px;margin-top:18px;}
+.au-loader-fill {display:block;height:100%;width:var(--au-load,0%);background:var(--au-ring-progress);border-radius:inherit;transition:width 180ms linear;}
+.au-loader[data-indeterminate="true"] .au-loader-fill {width:38%;animation:au-loader-slide 1500ms ease-in-out infinite;}
+.au-status {font-size:.875rem;color:var(--au-muted-text);margin:0;}
+.au-focus-dial {position:relative;isolation:isolate;width:min(360px,75vw);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font-variant-numeric:tabular-nums;}
+/* The pulse is an unlit flat halo, separate from progress. No blur, shadow or bright endpoint. */
+.au-focus-pulse {position:absolute;inset:-1.5%;border:1px solid var(--au-accent);border-radius:50%;opacity:.24;pointer-events:none;z-index:-1;}
+.au-focus-dial[data-running="true"][data-motion="true"] .au-focus-pulse {animation:au-breathe 6500ms ease-in-out infinite;}
+.au-focus-ring {position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none;}
+.au-ring-track,.au-ring-progress {fill:none;stroke-width:2.4;}
+.au-ring-track {stroke:var(--au-ring-track);}
+.au-ring-progress {stroke:var(--au-ring-progress);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:var(--au-ring-offset,100);transition:stroke-dashoffset 250ms linear;}
+.au-focus-inner {display:grid;justify-items:center;gap:10px;text-align:center;padding:24px;}
+.au-focus-time {font-family:var(--au-font-heading);font-size:clamp(2.6rem,7vw,5rem);line-height:1;font-weight:650;letter-spacing:-.045em;}
+.au-focus-label {font-size:.9rem;color:var(--au-muted-text);}
+.au-toast-enter {animation:au-enter 180ms ease-out both;}
+.au-skeleton {background:var(--au-surface-muted);border-radius:8px;animation:au-skeleton 1800ms ease-in-out infinite;}
+@keyframes au-enter {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes au-loader-slide {0%{transform:translateX(-105%)}100%{transform:translateX(265%)}}
+@keyframes au-breathe {0%,100%{transform:scale(1);opacity:.24}50%{transform:scale(1.025);opacity:.44}}
+@keyframes au-skeleton {0%,100%{opacity:.72}50%{opacity:1}}
+@media (max-width:600px){.au-scene::before{background-position:55% center}.au-splash{padding:18px}.au-focus-dial{width:min(310px,80vw)}}
+@media (prefers-reduced-motion:reduce){.au-splash-content,.au-focus-pulse,.au-loader-fill,.au-toast-enter,.au-skeleton{animation:none!important;transition:none!important}.au-ring-progress{transition:none!important}.au-loader[data-indeterminate="true"] .au-loader-fill{width:38%;transform:none;}}

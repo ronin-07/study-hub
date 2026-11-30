@@ -37,22 +37,21 @@ test('100% course and card milestones stay visible long enough without replay on
   assert.match(css,/progress-milestone-sparkle 2\.2s/);
 });
 
-test('Focus target glows once on a crossing, not for Stopwatch or an already-expired initial session',()=>{
-  assert.match(focus,/session\.mode !== 'free' && elapsedSeconds >= Number\(session\.mode\) \* 60/);
+test('Focus target shows one short completion message on a timed crossing',()=>{
+  assert.match(focus,/!stopwatch && progress >= 1/);
   assert.match(focus,/useRef\(\{sessionId:session\.id, reached:targetReached\}\)/);
   assert.match(focus,/if \(previous\.reached \|\| !targetReached\) return/);
-  assert.match(focus,/focus-target-celebrating/);
-  assert.match(focus,/setTimeout\(\(\) => setTargetCelebrating\(false\), 2100\)/);
-  assert.match(focus,/prefers-reduced-motion: reduce/);
-  assert.match(css,/@keyframes focus-target-halo/);
-  assert.match(css,/@keyframes focus-target-ring-glow/);
-  assert.match(css,/\.timer-dial\.focus-target-celebrating::before/);
+  assert.match(focus,/<AulenoIllustration scene="session-complete"/);
+  assert.match(focus,/setTimeout\(\(\) => setShowCompletion\(false\), 2100\)/);
+  assert.doesNotMatch(css,/focus-target-(halo|ring-glow)/);
 });
 
-test('Polish 3 keeps all motion optional and leaves timer math outside the change',()=>{
-  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
-  assert.match(css,/\.timer-dial\.focus-target-celebrating,\.timer-dial\.focus-target-celebrating::before\{animation:none!important\}/);
+test('Focus motion is optional and independent of authoritative timing',()=>{
+  const motion=readFileSync(new URL('../app/auleno-motion.css',import.meta.url),'utf8');
+  assert.match(motion,/@media \(prefers-reduced-motion:reduce\)/);
+  assert.match(motion,/\[data-running="true"\]\[data-motion="true"\] \.au-focus-pulse/);
+  assert.match(focus,/running=\{clock\.status==='running'&&!targetReached\}/);
   assert.match(css,/\.progress-motion-track\.progress-celebrating::after\{animation:none!important;display:none\}/);
-  assert.match(focus,/focusClockSeconds\(clock, wallMs, monoMs\)/);
+  assert.match(focus,/focusClockProgress\(clock, session\.mode, wallMs, monoMs\)/);
   assert.match(focus,/focusClockDisplaySeconds\(clock, session\.mode, wallMs, monoMs\)/);
 });

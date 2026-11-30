@@ -102,9 +102,9 @@ export function rekeyFocusClock(clock: FocusClockAnchor, sessionId: string): Foc
   return { ...clock, sessionId };
 }
 
-/** Countdown ring drains to zero. Stopwatch has no bounded progress. */
+/** Elapsed fraction of a timed target. Stopwatch has no bounded progress. */
 export function focusClockProgress(clock: FocusClockAnchor, mode: FocusSession['mode'], wallMs: number, monoMs: number): number {
   const milliseconds = focusClockElapsedMs(clock, wallMs, monoMs);
   if (mode === 'free') return 0; // No minute-based wraparound for open-ended sessions.
-  return Math.max(0, 1 - milliseconds / (Number(mode) * 60_000));
+  return Math.min(1, Math.max(0, milliseconds / (Number(mode) * 60_000)));
 }

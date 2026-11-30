@@ -1,9 +1,10 @@
 'use client';
 
 import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { AulenoIllustration } from '@/components/auleno-art';
 import { type FocusSession, duration } from '@/lib/types';
 import {
-  type FocusClockAnchor, recoverFocusClock, focusClockSeconds, focusClockDisplaySeconds, focusClockProgress,
+  type FocusClockAnchor, recoverFocusClock, focusClockDisplaySeconds, focusClockProgress,
 } from '@/lib/focus-timing';
 
 function monotonicNow(): number {
@@ -62,33 +63,53 @@ export const FocusElapsed = memo(function FocusElapsed({session, anchor}: {
   return <>{duration(focusClockDisplaySeconds(clock, session.mode, wallMs, monoMs))}</>;
 });
 
-export const FocusDial = memo(function FocusDial({session, anchor}: {
-  session: FocusSession; anchor: FocusClockAnchor | null;
+export function FocusFace({ time, label, detail, progress = 0, running = false, motion = false, description }: {
+  time: string; label: string; detail: string; progress?: number; running?: boolean; motion?: boolean; description?: string;
+}) {
+  return <div className="timer-dial au-focus-dial" data-running={running} data-motion={motion}
+    role={description ? 'timer' : undefined} aria-label={description}>
+    <span className="au-focus-pulse" aria-hidden="true"/>
+    <svg className="au-focus-ring" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <circle className="au-ring-track" cx="50" cy="50" r="46"/>
+      {progress > 0 && <circle className="au-ring-progress" cx="50" cy="50" r="46" pathLength="100"
+        style={{'--au-ring-offset': 100 * (1 - progress)} as CSSProperties}/>}
+    </svg>
+    <div className="au-focus-inner">
+      <span className="au-focus-label">{label}</span>
+      <strong className="au-focus-time">{time}</strong>
+      <span className="au-focus-label">{detail}</span>
+    </div>
+  </div>;
+}
+
+export const FocusDial = memo(function FocusDial({session, anchor, motion}: {
+  session: FocusSession; anchor: FocusClockAnchor | null; motion: boolean;
 }) {
   const {clock, wallMs, monoMs} = useClockSample(session, anchor);
-  const elapsedSeconds = focusClockSeconds(clock, wallMs, monoMs);
-  const displaySeconds = focusClockDisplaySeconds(clock, session.mode, wallMs, monoMs);
-  const targetReached = session.mode !== 'free' && elapsedSeconds >= Number(session.mode) * 60;
-  // Track crossings, not renders: a session already at its target must not celebrate on mount.
+  const stopwatch = session.mode === 'free';
+  const progress = focusClockProgress(clock, session.mode, wallMs, monoMs);
+  const targetReached = !stopwatch && progress >= 1;
+  const time = duration(focusClockDisplaySeconds(clock, session.mode, wallMs, monoMs));
   const previousTarget = useRef({sessionId:session.id, reached:targetReached});
-  const [targetCelebrating, setTargetCelebrating] = useState(false);
+  const [showCompletion, setShowCompletion] = useState(false);
   useEffect(() => {
     const previous = previousTarget.current;
     previousTarget.current = {sessionId:session.id, reached:targetReached};
-    if (previous.sessionId !== session.id) {setTargetCelebrating(false);return;}
+    if (previous.sessionId !== session.id) {setShowCompletion(false);return;}
     if (previous.reached || !targetReached) return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    setTargetCelebrating(true);
-    const timeout = window.setTimeout(() => setTargetCelebrating(false), 2100);
+    setShowCompletion(true);
+    const timeout = window.setTimeout(() => setShowCompletion(false), 2100);
     return () => window.clearTimeout(timeout);
   }, [session.id, targetReached]);
-  const stopwatch = session.mode === 'free';
-  const progress = stopwatch ? 0 : focusClockProgress(clock, session.mode, wallMs, monoMs);
-  const style = stopwatch ? undefined : {'--focus-progress': `${(progress * 100).toFixed(2)}%`} as CSSProperties;
-  return <div className={'timer-dial '+(stopwatch?'focus-dial-stopwatch':'focus-dial-progress')+(clock.status==='running'?' is-running':'')+(targetCelebrating?' focus-target-celebrating':'')} style={style}
-    role="timer" aria-label={`Focus timer ${clock.status}, ${duration(displaySeconds)} ${session.mode === 'free' ? 'elapsed' : 'remaining'}`} >
-    <span className="dial-label">{clock.status==='paused'?'PAUSED':targetReached?'TARGET REACHED':'FOCUSING'}</span>
-    <strong>{duration(displaySeconds)}</strong>
-    <span className="dial-sub">{session.mode==='free'?'Elapsed time':targetReached?'Target reached · finish when ready':'Time remaining'}</span>
-  </div>;
+
+  return <>
+    <FocusFace time={time}
+      label={clock.status === 'paused' ? 'Paused' : targetReached ? 'Target reached' : 'Focus session'}
+      detail={stopwatch ? 'Elapsed time' : targetReached ? 'Finish when you’re ready' : 'Time remaining'}
+      progress={progress} running={clock.status==='running'&&!targetReached} motion={motion}
+      description={`Focus timer ${clock.status}, ${time} ${stopwatch?'elapsed':'remaining'}`}/>
+    {showCompletion && <div className="focus-target-note" role="status">
+      <AulenoIllustration scene="session-complete"/><span>Focus target reached</span>
+    </div>}
+  </>;
 });

@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
+import { X } from 'lucide-react';
+import { NotificationIcon, type NotificationIconName } from '@/components/notification-icon';
 import { aulenoBrand } from '@/lib/brand';
 import { appendFeedback, feedbackDismissDelay } from '@/lib/feedback-queue';
 
@@ -10,6 +11,7 @@ export type FeedbackMessage = {
   title: string;
   detail?: string;
   kind?: 'success' | 'error' | 'info';
+  icon?: NotificationIconName;
   action?: FeedbackAction;
 };
 type Toast = FeedbackMessage & { id: number };
@@ -49,9 +51,8 @@ export function FeedbackToasts({ messages, dismiss }: { messages: Toast[]; dismi
   return <div className="study-feedback-stack" aria-label={`${aulenoBrand.name} notifications`}>
     {messages.map(message => {
       const kind = message.kind ?? 'info';
-      const Icon = kind === 'success' ? CheckCircle2 : kind === 'error' ? AlertCircle : Info;
-      return <div key={message.id} className={`study-feedback-toast is-${kind}`} role={kind === 'error' ? 'alert' : 'status'}>
-        <Icon className="study-feedback-icon" size={19} aria-hidden="true" />
+      return <div key={message.id} className={`study-feedback-toast au-toast-enter is-${kind}`} role={kind === 'error' ? 'alert' : 'status'}>
+        <span className="study-feedback-icon"><NotificationIcon name={message.icon ?? kind}/></span>
         <div className="study-feedback-body"><strong>{message.title}</strong>{message.detail && <span>{message.detail}</span>}
           {message.action && <button className="study-feedback-action" type="button" onClick={() => { dismiss(message.id); void message.action?.onClick(); }}>{message.action.label}</button>}
         </div>

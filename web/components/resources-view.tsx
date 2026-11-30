@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { BookOpen, Check, ChevronDown, Circle, ExternalLink, FileText, Trash2 } from 'lucide-react';
 import { Card, EmptyState, FormRow, SectionTitle } from '@/components/common';
+import { AulenoIllustration } from '@/components/auleno-art';
 import { IllustratedEmptyState } from '@/components/illustrated-empty-state';
 import { WorkspaceActionsMenu } from '@/components/task-actions-menu';
 import { isExamResource, resourcePdfId } from '@/lib/resource-links';
@@ -58,9 +59,9 @@ export function ResourceLibrary({ courses, resources, personalId, selection, onF
       </div>
     </div>
     {shownFiles.length === 0 && (filter
-      ? <EmptyState icon={<FileText size={20}/>} title="No PDFs in this location" detail="Show all PDFs to see your other files."
+      ? <EmptyState icon={<AulenoIllustration scene="no-results"/>} title="No PDFs in this location" detail="Show all PDFs to see your other files."
           action={<button type="button" className="btn secondary small" onClick={() => onFilter('')}>Show all PDFs</button>}/>
-      : onAdd ? <IllustratedEmptyState compact scene="papers" title="No PDFs added yet" detail="Link a file in place or import a copy into your workspace."
+      : onAdd ? <IllustratedEmptyState compact scene="empty-resources" title="No PDFs added yet" detail="Link a file in place or import a copy into your workspace."
           actionLabel="Add PDFs" onAction={onAdd} disabled={busy}/> : <p className="muted">PDFs you link to a course appear here.</p>)}
     {shownFiles.map(resource => {
       const course = courses.find(entry => entry.id === resource.course_id);

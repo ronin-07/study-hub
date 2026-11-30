@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { FolderInput, LoaderCircle } from 'lucide-react';
 import { Card, SectionTitle } from '@/components/common';
-import { AulenoIllustration } from '@/components/auleno-art';
+import { AcademicInterior, AulenoIllustration } from '@/components/auleno-art';
 import { aulenoBrand } from '@/lib/brand';
 import type { DesktopSetup, DesktopWorkspace } from '@/lib/desktop';
 
@@ -21,7 +21,7 @@ export function DesktopWelcome({ theme, onSetup, onSample }: {
     finally { setPending(null); }
   };
 
-  return <main className={`app-shell theme-${theme} desktop-welcome`}>
+  return <main className={`app-shell theme-${theme} desktop-welcome premium-entry is-welcome`}>
     <Card className="desktop-welcome-card">
       <AulenoIllustration scene="welcome"/>
       <h1>Welcome to {aulenoBrand.name}</h1>
@@ -36,6 +36,7 @@ export function DesktopWelcome({ theme, onSetup, onSample }: {
         </button>}
       </div>
     </Card>
+    <AcademicInterior portrait/>
   </main>;
 }
 

@@ -17,9 +17,9 @@ test('open-ended stopwatch never cycles its ring progress at 60 seconds or an ho
   }
   const paused=pauseFocusClock(clock,71_000,61_100);
   assert.equal(focusClockDisplaySeconds(paused,'free',999_000,999_000),61);
-  assert.match(dial,/focus-dial-stopwatch/);
-  assert.match(dial,/stopwatch \? 0 : focusClockProgress/);
-  assert.match(css,/\.timer-dial\.focus-dial-stopwatch::before/);
+  assert.match(dial,/const stopwatch = session\.mode === 'free'/);
+  assert.match(dial,/progress > 0 && <circle/);
+  assert.doesNotMatch(css,/focus-stopwatch-ambient/);
   assert.match(css,/prefers-reduced-motion:reduce/);
 });
 
