@@ -273,8 +273,7 @@
 .dashboard-home{--home-panel:#1a1b30;--home-plate:#20213a;--home-border:#343454;--home-text:#f5f3ff;--home-muted:#b6b1d0;--home-accent:#c4a4ff;position:relative;color:var(--home-text);}
 .app-shell:not(.theme-dark) .dashboard-home{--home-panel:#f9f7ff;--home-plate:#f1ecff;--home-border:#ddd5f3;--home-text:#302747;--home-muted:#68647d;--home-accent:#7258c0;}
 .dashboard-intro{min-height:145px;padding-top:7px;margin-bottom:4px;max-width:780px;}
-.dashboard-intro .eyebrow{color:#c7a9ff;letter-spacing:.12em;margin-bottom:11px;}
-.app-shell:not(.theme-dark) .dashboard-intro .eyebrow{color:#c7b1f8;}
+.dashboard-intro .eyebrow{letter-spacing:.12em;margin-bottom:11px;}
 .dashboard-intro h1{font-size:clamp(1.9rem,3.1vw,2.6rem);line-height:1.18;color:#fff;letter-spacing:-.056em;margin-bottom:11px;overflow-wrap:anywhere;}
 .dashboard-intro h1 span{font-size:.74em;letter-spacing:0;}
 
@@ -343,7 +342,6 @@
 .home-row-action{width:30px;height:30px;flex-shrink:0;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--teal);display:grid;place-items:center;}
 .home-row-action:hover,.home-subtle-button:hover{background:var(--soft);border-color:var(--teal)}
 .home-list-empty{display:flex;align-items:center;gap:9px;padding:20px 8px;font-size:.76rem;color:var(--home-muted);line-height:1.5;}
-.home-list-footer{margin:12px 0 0 auto!important;}
 .home-widget-heading{display:flex;align-items:center;gap:9px;margin-bottom:15px;}
 .home-widget-heading h2{margin:0;flex:1;min-width:0;}
 .home-widget-stat{font-size:.73rem;white-space:nowrap;color:#eee9ff;font-weight:780;}
@@ -410,7 +408,6 @@
 
 .app-shell:not(.theme-dark) .home-panel-link{color:#6843b9;}
 .app-shell:not(.theme-dark) .home-focus-note,.app-shell:not(.theme-dark) .home-course-empty p{color:#726a84;}
-.app-shell:not(.theme-dark) .home-priority-info small,.app-shell:not(.theme-dark) .home-deadline-info small{color:#746e88;}
 .app-shell:not(.theme-dark) .home-course-empty{border-color:#c5b0e5;}
 .app-shell:not(.theme-dark) .home-mini-btn{color:#58429a;}
 @media(max-width:1380px){.home-layout{grid-template-columns:minmax(0,1.6fr) minmax(280px,.9fr);gap:16px;}.home-stat{grid-template-columns:38px 1fr;padding:12px 9px;column-gap:6px;}.home-stat-icon{width:37px;height:37px;}.home-course-tile{padding:13px;}.home-course-heading{flex-wrap:wrap;}.home-course-title{flex:1 1 95px;}}
