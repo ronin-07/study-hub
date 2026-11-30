@@ -1,5 +1,116 @@
 # Auleno Stage C design fidelity
 
+## Final fidelity iteration checkpoint
+
+Starting point `ad0b2a0` on `feat/auleno-design-fidelity`. Captured this build in Chromium in both themes before source edits and rendered the Stage C HTML/CSS at equivalent scale. Stage C reader measurements at 1920 CSS px are a 54 px filename header, 48 px toolstrip, 216 px thumbnail rail, and 32 px status bar. The approved standard Focus dial measures 340 px. The final gallery includes captures, measured bounding boxes, computed styles, and viewport evidence.
+
+- [x] Actual baseline and Stage C comparison
+- [x] Reader chrome, canvas, and reading controls
+- [x] Shared geometry, Home, Study, Tasks, and Calendar
+- [x] Focus, Resources, entry, and supporting states
+- [x] Final builds, regression checks, capture coverage, and visual review
+- [x] Review archive and completion ledger
+
+Implementation commit `d651858` records the visual changes on the existing branch. The documentation commit follows it. The comparison archive stays outside the source repository. It includes 448 PNGs, four comparison boards, and a gallery with expandable desktop, support, laptop, and mobile sections. The archive passed CRC verification. Chromium opened the gallery at 390 px and followed a link to a full-resolution PNG.
+
+### Measured visual results
+
+| Landmark in CSS pixels | Stage C | Before | After |
+| --- | ---: | ---: | ---: |
+| Home priority row height | 49 | 53 | 46 |
+| Home seven-day calendar cell height | 59 | 78 | 62 |
+| Study navigator width | 234 | 282 | 233 |
+| First Exam Prep paper top | 727 | 965 | 766 |
+| Standard Focus dial width | 340 | 313 | 340 |
+| Standard Focus digits | 70 | 58 | 70 |
+| Resources linking panel height | 337 | 435 | 366 |
+| Reader filename header height | 54 | 68 | 54 |
+| Reader thumbnail rail width | 216 | 104 | 216 |
+| Reader Fit page frame width | 1,394 | 1,647 | 1,395 |
+
+At 1920 × 1080 CSS pixels and 100% zoom, all six paper cards and the pagination controls fit. Home retains visible date metadata and the seven-day panel. Both reader themes show the complete third page of the handoff's actual lecture PDF with the thumbnails open. A visual pass found a cut-off page and a sliver of the next page. The final Fit page spacing and alignment address both. The 390 px review also found the landing grid could stretch to 475 px. The corrected grid stays within the viewport, and the authentication error retains the same artwork.
+
+### Remaining visual differences and verification limits
+
+- The first Exam Prep paper starts 39 px below Stage C with the full search, sorting, filters, and link controls. The Resources linking panel remains 29 px taller. Home counts activities that were actually planned for today and reports missed plans separately. Its real course titles and progress content can produce taller cards than the prototype.
+- The reader retains PDF tabs, the Study panel, bookmarks and notes, split, and mini reading. Captures use actual PDF.js rendering. The approved illustrative paper does not exercise browser scrolling, selectable text or annotations.
+- The gallery flags unavailable columns. In particular, the baseline had no distraction-free reading mode, Stage C has no equivalent at every laptop or application state, and implemented Focus completion uses the existing **Finish & review** flow. Localized document errors and full startup recovery are represented by real application states.
+- Live Google sign-in and Drive writes remain manual Preview checks. A macOS host and a Windows MSVC linker were unavailable locally. Native Windows and macOS installer builds, OS window behavior, and installer upgrades are pending for these commits. The previous branch tip's Actions runs cover the baseline.
+
+### Final iteration verification
+
+| Check | Observed result |
+| --- | --- |
+| Web lint and type check | Passed with `tsc --noEmit` |
+| Web unit tests | 269 passed, zero failed |
+| Backend unit tests | 195 passed using isolated SQLite storage |
+| Web production build | Passed with synthetic Firebase settings |
+| Windows and macOS shared frontend | `desktop:export` passed and included the PDF.js worker, font files, and brand assets |
+| Desktop export smoke | Passed in Chromium with the real local sidecar and simulated native picker/window calls. Verified Focus continuity, pause and reduced motion, local linking, PDF outline/search/zoom, split, and mini reading |
+| Responsive and visual comparison | Passed all 48 final Chromium layout checks at 390, 1366, 1920 and 2560 CSS px across six main pages in both themes. Captured full-scroll Landing separately. Workspace evidence includes before and after, 114 measured reference states, computed font and box details, and 26 explicitly absent gallery columns |
+| Web entry and delayed startup | Passed in both themes. Landing previews loaded, mobile authentication errors retained the artwork, and workspace splash remained in place through a delayed first authenticated response |
+| Workflow regressions | Synthetic Home/Tasks/Calendar counts agreed, scheduler did not change the due date, and bulk Drive selections survived filtering. Both themes passed Cancel/Retry, PDF search, duplicate-opening protection, distraction-free keyboard controls, an actual PDF annotation link with a restored reading position, and mobile access to Drive's **Confirm link** above the fixed navigation |
+
+During verification, one concurrent build overwrote the generated web bundle while Chromium was serving it. Sequential builds and fresh browser runs passed. The first isolated hyperlink check opened the fallback browser viewer by default. Switching to PDF.js reproduced the default browser's existing toggle behavior and verified the hyperlink and restored reading position in both themes.
+
+### Scope and changed files
+
+| Area | Files | Correction |
+| --- | --- | --- |
+| Shared styles and entry | `web/app/auleno-fidelity.css`, `web/app/auleno-final.css`, `web/components/desktop-settings.tsx` | More consistent statistic typography and layout density, stronger mobile navigation clearance, a stable login illustration, and desktop Welcome selection cards |
+| Home and marketing | 12 `web/public/brand/final/preview-*.webp` images, plus the shared styles | Compact dashboard and course cards, readable priorities and deadline metadata, single-column courses on mobile, and new marketing previews from the real app with synthetic data |
+| Study and Exam Prep | `web/components/course-planner.tsx`, `web/components/exam-prep.tsx`, plus the shared styles | Narrower semester navigator, wrapped names, contextual counts, and more compact revision, paper controls and pagination |
+| Tasks and Calendar | `web/components/tasks-planner.tsx`, plus the shared styles | Actual submission deadline context, independent selected-day planning counts, compact semantic calendar markers, and an expandable unscheduled drawer |
+| Focus and Resources | Shared styles | Larger matte dial and figures, localized Immersive Focus shading, compact controls, smaller Drive and linking surfaces, and better grid filename wrapping |
+| PDF viewer | `web/components/pdf-reader.tsx`, `web/components/pdf-reader.css`, `web/components/pdf-thumbnails.tsx`, `web/components/pdf-workspace.tsx`, plus the shared styles | Grouped page and fit controls, a search row with keyboard access, a 216 px thumbnail rail, closer Fit page framing, and a reversible distraction-free mode |
+
+### Final iteration PowerShell commands
+
+Run from the repository root in an isolated shell. Build the desktop export before the web production build because both build commands write to Next's generated working directory. Use an isolated Python environment with the backend requirements already installed.
+
+```powershell
+git switch feat/auleno-design-fidelity
+git log --oneline ad0b2a0..HEAD
+git diff --check ad0b2a0..HEAD
+npm --prefix web ci --no-audit --no-fund
+npm --prefix web run lint
+npm --prefix web test
+npm --prefix web run desktop:export
+
+$env:NEXT_PUBLIC_STUDY_HUB_AUTH_MODE = 'firebase'
+$env:NEXT_PUBLIC_FIREBASE_API_KEY = 'auleno-fixture-key'
+$env:NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN = 'test.invalid'
+$env:NEXT_PUBLIC_FIREBASE_PROJECT_ID = 'auleno-fixture'
+$env:NEXT_PUBLIC_FIREBASE_APP_ID = '1:123:web:fixture'
+$env:NEXT_PUBLIC_API_URL = '/'
+npm --prefix web run build
+
+$testDataDir = Join-Path ([System.IO.Path]::GetTempPath()) ('auleno-test-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $testDataDir | Out-Null
+$env:STUDY_HUB_AUTH_MODE = 'local'
+$env:STORAGE_BACKEND = 'sqlite'
+$env:SQLITE_PATH = Join-Path $testDataDir 'workspace.sqlite3'
+Push-Location backend
+python -m pip install -r requirements.txt -r requirements-dev.txt
+python -m pytest -q --basetemp (Join-Path $testDataDir 'pytest')
+Pop-Location
+```
+
+Use the [desktop build instructions](desktop-install.md#build-from-source) on Windows or macOS for a native installer. The existing **Auleno desktop checks** workflow can be run manually after explicit push approval since this branch is outside its push filter.
+
+### Final iteration manual Preview checks
+
+- At 100% browser zoom, compare the light and dark screenshots for each principal page. At 390 px, scroll to the final Focus action and Resources link confirmation. Check long course and file names and return to the same screen after switching themes.
+- Sign in with an isolated account and test a slow first workspace response. Check that the branded splash remains visible until the workspace is ready. Test an authentication error at mobile width and confirm the artwork does not jump.
+- In Study, check separate coursework and exam progress. In Exam Prep, use Search, sort and filters with six or more papers, open questions and a solution, open Attempts, and confirm the revision-collapse choice persists.
+- Confirm Tasks, Home and Calendar agree on planned today, missed plans, upcoming deadlines and overdue deadlines. Move a planned item that has a separate submission deadline and confirm the submission deadline stays fixed.
+- Open the handoff's lecture PDF on page three. Use Fit page, toggle the thumbnail rail, switch to Fit width, use Ctrl/Cmd+F and Escape, and enter and exit distraction-free mode. Check actual hyperlinks and page colors, then compare split and mini modes and verify a second open focuses the existing document.
+- On an installed Windows and macOS build, check native window actions, operating-system reduced motion, local file selection, title-bar/fullscreen behavior and an upgrade over a disposable existing workspace. The browser export does not exercise those native operations.
+
+### Rollback
+
+To inspect the starting application in a separate local checkout, use `git worktree add --detach ../auleno-before-final-fidelity ad0b2a0`. When rolling back the correction on a shared branch, use `git revert` for the final-iteration commits in reverse order. No configuration or data rollback is required. The production configuration matrix below applies to this iteration with no changes to any listed surface.
+
 Local branch `feat/auleno-design-fidelity` starts at the merged redesign in `f2ddd4a`. The authoritative references are the approved Stage C screens and the unified prototype in `Auleno_Final_Design_Handoff`. Six implementation screenshots were available with the request.
 
 ## Checkpoint
