@@ -70,5 +70,5 @@ test('Study typography stays aligned to v0.5.1 scale and mobile actions cannot o
   assert.match(css, /@media\(max-width:1180px\)/);
   assert.match(css, /\.planner-activity-actions\{grid-column:2/);
   assert.match(css, /@media\(max-width:650px\)/);
-  assert.match(css, /\.app-shell:not\(\.theme-dark\) \.planner-activity-reference/);
+  assert.match(css, /\.app-shell \.planner-activity-reference/);
 });

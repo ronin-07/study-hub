@@ -155,7 +155,7 @@ export function DesktopLibrary({ courses, resources, destination, busy, canDrop,
     {status && <p className="desktop-library-feedback muted" role="status">{status}</p>}
     {error && <p className="desktop-library-feedback exam-attempt-error" role="alert">{error}</p>}
     <ResourceLibrary courses={libraryCourses} resources={resources} personalId={desktopLibraryId} selection={filter}
-      onFilter={setFilter} onOpen={onOpen} onRemove={setRemoving} busy={blocked}/>
+      onFilter={setFilter} onOpen={onOpen} onRemove={setRemoving} onAdd={open?undefined:()=>setOpen(true)} busy={blocked}/>
     {removing && <ResourceRemovalDialog resource={removing} user={null} busy={busy} run={run} onClose={() => setRemoving(null)}/>}
   </ResourcesView>;
 }

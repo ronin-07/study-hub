@@ -28,6 +28,7 @@ import { applyPdfMark, maxPdfPage, maxPdfTabBytes, maxPdfTabs, normalizePdfZoom,
 import type { PdfPageMark } from '@/lib/types';
 import { ProfileName } from '@/components/profile-name';
 import { AulenoMark } from '@/components/auleno-mark';
+import { AulenoIllustration, AulenoLandscape, AulenoStartup } from '@/components/auleno-art';
 import { aulenoBrand } from '@/lib/brand';
 import { upcomingExams, examCountdown } from '@/lib/exam-prep';
 import { CoursePlanner } from '@/components/course-planner';
@@ -42,7 +43,7 @@ import {
   resumeFocusClock, focusClockSeconds, rekeyFocusClock, type FocusClockAnchor,
 } from '@/lib/focus-timing';
 import { TasksPlanner } from '@/components/tasks-planner';
-import { PhotoEmptyState } from '@/components/photo-empty-state';
+import { IllustratedEmptyState } from '@/components/illustrated-empty-state';
 import { CourseActionsMenu } from '@/components/course-actions-menu';
 import { FeedbackToasts, useFeedbackToasts, type FeedbackMessage } from '@/components/feedback-toasts';
 import { COMPLETION_HOLD_MS, COMPLETION_EXIT_MS, presentCompletingItems, type CompletionPhase } from '@/lib/task-completion-presentation';
@@ -81,6 +82,18 @@ function dateText(d: string|null|undefined) { return d ? formatDate(d) : '—'; 
 export default function Page() {
   const [user,setUser] = useState<User|null>(null);
   const [authReady,setAuthReady] = useState(!useFirebase);
+  const [online,setOnline] = useState(true);
+  useEffect(()=>{
+    if(desktopBuild)return;
+    const update=()=>setOnline(navigator.onLine);
+    update();
+    window.addEventListener('online',update);
+    window.addEventListener('offline',update);
+    return ()=>{
+      window.removeEventListener('online',update);
+      window.removeEventListener('offline',update);
+    };
+  },[]);
   const [signInPending,setSignInPending] = useState(false);
   const [signInError,setSignInError] = useState(false);
   const [tab,setTab] = useState<Tab>('today');
@@ -1252,11 +1265,9 @@ export default function Page() {
       await api<DesktopSetup>('/api/desktop/setup',null,{method:'POST',body:{mode:'blank'},timeoutMs:15000});
       await load(true);
     }}/>;
-  if ((useFirebase&&!authReady)||(desktopBuild&&!desktopSetup&&loading)) return <main className={`app-shell ${theme==='dark'?'theme-dark':''} auleno-entry`}>
-    <div className="auleno-startup"><AulenoMark size={34}/><strong>{aulenoBrand.name}</strong><p>{aulenoBrand.tagline}</p>
-      <div role="status"><LoaderCircle size={16} className="spin" aria-hidden="true"/> {desktopBuild?'Opening your workspace…':'Checking sign-in…'}</div>
-    </div>
-  </main>;
+  if ((useFirebase&&!authReady)||(desktopBuild&&!desktopSetup&&loading)) {
+    return <AulenoStartup theme={theme} status={desktopBuild?'Opening your workspace…':'Checking sign-in…'}/>;
+  }
   if (useFirebase&&!user) return <main className={`app-shell ${theme==='dark'?'theme-dark':''} auleno-entry`}><Card className="login-card">
     <AulenoMark size={27}/><h1>{aulenoBrand.name}</h1><p>{aulenoBrand.tagline}</p>
     <button type="button" className="btn primary" disabled={signInPending} onClick={async()=>{
@@ -1292,6 +1303,7 @@ export default function Page() {
       {!sidebarCollapsed&&<div className="sidebar-resize-handle" role="separator" aria-label="Resize sidebar" aria-orientation="vertical" aria-valuemin={205} aria-valuemax={340} aria-valuenow={sidebarWidth??252} aria-valuetext={sidebarWidth===null?"Default width":`${sidebarWidth} pixels`} tabIndex={0} title="Drag to resize sidebar · double-click to reset" onPointerDown={onSidebarPointerDown} onPointerMove={onSidebarPointerMove} onPointerUp={onSidebarPointerEnd} onPointerCancel={onSidebarPointerEnd} onLostPointerCapture={()=>{sidebarDragRef.current=null;setSidebarResizing(false);}} onKeyDown={onSidebarResizeKey} onDoubleClick={()=>saveSidebarWidth(null)}/>}
     </aside>
     <div className="main-area">
+      {tab==='today'&&<div className="home-landscape"><AulenoLandscape/></div>}
       <header className={'topbar'+(tab==='today'?' dashboard-topbar':'')}><div className="mobile-topbar-brand"><AulenoMark size={19} plain/><span className="mobile-brand-wordmark">{aulenoBrand.name}</span></div><div className="breadcrumb"><Sparkles size={16} aria-hidden="true"/> {aulenoBrand.name.toUpperCase()} <span>/</span> <strong>{pageNames[tab]}</strong></div><div className="topbar-right">
           <span className="topbar-datetime"><span className="topbar-date-section"><CalendarDays size={15} aria-hidden="true"/>{dateLabel}</span><span className="topbar-datetime-divider" aria-hidden="true"/><span title="Your local time (24-hour clock)" aria-label={`Local time ${timeLabel}`}><Clock3 size={15} aria-hidden="true"/><time dateTime={clockReady?new Date(now*1000).toISOString():undefined}>{timeLabel}</time></span></span>
           <div className="topbar-focus-wrap" ref={quickFocusRef}>
@@ -1339,9 +1351,10 @@ export default function Page() {
           <button className="topbar-theme" aria-label={theme==='light'?'Switch to dark theme':'Switch to light theme'} title={theme==='light'?'Dark theme':'Light theme'} onClick={toggleTheme}>{theme==='light'?<Moon size={17}/>:<Sun size={17}/>}</button>
         </div></header>
       <main className={'page-content'+(tab==='today'?' dashboard-page':'')}>
+        {!online&&snapshotReady&&<div className="workspace-offline" role="status">You’re offline. Showing the last loaded workspace.</div>}
         {error&&<div className="alert" role="alert"><span>{error}</span><button onClick={()=>setError('')} aria-label="Dismiss error"><X size={17}/></button></div>}
-        {(loading||(!snapshotIssue&&(!snapshotReady||loadedUserRef.current!==(user?.uid||'local'))))?<div className="loading-state" role="status"><LoaderCircle className="spin"/> Securely loading your workspace…</div>:!snapshotReady?<Card className="load-error" >
-          <div className="load-error-icon"><AlertTriangle size={24}/></div>
+        {(loading||(!snapshotIssue&&(!snapshotReady||loadedUserRef.current!==(user?.uid||'local'))))?<div className="workspace-loading" role="status"><p>Loading your workspace…</p><div className="workspace-placeholders" aria-hidden="true"><span/><span/><span/></div></div>:!snapshotReady?<Card className="load-error" >
+          <AulenoIllustration scene="interrupted"/>
           <span className="eyebrow">WORKSPACE UNAVAILABLE</span>
           <h2>{snapshotIssue?.title||'Could not load your workspace'}</h2>
           <p className="muted">{snapshotIssue?.description||'Your data has not loaded. Retrying is safe; your existing records will not be deleted.'}</p>
@@ -1364,14 +1377,14 @@ export default function Page() {
                   <div className="home-panel-heading"><div className="home-heading-icon"><BookOpen size={21}/></div><div><h2 id="home-courses-title">Today’s study courses</h2></div><span className="home-count-pill">{studyGroups.length} {studyGroups.length===1?'course':'courses'}</span></div>
                   {studyGroups.length?<>
                     <div className={`home-course-grid course-count-${Math.min(studyGroups.length,3)}`} ref={courseScrollerRef} onScroll={syncCourseScroll} role="region" aria-label="Today’s study course cards" tabIndex={0}>
-                      {studyGroups.map((group,index)=>{
+                      {studyGroups.map(group=>{
                         const weekLabel=group.weekNumbers.length===1?`Week ${group.weekNumbers[0]}`:group.weekNumbers.length?`Weeks ${group.weekNumbers.join(', ')}`:'Course tasks';
                         const doneCount=visibleCourseDoneCount(group.doneCount,group.activityCount,group.tasks,completingIds,completedItemIds);
                         const progress=group.activityCount?Math.round(100*doneCount/group.activityCount):0;
                         const todayCount=group.todayCount;
                         const primaryWeek=group.weekNumbers.length===1?group.weekNumbers[0]:null;
                         const weekTopic=primaryWeek!=null?data.weeks.find(w=>w.course_id===group.course.id&&w.number===primaryWeek)?.title:null;
-                        return <div key={group.course.id} className={'home-course-tile tile-'+(index%4)}>
+                        return <div key={group.course.id} className="home-course-tile">
                           <div className="home-course-heading"><div className="home-course-icon"><BookOpen size={24}/></div><div className="home-course-title"><h3>{group.course.code} · {group.course.title}</h3><span>{weekLabel}</span></div>{group.overdueCount>0&&<span className="home-overdue-pill">{group.overdueCount} overdue</span>}</div>
                           <div className="home-course-overview">
                             {weekTopic&&<p className="home-course-topic" title={weekTopic}>{weekTopic}</p>}
@@ -1383,11 +1396,11 @@ export default function Page() {
                       })}
                     </div>
                     {studyGroups.length>3&&<div className="home-course-pagination" aria-label="Browse courses"><span>{Math.min(courseScrollIndex+1,studyGroups.length)}–{Math.min(courseScrollIndex+visibleCourseCards,studyGroups.length)} of {studyGroups.length} courses</span><div><button type="button" aria-label="Previous course cards" onClick={()=>scrollCourses(-1)} disabled={courseScrollIndex===0}><ArrowLeft size={16}/></button><button type="button" aria-label="Next course cards" onClick={()=>scrollCourses(1)} disabled={!canScrollNextCourse}><ArrowRight size={16}/></button></div></div>}
-                  </>:<PhotoEmptyState compact scene="home" title="Your day is clear" detail={selectedCourse?'No course work scheduled today. Plan a new activity when you’re ready.':'No study tasks planned for today.'} actionLabel="Add task" onAction={()=>{setTaskForm(true);setTab('tasks');}} secondaryLabel="Open calendar" onSecondary={()=>openCalendarDate(today)}/>}
+                  </>:<IllustratedEmptyState compact scene="notebook" title="Your day is clear" detail={selectedCourse?'No course work scheduled today. Plan a new activity when you’re ready.':'No study tasks planned for today.'} actionLabel="Add task" onAction={()=>{setTaskForm(true);setTab('tasks');}} secondaryLabel="Open calendar" onSecondary={()=>openCalendarDate(today)}/>}
                 </section>
                 <section className="home-panel home-priorities" aria-labelledby="home-priorities-title">
                   <div className="home-panel-heading"><div className="home-heading-icon"><CheckCircle2 size={21}/></div><div><h2 id="home-priorities-title">Today’s priorities</h2></div><div className="home-priority-filters" aria-label="Filter priorities">{(['all','course','personal'] as const).map(filter=><button key={filter} onClick={()=>setPriorityFilter(filter)} className={priorityFilter===filter?'active':''} aria-pressed={priorityFilter===filter}>{filter==='all'?'All':filter==='course'?'Course':'Personal'}</button>)}</div></div>
-                  {filteredPriorities.length?<div className="home-priority-list">{filteredPriorities.slice(0,6).map(i=><div key={i.id} className={'home-priority-row task-completion-row'+(isOverdue(i,today)?' overdue':'')+(completingIds.has(i.id)?' is-completing':'')+(exitingIds.has(i.id)?' is-exiting':'')}><input type="checkbox" aria-label={`Complete ${i.title}`} disabled={busy||pendingItems.has(i.id)||completingIds.has(i.id)} className="task-completion-check" checked={i.done||completingIds.has(i.id)} onChange={()=>toggle(i)}/><button type="button" className="home-priority-info" aria-label={`Open ${i.title}`} onClick={()=>openDeadlineDestination(i)}><strong>{i.title}</strong><small>{i.course_id?(data.courses.find(c=>c.id===i.course_id)?.code||'Course'):'Personal'}{i.week_number?` · Week ${i.week_number}`:''}{activityReference(i)?` · ${activityReference(i)}`:''}{i.due_date&&i.due_date<today?` · Due ${dateText(i.due_date)}`:i.planned_date&&i.planned_date<today?` · Planned ${dateText(i.planned_date)}`:''}</small></button>{isOverdue(i,today)&&<span className="home-priority-tag overdue">Overdue</span>}{activityResources(i,data.resources).length>0&&<button className="home-row-action" aria-label={`Open resource for ${i.title}`} disabled={busy} onClick={()=>openTaskResource(i)} title="Open linked resource"><BookOpen size={16}/></button>}<button className="home-row-action" aria-label={`Focus on ${i.title}`} disabled={busy} onClick={()=>startFrom(i)} title="Focus on task"><Play size={15}/></button></div>)}</div>:completedPriorities.length?<div className="home-list-empty"><CheckCircle2 size={19}/> All priorities completed!</div>:studyGroups.length&&priorityFilter==='all'?<PhotoEmptyState compact scene="home" title="All caught up" detail="No priorities scheduled for today." actionLabel="Add task" onAction={()=>{setTaskForm(true);setTab('tasks');}}/>:<div className="home-list-empty"><CheckCircle2 size={19}/> {priorityFilter==='all'?'No priorities for today.':`No ${priorityFilter} priorities for today.`}</div>}
+                  {filteredPriorities.length?<div className="home-priority-list">{filteredPriorities.slice(0,6).map(i=><div key={i.id} className={'home-priority-row task-completion-row'+(isOverdue(i,today)?' overdue':'')+(completingIds.has(i.id)?' is-completing':'')+(exitingIds.has(i.id)?' is-exiting':'')}><input type="checkbox" aria-label={`Complete ${i.title}`} disabled={busy||pendingItems.has(i.id)||completingIds.has(i.id)} className="task-completion-check" checked={i.done||completingIds.has(i.id)} onChange={()=>toggle(i)}/><button type="button" className="home-priority-info" aria-label={`Open ${i.title}`} onClick={()=>openDeadlineDestination(i)}><strong>{i.title}</strong><small>{i.course_id?(data.courses.find(c=>c.id===i.course_id)?.code||'Course'):'Personal'}{i.week_number?` · Week ${i.week_number}`:''}{activityReference(i)?` · ${activityReference(i)}`:''}{i.due_date&&i.due_date<today?` · Due ${dateText(i.due_date)}`:i.planned_date&&i.planned_date<today?` · Planned ${dateText(i.planned_date)}`:''}</small></button>{isOverdue(i,today)&&<span className="home-priority-tag overdue">Overdue</span>}{activityResources(i,data.resources).length>0&&<button className="home-row-action" aria-label={`Open resource for ${i.title}`} disabled={busy} onClick={()=>openTaskResource(i)} title="Open linked resource"><BookOpen size={16}/></button>}<button className="home-row-action" aria-label={`Focus on ${i.title}`} disabled={busy} onClick={()=>startFrom(i)} title="Focus on task"><Play size={15}/></button></div>)}</div>:completedPriorities.length?<div className="home-list-empty"><CheckCircle2 size={19}/> All priorities completed!</div>:studyGroups.length&&priorityFilter==='all'?<IllustratedEmptyState compact scene="notebook" title="All caught up" detail="No priorities scheduled for today." actionLabel="Add task" onAction={()=>{setTaskForm(true);setTab('tasks');}}/>:<div className="home-list-empty"><CheckCircle2 size={19}/> {priorityFilter==='all'?'No priorities for today.':`No ${priorityFilter} priorities for today.`}</div>}
                   {filteredPriorities.length>6&&<button className="home-panel-link home-list-footer" onClick={()=>navigate('tasks')}>View {filteredPriorities.length-6} more tasks <ArrowRight size={14}/></button>}
                   {completedPriorities.length>0&&<details className="home-completed-priorities" key={today+'-'+priorityFilter}>
                     <summary><ChevronDown size={16}/><CheckCircle2 size={17}/> Completed today ({completedPriorities.length})</summary>
@@ -1476,7 +1489,7 @@ export default function Page() {
           {tab==='library'&&!desktopBuild&&<ResourcesView>
             <div className="resources-layout">
               <div className="stack resources-list-column">
-                {driveStatusState==='ready'&&!drive.connected&&data.resources.length===0&&<PhotoEmptyState compact scene="resources" title="No resources yet" detail="Link slides, books, and notes from your courses." actionLabel="Open Study" onAction={()=>navigate('courses')}/>}
+                {driveStatusState==='ready'&&!drive.connected&&data.resources.length===0&&<IllustratedEmptyState compact scene="papers" title="No resources yet" detail="Link slides, books, and notes from your courses." actionLabel="Open Study" onAction={()=>navigate('courses')}/>}
                 <Card className="resources-source-card">
                   <div className="resources-source-header"><div><strong><Cloud size={17}/> Google Drive source</strong><small>{sourceFolder?`Goodnotes backup · ${sourceFolder.name}`:'Choose your Goodnotes backup folder'}</small></div>
                     {driveStatusState==='ready'&&<Badge tone={drive.connected?'good':'muted'}>{drive.connected?'Connected':'Not connected'}</Badge>}
@@ -1537,7 +1550,8 @@ export default function Page() {
                       <button className="icon-btn" title={`Preview ${f.name}`} aria-label={`Preview ${f.name}`} onClick={()=>previewPdf(f.id,f.name)}><BookOpen size={16}/></button>
                     </div>)}
                   </div>
-                  {indexedVisible.length===0&&(driveIndex.length===0?<PhotoEmptyState compact scene="resources" title="No backup PDFs yet" detail="Scan your Goodnotes folder to discover PDF files." actionLabel="Scan folder" onAction={()=>void scanBackup()}/>:<EmptyState icon={<FileText size={23}/>} title="No matching files" detail="Try another search or filter."/>)}
+                  {indexedVisible.length===0&&(driveIndex.length===0?<IllustratedEmptyState compact scene="papers" title="No backup PDFs yet" detail="Scan your Goodnotes folder to discover PDF files." actionLabel="Scan folder" onAction={()=>void scanBackup()}/>:<EmptyState icon={<Search size={21}/>} title="No matching files" detail="Try another search or filter."
+                    action={<button type="button" className="btn secondary small" onClick={()=>{setIndexSearch('');setIndexFilter('all');setVisibleCount(30);}}>Clear search and filters</button>}/>)}
                   {indexedVisible.length>visibleCount&&<button className="btn secondary full" onClick={()=>setVisibleCount(n=>n+30)}>Show more ({indexedVisible.length-visibleCount} remaining)</button>}
                 </Card>}
               </div>

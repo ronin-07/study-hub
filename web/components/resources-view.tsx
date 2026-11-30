@@ -2,7 +2,8 @@
 
 import type { ReactNode } from 'react';
 import { BookOpen, Check, ChevronDown, Circle, ExternalLink, FileText, Trash2 } from 'lucide-react';
-import { Card, FormRow, SectionTitle } from '@/components/common';
+import { Card, EmptyState, FormRow, SectionTitle } from '@/components/common';
+import { IllustratedEmptyState } from '@/components/illustrated-empty-state';
 import { WorkspaceActionsMenu } from '@/components/task-actions-menu';
 import { isExamResource, resourcePdfId } from '@/lib/resource-links';
 import type { Course, Resource } from '@/lib/types';
@@ -14,7 +15,7 @@ export function ResourcesView({ action, children, dropping }: { action?: ReactNo
   </div>;
 }
 
-export function ResourceLibrary({ courses, resources, personalId, selection, onFilter, onOpen, onRemove, busy }: {
+export function ResourceLibrary({ courses, resources, personalId, selection, onFilter, onOpen, onRemove, onAdd, busy }: {
   courses: Course[];
   resources: Resource[];
   personalId?: string;
@@ -22,6 +23,7 @@ export function ResourceLibrary({ courses, resources, personalId, selection, onF
   onFilter: (value: string) => void;
   onOpen: (resource: Resource) => void;
   onRemove?: (resource: Resource) => void;
+  onAdd?: () => void;
   busy?: boolean;
 }) {
   const files = resources.filter(resource => resourcePdfId(resource) || /\.pdf(?:[?#]|$)/i.test(resource.url ?? ''))
@@ -55,7 +57,11 @@ export function ResourceLibrary({ courses, resources, personalId, selection, onF
           }))}/>}
       </div>
     </div>
-    {shownFiles.length === 0 && <p className="muted">{filter ? 'No PDFs in this location yet.' : 'Add PDFs to start reading.'}</p>}
+    {shownFiles.length === 0 && (filter
+      ? <EmptyState icon={<FileText size={20}/>} title="No PDFs in this location" detail="Show all PDFs to see your other files."
+          action={<button type="button" className="btn secondary small" onClick={() => onFilter('')}>Show all PDFs</button>}/>
+      : onAdd ? <IllustratedEmptyState compact scene="papers" title="No PDFs added yet" detail="Link a file in place or import a copy into your workspace."
+          actionLabel="Add PDFs" onAction={onAdd} disabled={busy}/> : <p className="muted">PDFs you link to a course appear here.</p>)}
     {shownFiles.map(resource => {
       const course = courses.find(entry => entry.id === resource.course_id);
       const location = resource.course_id === personalId ? 'My PDFs' : [
