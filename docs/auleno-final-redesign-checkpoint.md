@@ -1,0 +1,15 @@
+# Auleno final redesign checkpoint
+
+- Baseline: merged main at d8b86c2. Local working branch: feat/auleno-final-redesign.
+- Approved input: Auleno_Final_Design_Handoff.zip. Master handoff and checklist govern scope, active placement and manifest govern art, unified prototype governs layout. The referenced package is kept outside the repository.
+- Baseline verification: TypeScript and Next production build passed. Frontend suite passed 267 tests. The desktop Python environment lacked pytest, so the locked API and development dependencies were installed into an isolated verification environment. All 195 backend tests passed.
+- Data boundary: preserve account flows, workspace data, storage keys, Drive, PDF.js, native app identifiers and version. Work locally. No push or deployment authorized.
+- Previously queued work remains in scope: keep the web splash visible through initial workspace loading and hide Windows native chrome in explicit fullscreen.
+
+| Phase | Implementation and evidence |
+| --- | --- |
+| 0 | Confirmed the previous premium redesign was merged. Reviewed approved light and dark boards and loaded the standalone prototype in Chromium. |
+| 1 | Integrated final theme roles, canonical marks/packaging icons, coordinated day and night artwork, and optimized transparent illustrations. Existing signed font packages retained. Phase typecheck, 267 frontend tests and Next production build passed. Scene wiring and rendered font checks follow in the relevant phases. |
+| 2–10 | Pending. |
+
+Next action: integrate the shared shell and its page-specific environments.

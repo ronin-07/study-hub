@@ -1,0 +1,23 @@
+/* Shared final design rules. Theme selection and font sources stay in the existing application. */
+.app-shell :is(.btn,.icon-btn),
+.pdf-workspace :is(.btn,.icon-btn) {
+  border-radius:var(--au-control-radius);
+}
+.app-shell .btn.primary {
+  background:var(--au-action);
+  border-color:var(--au-action);
+  color:var(--au-action-text);
+}
+.app-shell .btn.primary:hover:not(:disabled) {
+  background:color-mix(in srgb,var(--au-action) 85%,var(--au-action-text));
+  color:var(--au-action-text);
+}
+.app-shell .btn.secondary {
+  background:var(--paper);
+  border-color:var(--line);
+  color:var(--text);
+}
+.app-shell .card {border-radius:var(--au-card-radius,var(--au-radius))}
+.app-shell :is(.topbar-datetime,.home-stat strong,.exam-progress-panel strong,.timer-dial strong) {
+  font-variant-numeric:tabular-nums;
+}
