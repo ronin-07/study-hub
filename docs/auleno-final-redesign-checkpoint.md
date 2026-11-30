@@ -17,6 +17,7 @@
 | 6 | Public courtyard hero with working section and sign-in actions, responsive fixed authentication framing shared with desktop welcome, and genuine local workspace choices. TypeScript, 267 tests and production build passed. Synthetic product captures follow in final verification. Public download links stay unpublished until approved releases exist. |
 | 7 | Theme-matched splash stays through the first account-matched workspace snapshot, with real retry on failure. Recovery uses final transparent art and the 404 is aligned with reference. Existing semantic notifications retain critical messages during Immersive Focus. TypeScript, 267 tests and production build passed. |
 | 8 | Reader chrome uses the approved row heights and status footer. Web can download the already opened PDF. PDF.js, request gates and the existing dock/split/zoom features were preserved. TypeScript, 267 tests and production build passed. |
-| 9–10 | Pending. |
+| 9 | Final frontend 268/268, backend 195/195, web production and desktop static builds passed. Chromium covered web startup, six workspace views, Study tabs, Focus immersion, PDF, and captured both themes. Rebuilt Windows sidecar passed continuity with prior local bundle. Windows native build blocked at missing MSVC linker. macOS target unavailable locally. |
+| 10 | Local handoff complete. Scope tracker, acceptance evidence, production matrix, testing commands and manual Preview/native checklist recorded. No remote action authorized or executed. |
 
-Next action: run platform builds and the live browser acceptance suite.
+Next action after authorization: run hosted Windows and macOS installer checks and an isolated Vercel Preview. Follow the exact release gates in auleno-final-redesign.md.
