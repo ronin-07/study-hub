@@ -307,3 +307,46 @@ html:not([data-study-hub-theme="light"]) .auleno-startup.au-scene::after {
   font-size:.72rem; font-variant-numeric:tabular-nums;
 }
 @media(max-width:900px) {.pdfjs-download span {display:none}}
+
+/* Keep the landscape continuous with the sidebar and use the sage interaction color. */
+.app-shell .sidebar {
+  background:#20372b;
+}
+.app-shell .sidebar::before {
+  inset:auto 0 0; width:100%; height:clamp(230px,58vh,540px); z-index:-1;
+  background:url('/brand/final/sidebar-landscape.svg') center bottom / 100% auto no-repeat;
+  mask-image:linear-gradient(to bottom,transparent 4%,#000 52%);
+}
+.app-shell .sidebar.is-collapsed::before {background-size:auto 100%}
+.app-shell .dashboard-intro .eyebrow {color:#e4ebdf}
+.app-shell .workspace-toolbar .topbar-theme:hover {border-color:var(--au-focus)}
+.app-shell .workspace-toolbar .topbar-theme:focus-visible {outline-color:var(--au-focus)!important}
+
+.public-product-preview {
+  min-width:0; margin:0; padding:0; background:var(--paper); border:1px solid var(--line);
+  border-radius:var(--au-panel-radius); overflow:hidden; box-shadow:var(--soft-shadow);
+}
+.product-preview-pages {display:flex; flex-wrap:wrap; gap:4px; padding:7px}
+.product-preview-pages .btn {flex:1 0 auto; padding:5px 9px}
+.product-preview-pages .btn[aria-pressed="true"] {background:var(--soft); border-color:var(--au-focus)}
+.public-product-preview img {display:block; width:100%; height:auto; aspect-ratio:1000/562; object-fit:cover; object-position:top}
+.public-product-preview figcaption {font-size:.72rem; color:var(--muted); padding:7px 10px}
+
+.task-list-search {max-width:240px; margin-inline-start:auto}
+@media(max-width:620px) {.task-list-search {max-width:none; margin:0}}
+
+.app-shell :is(.public-entry-nav,.auth-top) .entry-theme {
+  color:var(--teal); background:var(--paper); border-color:var(--line);
+}
+.app-shell :is(.public-entry-nav,.auth-top) .entry-theme:hover {
+  background:var(--soft); border-color:var(--au-focus);
+}
+.app-shell .planner-v052-dot.planned {background:var(--au-info)}
+.app-shell .planner-v052-dot.due {background:var(--au-warning)}
+.app-shell .planner-v052-dot.overdue {background:var(--au-error)}
+.app-shell .planner-v05-day-markers .planned {
+  color:var(--au-info); background:color-mix(in srgb,var(--au-info) 15%,var(--paper));
+}
+.app-shell .planner-v05-day-markers .due {
+  color:var(--status-warning); background:var(--status-warning-bg);
+}

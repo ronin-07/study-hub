@@ -3,11 +3,17 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {
   startFocusClock, recoverFocusClock, focusClockSeconds, focusClockDisplaySeconds, pauseFocusClock,
-  resumeFocusClock, rekeyFocusClock, focusClockProgress,
+  resumeFocusClock, rekeyFocusClock, focusClockProgress, formatFocusDialTime,
 } from '../lib/focus-timing.ts';
 
 const serverRunning = {id:'server-1',started_at:1000,status:'running',accumulated_pause_seconds:0,
   pause_started_at:null,ended_at:null,focus_seconds:null,mode:'25'};
+
+test('Focus dial shows hours only when the time reaches an hour',()=>{
+  assert.equal(formatFocusDialTime(0),'00:00');
+  assert.equal(formatFocusDialTime(3599),'59:59');
+  assert.equal(formatFocusDialTime(3600),'01:00:00');
+});
 
 test('Start does not skip the first second regardless of wall-clock phase',()=>{
   const clock=startFocusClock('pending-1',1000_960,20_000);

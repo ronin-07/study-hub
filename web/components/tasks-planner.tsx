@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from 'react';
 import type { User } from 'firebase/auth';
-import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, CalendarDays, CalendarPlus, GripVertical, LoaderCircle, Plus, Repeat2, Timer, Trash2, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, CalendarDays, CalendarPlus, GripVertical, LoaderCircle, Plus, Repeat2, Search, Timer, Trash2, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import {activityResources} from '@/lib/resource-links';
 import type { FeedbackMessage } from '@/components/feedback-toasts';
@@ -52,8 +52,11 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
   const [selectedDay,setSelectedDay]=useState(today);
   const [month,setMonth]=useState(()=>{const d=asDate(today);return {year:d.getFullYear(),index:d.getMonth()};});
   const [selectedCourse,setSelectedCourse]=useState('all');
+  const [query,setQuery]=useState('');
   const [draft,setDraft]=useState<Draft>(()=>blank(today));
   const [editing,setEditing]=useState<Item|null>(null);
+  const taskDialogRef=useRef<HTMLDialogElement>(null);
+  const taskDialogReturnFocus=useRef<HTMLElement|null>(null);
   const [hoverDay,setHoverDay]=useState('');
   const [draggedTaskId,setDraggedTaskId]=useState<string|null>(null);
   const [dragNotice,setDragNotice]=useState('');
@@ -81,14 +84,17 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
       dueThisWeek:deadlines.filter(i=>i.due_date&&i.due_date<=weekEnd).length,
     };
   },[open,today]);
+  const search=query.trim().toLocaleLowerCase();
+  const matches=useMemo(()=>search?filtered.filter(item=>item.title.toLocaleLowerCase().includes(search)):filtered,[filtered,search]);
   const listed=useMemo(()=>{
-    if(mode==='completed')return filtered.filter(i=>i.done).sort((a,b)=>(b.planned_date||'').localeCompare(a.planned_date||''));
-    return mode==='today'?todayPriorities(filtered,today):[];
-  },[mode,filtered,today]);
+    if(mode==='completed')return matches.filter(i=>i.done).sort((a,b)=>(b.planned_date||'').localeCompare(a.planned_date||''));
+    return mode==='today'?todayPriorities(matches,today):[];
+  },[mode,matches,today]);
   const {scheduled:upcomingPlanned,unscheduled:upcomingUnscheduled}=useMemo(
-    ()=>mode==='upcoming'?upcomingSections(filtered,today):{scheduled:[],unscheduled:[]},
-    [mode,filtered,today],
+    ()=>mode==='upcoming'?upcomingSections(matches,today):{scheduled:[],unscheduled:[]},
+    [mode,matches,today],
   );
+  const searchEmpty=!!search&&(mode==='upcoming'?!upcomingPlanned.length&&!upcomingUnscheduled.length:!listed.length);
   const monthCells=useMemo(()=>isCalendar?monthDays(month.year,month.index):[],[isCalendar,month.year,month.index]);
   const monthLabel=useMemo(()=>isCalendar?monthFormatter.format(new Date(month.year,month.index,1)):'',[isCalendar,month.year,month.index]);
   const selectedDayLabel=useMemo(()=>isCalendar?fullDateFormatter.format(asDate(selectedDay)):'',[isCalendar,selectedDay]);
@@ -122,7 +128,7 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
     setMonth({year:d.getFullYear(),index:d.getMonth()});
   };
   const gotoToday=()=>{setSelectedDay(today);const d=asDate(today);setMonth({year:d.getFullYear(),index:d.getMonth()});};
-  const openEdit=(item:Item)=>{setCreateOpen(false);setEditing(item);setDraft({title:item.title,course_id:item.course_id||'',kind:item.kind,week_number:item.week_number?String(item.week_number):'',planned_date:item.planned_date||'',due_date:item.due_date||'',priority:item.priority,repeat:item.repeat||'none',notes:item.notes||'',submitted:item.submitted});};
+  const openEdit=(item:Item)=>{taskDialogReturnFocus.current=document.activeElement as HTMLElement|null;setCreateOpen(false);setEditing(item);setDraft({title:item.title,course_id:item.course_id||'',kind:item.kind,week_number:item.week_number?String(item.week_number):'',planned_date:item.planned_date||'',due_date:item.due_date||'',priority:item.priority,repeat:item.repeat||'none',notes:item.notes||'',submitted:item.submitted});};
   // Deep links from Home continue working when this component mounts after a tab change.
   useEffect(()=>{
     if(!calendarOnly||!calendarJump?.date)return;
@@ -131,12 +137,19 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
   useEffect(()=>{
     if(!taskJump)return;
     const target=items.find(i=>i.id===taskJump.id);
-    if(target){setMode(initialTaskMode);setSelectedCourse(target.course_id||'personal');setHighlightedTask(target.id);}
+    if(target){setQuery('');setMode(initialTaskMode);setSelectedCourse(target.course_id||'personal');setHighlightedTask(target.id);}
     onTaskJumpHandled?.();
   },[taskJump?.token]);
   useEffect(()=>{if(highlightedTask)highlightedRef.current?.scrollIntoView({behavior:'smooth',block:'center'});},[highlightedTask,mode,selectedCourse]);
-  const startCreate=(date?:string)=>{setEditing(null);setDraft(blank(date||today));setCreateOpen(true);};
-  const closeForm=()=>{setEditing(null);setCreateOpen(false);};
+  const startCreate=(date?:string)=>{taskDialogReturnFocus.current=document.activeElement as HTMLElement|null;setEditing(null);setDraft(blank(date||today));setCreateOpen(true);};
+  const closeForm=()=>{
+    taskDialogRef.current?.close();
+    const previous=taskDialogReturnFocus.current;
+    taskDialogReturnFocus.current=null;
+    if(previous?.isConnected)previous.focus();
+    setEditing(null);
+    setCreateOpen(false);
+  };
   const save=async(e:FormEvent)=>{
     e.preventDefault();
     if(!draft.title.trim())return;
@@ -184,7 +197,6 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
   const formDateInvalid=Boolean(draft.planned_date&&draft.due_date&&draft.planned_date>draft.due_date);
   const draggedTask=draggedTaskId?items.find(i=>i.id===draggedTaskId):null;
   const formVisible=createOpen||editing!==null;
-  const taskDialogRef=useRef<HTMLDialogElement>(null);
   useEffect(()=>{
     if(!formVisible)return;
     const dialog=taskDialogRef.current;
@@ -249,6 +261,7 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
     <Card className="planner-v05-shell">
       <div className="planner-v05-toolbar">
         {!calendarOnly&&<div className="segmented">{(['today','upcoming','completed'] as const).map(m=><button key={m} className={mode===m?'selected':''} onClick={()=>setMode(m)}>{m==='today'?'Today':m==='upcoming'?'Upcoming':'Completed'}</button>)}</div>}
+        {!calendarOnly&&<label className="resources-search task-list-search"><Search size={15} aria-hidden="true"/><input type="search" aria-label="Search tasks" placeholder="Search tasks" value={query} onChange={event=>setQuery(event.target.value)}/></label>}
         <label className="planner-v05-filter"><span>Show</span><select value={selectedCourse} onChange={e=>setSelectedCourse(e.target.value)}><option value="all">All tasks</option><option value="personal">Personal only</option>{availableCourses.map(c=><option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}</select></label>
       </div>
       {isCalendar?<div className="planner-v052-calendar-workspace">
@@ -285,7 +298,9 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
       <section className="planner-v052-unscheduled" aria-label="Unscheduled tasks">
         <button type="button" className="planner-v05-inbox-toggle" aria-expanded={showInbox} aria-controls="planner-v052-unscheduled-list" onClick={()=>setShowInbox(!showInbox)}>{showInbox?'Hide':'Show'} unscheduled tasks ({inbox.length})</button>
         {showInbox&&<div id="planner-v052-unscheduled-list" className="planner-v05-inbox">{inbox.length?inbox.map(i=>showRow(i,true,true,undefined,true)):<IllustratedEmptyState compact scene="calendar-unscheduled" title="Your inbox is clear" detail="Unscheduled activities appear here." actionLabel="Add task" onAction={()=>startCreate()}/>}</div>}
-      </section></div>:<div className="planner-v05-list">{mode==='upcoming'?<>
+      </section></div>:<div className="planner-v05-list">{searchEmpty
+      ?<IllustratedEmptyState compact scene="empty-search" title="No matching tasks" detail="Search for a different title or clear the search." actionLabel="Clear search" onAction={()=>setQuery('')}/>
+      :mode==='upcoming'?<>
         <div className="planner-v05-list-heading"><h3>Upcoming</h3><span>{upcomingPlanned.length} scheduled</span></div>
         {upcomingPlanned.length?upcomingPlanned.map(i=>showRow(i,false,true)):<p className="planner-v05-hint">No upcoming planned work.</p>}
         <div className="planner-v05-list-heading planner-v052-subsection"><h3>Unscheduled</h3><span>{upcomingUnscheduled.length} tasks</span></div>
@@ -296,7 +311,12 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
       </>}</div>}
     </Card>
     {formVisible&&<dialog ref={taskDialogRef} className="planner-v05-dialog dialog" aria-label={editing?'Edit task':'Create task'}
-      onCancel={event=>{event.preventDefault();if(!busy)closeForm();}}>
+      onCancel={event=>{event.preventDefault();if(!busy)closeForm();}}
+      onPointerDown={event=>{
+        if(busy||event.target!==event.currentTarget)return;
+        const rect=event.currentTarget.getBoundingClientRect();
+        if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)closeForm();
+      }}>
         <div className="planner-v05-dialoghead"><div><h2>{editing?'Edit task':'New task'}</h2></div><button className="icon-btn" disabled={busy} onClick={closeForm} aria-label="Close"><X size={18}/></button></div>
         <form onSubmit={e=>void save(e)} className="planner-v05-form"><FormRow label="Task title"><input required autoFocus value={draft.title} onChange={e=>setDraft(p=>({...p,title:e.target.value}))} placeholder="What needs to be done?"/></FormRow>
           {!editing&&<FormRow label="Belongs to"><select value={draft.course_id} onChange={e=>setDraft(p=>({...p,course_id:e.target.value,kind:e.target.value?'revision':'personal',week_number:'',repeat:'none'}))}><option value="">Personal task</option>{availableCourses.map(c=><option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}</select></FormRow>}

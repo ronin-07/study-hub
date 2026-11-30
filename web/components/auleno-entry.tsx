@@ -39,6 +39,7 @@ const features=[
   { title:'Plan with clarity', description:'See your plans, deadlines, and exams together on the study calendar.', icon:CalendarDays },
   { title:'Focus with purpose', description:'Time a study session and track your progress toward a weekly focus goal.', icon:Timer },
 ];
+const previewPages=['Home','Study','Tasks','Calendar','Focus','Resources'] as const;
 
 export function WebEntry({ theme, onToggleTheme, onSignIn }: {
   theme: Theme; onToggleTheme: () => void; onSignIn: () => Promise<void>;
@@ -46,6 +47,7 @@ export function WebEntry({ theme, onToggleTheme, onSignIn }: {
   const [login, setLogin] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
+  const [previewPage, setPreviewPage] = useState<(typeof previewPages)[number]>('Home');
   const mainHeading = useRef<HTMLHeadingElement>(null);
   const navigated = useRef(false);
 
@@ -99,6 +101,15 @@ export function WebEntry({ theme, onToggleTheme, onSignIn }: {
           <a className="btn secondary" href="#features">Explore the workspace</a>
         </div>
       </div>
+      <figure className="public-product-preview">
+        <div className="product-preview-pages" role="group" aria-label="Preview workspace pages">
+          {previewPages.map(page=><button key={page} type="button" className="btn secondary small" aria-pressed={page===previewPage}
+            onClick={()=>setPreviewPage(page)}>{page}</button>)}
+        </div>
+        <img src={`/brand/final/preview-${previewPage.toLowerCase()}-${theme}.webp`} width={1000} height={562}
+          alt={`Auleno ${previewPage} with example study data`} decoding="async"/>
+        <figcaption>Example workspace</figcaption>
+      </figure>
     </section>
     <section id="features" className="public-entry-features" aria-label="Features">
       {features.map(({title,description,icon:Icon})=><article key={title}>
