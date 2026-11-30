@@ -12,7 +12,11 @@
   font:750 1.12rem var(--au-font-heading);
 }
 .premium-entry-brand {position:absolute; inset:clamp(20px,4vw,55px) clamp(24px,6vw,108px) auto}
-.premium-entry-brand .icon-btn {margin-inline-start:auto; min-width:38px; min-height:38px}
+.premium-entry-brand .icon-btn {
+  margin-inline-start:auto; min-width:38px; min-height:38px;
+  color:var(--teal); background:var(--paper); border-color:var(--line);
+}
+.premium-entry-brand .icon-btn:hover {background:var(--soft); border-color:var(--teal); color:var(--teal)}
 .premium-entry-content {display:grid; justify-items:start; gap:20px; padding-block:60px 30px}
 .premium-entry h1 {margin:0; color:var(--text); font-size:clamp(2.3rem,4.3vw,4.6rem); max-width:12ch}
 .premium-entry p {max-width:40ch; margin:0; color:var(--muted); font-size:clamp(.86rem,1.35vw,1.08rem)}
@@ -25,6 +29,7 @@
 .auleno-interior {display:block; position:relative; min-width:0; overflow:hidden; background:var(--au-accent-soft)}
 .auleno-interior img {display:block; width:100%; height:100%; position:absolute; inset:0; object-fit:cover}
 .premium-entry > .auleno-interior {width:100%; height:100%; min-height:220px}
+.premium-entry > .auleno-interior img {object-position:100% center}
 .premium-entry.theme-dark > .auleno-interior img {filter:brightness(.58) saturate(.84)}
 .premium-entry > .auleno-interior::after {
   content:""; position:absolute; inset:0; pointer-events:none;
@@ -68,7 +73,12 @@ html:not([data-study-hub-theme="light"]) .premium-not-found .brand-symbol-plain 
 .premium-not-found > .auleno-illustration {width:clamp(100px,20vw,180px)}
 .premium-not-found h1,.premium-not-found p {margin:0}
 .premium-not-found p {color:var(--muted)}
-.premium-not-found .btn {margin-top:4px;text-decoration:none}
+.premium-not-found .btn {
+  margin-top:4px; text-decoration:none; color:var(--au-on-primary);
+  background:var(--au-primary); border-color:var(--line); box-shadow:none;
+}
+.premium-not-found .btn:hover {background:color-mix(in srgb,var(--au-primary) 93%,var(--paper))}
+.premium-not-found .btn:focus-visible {outline-color:var(--au-focus)!important}
 
 .app-shell .study-feedback-toast {
   --feedback-accent:var(--au-info); background:var(--paper); color:var(--text); border-color:var(--line);
