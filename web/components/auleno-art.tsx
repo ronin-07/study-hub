@@ -3,9 +3,24 @@ import { aulenoBrand } from '@/lib/brand';
 
 export type AulenoScene = 'welcome' | 'empty-courses' | 'empty-activities' | 'empty-resources' |
   'empty-exam-prep' | 'empty-notes' | 'no-results' | 'not-found' | 'offline' | 'sync-paused' |
-  'resource-unavailable' | 'pdf-unavailable' | 'session-complete';
+  'resource-unavailable' | 'pdf-unavailable' | 'session-complete' | 'calendar-empty' |
+  'calendar-unscheduled' | 'empty-drive' | 'empty-library' | 'empty-search' |
+  'tasks-empty' | 'tasks-complete' | 'history-empty';
+
+const finalIllustrations: Partial<Record<AulenoScene, string>> = {
+  'not-found': 'not-found', offline: 'offline', 'sync-paused': 'recovery',
+  'resource-unavailable': 'recovery', 'pdf-unavailable': 'document',
+  'session-complete': 'session-complete', 'calendar-empty': 'calendar-empty',
+  'calendar-unscheduled': 'calendar-unscheduled', 'empty-drive': 'empty-drive',
+  'empty-library': 'empty-library', 'empty-search': 'empty-search',
+  'tasks-empty': 'tasks-empty', 'tasks-complete': 'tasks-complete', 'history-empty': 'history-empty',
+};
 
 export function AulenoIllustration({ scene }: { scene: AulenoScene }) {
+  const artwork = finalIllustrations[scene];
+  if (artwork) return <span className="auleno-illustration" aria-hidden="true">
+    <img src={`/brand/final/${artwork}.webp`} width={160} height={108} alt="" loading="lazy" decoding="async"/>
+  </span>;
   return <span className="auleno-illustration" aria-hidden="true">
     <img className="art-light" src={`/brand/illustrations/${scene}-light.svg`} width={160} height={108} alt="" loading="lazy" decoding="async"/>
     <img className="art-dark" src={`/brand/illustrations/${scene}-dark.svg`} width={160} height={108} alt="" loading="lazy" decoding="async"/>

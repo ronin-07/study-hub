@@ -25,15 +25,15 @@ test('Study illustrations appear only for no semester, no selected active course
 });
 
 test('Calendar and Tasks illustrations are conditional and only expose existing add-task flow',()=>{
-  assert.match(tasks,/!scheduled\.length&&!due\.length&&!dayExams\.length\?<IllustratedEmptyState compact scene="empty-activities"/);
+  assert.match(tasks,/!scheduled\.length&&!due\.length&&!dayExams\.length\?<IllustratedEmptyState compact scene="calendar-empty"/);
   assert.match(tasks,/listed\.length\?listed\.map/);
-  assert.match(tasks,/:<IllustratedEmptyState scene="empty-activities"/);
+  assert.match(tasks,/:<IllustratedEmptyState scene=\{mode===.+tasks-complete.+tasks-empty/);
   assert.match(tasks,/onAction=\{\(\)=>startCreate\(selectedDay\)\}/);
 });
 
 test('Resources illustration does not incorrectly describe filtered or populated index as empty',()=>{
   assert.match(page,/!drive\.connected&&data\.resources\.length===0&&<IllustratedEmptyState compact scene="empty-resources"/);
-  assert.match(page,/indexedVisible\.length===0&&\(driveIndex\.length===0\?<IllustratedEmptyState compact scene="empty-resources"/);
+  assert.match(page,/indexedVisible\.length===0&&\(driveIndex\.length===0\?<IllustratedEmptyState compact scene="empty-drive"/);
 });
 
 test('course actions menu has three contextual actions, escape/outside dismiss, and accessible keyboard navigation',()=>{

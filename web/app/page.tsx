@@ -1494,7 +1494,7 @@ export default function Page() {
             <div className="resources-layout">
               <div className="stack resources-list-column">
                 {driveStatusState==='ready'&&!drive.connected&&data.resources.length===0&&<IllustratedEmptyState compact scene="empty-resources" title="No resources yet" detail="Link slides, books, and notes from your courses." actionLabel="Open Study" onAction={()=>navigate('courses')}/>}
-                <Card className="resources-source-card">
+                <Card className="resources-source-card auleno-feature">
                   <div className="resources-source-header"><div><strong><Cloud size={17}/> Google Drive source</strong><small>{sourceFolder?`Goodnotes backup · ${sourceFolder.name}`:'Choose your Goodnotes backup folder'}</small></div>
                     {driveStatusState==='ready'&&<Badge tone={drive.connected?'good':'muted'}>{drive.connected?'Connected':'Not connected'}</Badge>}
                   </div>
@@ -1554,14 +1554,14 @@ export default function Page() {
                       <button className="icon-btn" title={`Preview ${f.name}`} aria-label={`Preview ${f.name}`} onClick={()=>previewPdf(f.id,f.name)}><BookOpen size={16}/></button>
                     </div>)}
                   </div>
-                  {indexedVisible.length===0&&(driveIndex.length===0?<IllustratedEmptyState compact scene="empty-resources" title="No backup PDFs yet" detail="Scan your Goodnotes folder to discover PDF files." actionLabel="Scan folder" onAction={()=>void scanBackup()}/>:<EmptyState icon={<AulenoIllustration scene="no-results"/>} title="No matching files" detail="Try another search or filter."
+                  {indexedVisible.length===0&&(driveIndex.length===0?<IllustratedEmptyState compact scene="empty-drive" title="No backup PDFs yet" detail="Scan your Goodnotes folder to discover PDF files." actionLabel="Scan folder" onAction={()=>void scanBackup()}/>:<EmptyState icon={<AulenoIllustration scene="empty-search"/>} title="No matching files" detail="Try another search or filter."
                     action={<button type="button" className="btn secondary small" onClick={()=>{setIndexSearch('');setIndexFilter('all');setVisibleCount(30);}}>Clear search and filters</button>}/>)}
                   {indexedVisible.length>visibleCount&&<button className="btn secondary full" onClick={()=>setVisibleCount(n=>n+30)}>Show more ({indexedVisible.length-visibleCount} remaining)</button>}
                 </Card>}
               </div>
               <div className={`resources-link-column${selectedPdf||bulkMode?'':' is-empty'}`} ref={linkPanelRef}><Card className="resources-link-card">
                 <SectionTitle title={bulkMode?"Link multiple documents":"Link document"}/>
-                {bulkMode?<><p role="status">{bulkFiles.length} / {bulkPdfLimit} selected</p><div className="exam-resource-actions"><button className="btn secondary small" onClick={()=>setBulkFiles([])} disabled={!bulkFiles.length}>Clear</button><button className="btn primary small" disabled={!bulkFiles.length||busy} onClick={()=>setBulkReview(true)}>Review selected</button></div><p className="muted">Choose PDFs in the folder or index and review their destinations.</p></>:!selectedPdf?<div className="resources-no-selection"><FileText size={25}/><strong>Select a PDF to link</strong><p>Choose a file from Discovered PDFs or the Drive folder browser. You'll review its course and week here before confirming.</p></div>:<>
+                {bulkMode?<><p role="status">{bulkFiles.length} / {bulkPdfLimit} selected</p><div className="exam-resource-actions"><button className="btn secondary small" onClick={()=>setBulkFiles([])} disabled={!bulkFiles.length}>Clear</button><button className="btn primary small" disabled={!bulkFiles.length||busy} onClick={()=>setBulkReview(true)}>Review selected</button></div><p className="muted">Choose PDFs in the folder or index and review their destinations.</p></>:!selectedPdf?<div className="resources-no-selection"><AulenoIllustration scene="empty-library"/><strong>Select a PDF to link</strong><p>Choose a file from Discovered PDFs or the Drive folder browser. You'll review its course and week here before confirming.</p></div>:<>
                   <div className="resources-selected-file"><FileText size={18}/><div><strong title={selectedPdf.name}>{selectedPdf.name}</strong><small>Selected PDF · {selectedIndexed?.path||'Drive folder'}</small></div><button className="icon-btn" aria-label="Clear selected PDF" onClick={()=>setSelectedPdfId(null)}><X size={16}/></button></div>
                     {resourceLinks.has(selectedPdf.id) ? <div className="subtle-notice">This PDF is already linked. Open it from its course resources or Exam Prep, or select another document.</div>:<>
                     {selectedPdfSuggestion&&<div className="resources-match-context"><Sparkles size={16}/><div><strong>Suggested: {selectedPdfSuggestion.course_code} · Week {selectedPdfSuggestion.week_number}</strong><small>{selectedPdfSuggestion.confidence} confidence · Review before linking</small></div></div>}

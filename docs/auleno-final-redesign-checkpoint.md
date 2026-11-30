@@ -12,6 +12,7 @@
 | 1 | Integrated final theme roles, canonical marks/packaging icons, coordinated day and night artwork, and optimized transparent illustrations. Existing signed font packages retained. Phase typecheck, 267 frontend tests and Next production build passed. Scene wiring and rendered font checks follow in the relevant phases. |
 | 2 | Persistent 54 px shared toolbar, adaptive shell, forest sidebar, one active themed page environment and shared important-block styling. TypeScript, 267 tests and Next production build passed. Native dialogs retain platform focus and Escape behavior. |
 | 3 | Home panoramic course cards, greeting, and accurate overdue labels. Study weekly feature banner and Exam Prep retain all calculations and five tabs. TypeScript, 267 tests and Next production build passed after correcting the prior overdue-only badge assertion. |
-| 4–10 | Pending. |
+| 4 | Tasks separates missed plans from overdue deadlines. Calendar keeps its single selected-day create action and uses contextual artwork. Resources uses library search and the real Drive/linking states. TypeScript, 267 tests and production build passed. |
+| 5–10 | Pending. |
 
-Next action: redesign Tasks, Calendar, and Resources.
+Next action: add Immersive Focus and native Windows fullscreen.

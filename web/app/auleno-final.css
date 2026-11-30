@@ -129,3 +129,25 @@
   .app-shell .planner-hero.auleno-feature:not(.planner-exam-hero) {grid-template-columns:minmax(0,1fr); gap:10px}
   .app-shell .dashboard-intro {min-height:106px}
 }
+
+/* Compact work panels with readable date and status columns. */
+.app-shell .work-page-heading,.app-shell .resources-view-heading {margin-bottom:15px}
+.app-shell .resources-view-heading {isolation:auto; min-height:0; padding:0}
+.resources-view-heading::before {content:none}
+.app-shell .planner-v05-summary {grid-template-columns:repeat(4,minmax(0,1fr))}
+.app-shell .planner-v05-summary>div {border-radius:var(--au-radius); box-shadow:none; min-width:0}
+.app-shell .planner-v05-summary .planner-missed-summary {background:var(--status-warning-bg); color:var(--status-warning)}
+.app-shell .planner-v05-summary .planner-missed-summary strong {color:inherit}
+.app-shell .planner-v05-agenda-title.auleno-feature {padding:11px; border:1px solid var(--line); color:var(--au-feature-text)}
+.app-shell .planner-v05-agenda-title.auleno-feature :is(h3,span) {color:inherit}
+.app-shell .planner-v05-list-heading.auleno-feature {padding:11px 13px; color:var(--au-feature-text)}
+.app-shell .planner-v05-list-heading.auleno-feature h3 {margin:0}
+.app-shell .resources-source-card.auleno-feature {
+  background:linear-gradient(112deg,var(--au-feature-start),var(--au-feature-middle) 56%,var(--au-feature-end)); color:var(--au-feature-text);
+}
+.app-shell .resources-source-card.auleno-feature .muted {color:var(--au-feature-muted)}
+.resource-library-search {max-width:360px; margin:0 0 12px}
+.app-shell .resources-no-selection .auleno-illustration {display:block; width:132px; margin-inline:auto}
+@media(max-width:620px) {
+  .app-shell .planner-v05-summary {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
