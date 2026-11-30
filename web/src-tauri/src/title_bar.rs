@@ -30,9 +30,9 @@ pub fn apply(window: &tauri::WebviewWindow, dark: bool) {
         lpszDefaultScheme: std::ptr::null_mut(),
     };
     let (caption, text) = if dark {
-        ([56, 39, 55], [255, 245, 251])
+        ([32, 42, 36], [232, 237, 230])
     } else {
-        ([239, 226, 236], [45, 30, 46])
+        ([247, 246, 242], [38, 45, 41])
     };
     // Keep the non-client frame system-drawn so dragging, the system menu and Snap remain native.
     unsafe {

@@ -51,8 +51,8 @@ test('Resources keeps one focused search outline, a separately scrollable PDF li
   assert.match(page,/linkDriveFile\(selectedPdf\)/);
 });
 
-test('sidebar labels, task badge and breadcrumb use Study Hub terminology',()=>{
-  assert.match(page,/studyHubBrand\.name\.toUpperCase\(\)\} <span>\/</);
+test('sidebar labels, task badge and breadcrumb use the shared product name',()=>{
+  assert.match(page,/aulenoBrand\.name\.toUpperCase\(\)\} <span>\/</);
   assert.doesNotMatch(page,/> PERSONAL HUB </);
   assert.match(page,/courses:'Study'/);
   assert.match(page,/library:'Resources'/);

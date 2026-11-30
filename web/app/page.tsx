@@ -27,8 +27,8 @@ import { createPdfRequestGate, createPdfSessionCache } from '@/lib/pdf-preview';
 import { applyPdfMark, maxPdfPage, maxPdfTabBytes, maxPdfTabs, normalizePdfZoom, placePdf, readLocalPdf, readPdfZoom, removePdf, savePdfZoom, selectPdf, setPdfSplit, writeLocalPdf, type PdfMarkChange, type PdfSession, type StudyPdf } from '@/lib/pdf-study';
 import type { PdfPageMark } from '@/lib/types';
 import { ProfileName } from '@/components/profile-name';
-import { StudyHubMark } from '@/components/study-hub-mark';
-import { studyHubBrand } from '@/lib/brand';
+import { AulenoMark } from '@/components/auleno-mark';
+import { aulenoBrand } from '@/lib/brand';
 import { upcomingExams, examCountdown } from '@/lib/exam-prep';
 import { CoursePlanner } from '@/components/course-planner';
 import { ProgressTrack, ProgressValue } from '@/components/progress-motion';
@@ -81,6 +81,8 @@ function dateText(d: string|null|undefined) { return d ? formatDate(d) : '—'; 
 export default function Page() {
   const [user,setUser] = useState<User|null>(null);
   const [authReady,setAuthReady] = useState(!useFirebase);
+  const [signInPending,setSignInPending] = useState(false);
+  const [signInError,setSignInError] = useState(false);
   const [tab,setTab] = useState<Tab>('today');
   const [theme,setTheme] = useState<'light'|'dark'>('dark');
   const [sidebarCollapsed,setSidebarCollapsed] = useState(false);
@@ -331,7 +333,7 @@ export default function Page() {
   useEffect(()=>{
     document.documentElement.dataset.studyHubTheme=theme;
     document.documentElement.style.colorScheme=theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',studyHubBrand.themeColor[theme]);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',aulenoBrand.themeColor[theme]);
     if(desktopBuild)void applyDesktopTitleBar(theme==='dark').catch(()=>{});
   },[theme]);
   useEffect(()=>{
@@ -570,7 +572,7 @@ export default function Page() {
   const hour=new Date(now*1000).getHours();
   const hello=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
   const firstName=user?.displayName?.trim().split(/\s+/)[0]||'';
-  const profileName=user?.displayName?.trim()||'Study Hub';
+  const profileName=user?.displayName?.trim()||aulenoBrand.name;
   const profileInitials=profileName.split(/\s+/).slice(0,2).map(part=>part[0]?.toUpperCase()||'').join('');
   const dateLabel=clockReady?formatLocalDate(now*1000):'—';
   const timeLabel=clockReady?formatLocalClock(now*1000):'--:--';
@@ -987,7 +989,7 @@ export default function Page() {
         controller.abort();
         pdfCache.remove(fileId);
         const canRelink=resource?.source==='local'&&resource.local_mode==='link'&&e instanceof ApiRequestError&&[404,415].includes(e.status);
-        const message=canRelink?'The linked file is unavailable. Locate its current copy to keep your Study Hub link.':
+        const message=canRelink?`The linked file is unavailable. Locate it to keep your ${aulenoBrand.name} link.`:
           timedOut?(resource?.source==='local'?'The PDF took too long to read. Try again.':'The PDF took too long to download. Try again, or open it from Google Drive.'):
           e instanceof Error?e.message:'Could not open this PDF.';
         setPdfOpening({requestId,fileId,title,resourceId,page,context,status:'error',message,canRelink});
@@ -1250,14 +1252,28 @@ export default function Page() {
       await api<DesktopSetup>('/api/desktop/setup',null,{method:'POST',body:{mode:'blank'},timeoutMs:15000});
       await load(true);
     }}/>;
-  if (useFirebase&&!authReady) return <div className="boot"><LoaderCircle className="spin"/><p>Checking sign-in…</p></div>;
-  if (useFirebase&&!user) return <main className="login-shell"><Card className="login-card"><StudyHubMark size={24} variant="cap"/><h1>{studyHubBrand.name}</h1><p>Sign in to continue.</p><button className="btn primary" onClick={()=>void signIn()}>Sign in with Google</button></Card></main>;
+  if ((useFirebase&&!authReady)||(desktopBuild&&!desktopSetup&&loading)) return <main className={`app-shell ${theme==='dark'?'theme-dark':''} auleno-entry`}>
+    <div className="auleno-startup"><AulenoMark size={34}/><strong>{aulenoBrand.name}</strong><p>{aulenoBrand.tagline}</p>
+      <div role="status"><LoaderCircle size={16} className="spin" aria-hidden="true"/> {desktopBuild?'Opening your workspace…':'Checking sign-in…'}</div>
+    </div>
+  </main>;
+  if (useFirebase&&!user) return <main className={`app-shell ${theme==='dark'?'theme-dark':''} auleno-entry`}><Card className="login-card">
+    <AulenoMark size={27}/><h1>{aulenoBrand.name}</h1><p>{aulenoBrand.tagline}</p>
+    <button type="button" className="btn primary" disabled={signInPending} onClick={async()=>{
+      setSignInError(false);
+      setSignInPending(true);
+      try { await signIn(); }
+      catch { setSignInError(true); }
+      finally { setSignInPending(false); }
+    }}>{signInPending?'Signing in…':'Sign in with Google'}</button>
+    {signInError&&<p className="alert auleno-sign-in-error" role="alert">Sign-in did not complete. Try again and allow the Google sign-in window to open.</p>}
+  </Card></main>;
 
   return <><div inert={desktopChanging} className={`app-shell ${theme==='dark'?'theme-dark':''}${sidebarResizing?' sidebar-is-resizing':''}`}>
     <FeedbackToasts messages={feedbackMessages} dismiss={dismissFeedback}/>
     <aside className={'sidebar'+(sidebarCollapsed?' is-collapsed':'')} style={sidebarWidth===null?undefined:{'--sidebar-user-width':`${sidebarWidth}px`} as CSSProperties}>
       <div className="sidebar-header">
-        <div className="brand"><StudyHubMark/><div className="sidebar-brand-copy"><strong>{studyHubBrand.name}</strong><small>DTU</small></div></div>
+        <div className="brand"><AulenoMark/><div className="sidebar-brand-copy"><strong>{aulenoBrand.name}</strong></div></div>
         <button type="button" className="sidebar-collapse-button" aria-label={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} title={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!sidebarCollapsed} onClick={toggleSidebar}>{sidebarCollapsed?<PanelLeftOpen size={19}/>:<PanelLeftClose size={19}/>}</button>
       </div>
       <div className="nav-label">MY WORKSPACE</div>
@@ -1270,13 +1286,13 @@ export default function Page() {
         </div>
         <div className="sidebar-footer-row">
           <span className="sidebar-account"><span className="live-dot" aria-hidden="true"/>{useFirebase?'Private workspace':desktopBuild?desktopSetup?.workspace==='sample'?'Sample workspace':'Local workspace':'Local development'}</span>
-          {useFirebase&&<button type="button" className="sidebar-signout" title="Sign out" aria-label="Sign out of Study Hub" onClick={()=>void signOutUser()}><LogOut size={15}/><span className="sidebar-signout-label">Sign out</span></button>}
+          {useFirebase&&<button type="button" className="sidebar-signout" title="Sign out" aria-label={`Sign out of ${aulenoBrand.name}`} onClick={()=>void signOutUser()}><LogOut size={15}/><span className="sidebar-signout-label">Sign out</span></button>}
         </div>
       </div>
       {!sidebarCollapsed&&<div className="sidebar-resize-handle" role="separator" aria-label="Resize sidebar" aria-orientation="vertical" aria-valuemin={205} aria-valuemax={340} aria-valuenow={sidebarWidth??252} aria-valuetext={sidebarWidth===null?"Default width":`${sidebarWidth} pixels`} tabIndex={0} title="Drag to resize sidebar · double-click to reset" onPointerDown={onSidebarPointerDown} onPointerMove={onSidebarPointerMove} onPointerUp={onSidebarPointerEnd} onPointerCancel={onSidebarPointerEnd} onLostPointerCapture={()=>{sidebarDragRef.current=null;setSidebarResizing(false);}} onKeyDown={onSidebarResizeKey} onDoubleClick={()=>saveSidebarWidth(null)}/>}
     </aside>
     <div className="main-area">
-      <header className={'topbar'+(tab==='today'?' dashboard-topbar':'')}><div className="mobile-topbar-brand"><StudyHubMark size={19} plain/><span>{studyHubBrand.name}</span></div><div className="breadcrumb"><Sparkles size={16} aria-hidden="true"/> {studyHubBrand.name.toUpperCase()} <span>/</span> <strong>{pageNames[tab]}</strong></div><div className="topbar-right">
+      <header className={'topbar'+(tab==='today'?' dashboard-topbar':'')}><div className="mobile-topbar-brand"><AulenoMark size={19} plain/><span className="mobile-brand-wordmark">{aulenoBrand.name}</span></div><div className="breadcrumb"><Sparkles size={16} aria-hidden="true"/> {aulenoBrand.name.toUpperCase()} <span>/</span> <strong>{pageNames[tab]}</strong></div><div className="topbar-right">
           <span className="topbar-datetime"><span className="topbar-date-section"><CalendarDays size={15} aria-hidden="true"/>{dateLabel}</span><span className="topbar-datetime-divider" aria-hidden="true"/><span title="Your local time (24-hour clock)" aria-label={`Local time ${timeLabel}`}><Clock3 size={15} aria-hidden="true"/><time dateTime={clockReady?new Date(now*1000).toISOString():undefined}>{timeLabel}</time></span></span>
           <div className="topbar-focus-wrap" ref={quickFocusRef}>
             {active?<>
@@ -1327,14 +1343,13 @@ export default function Page() {
         {(loading||(!snapshotIssue&&(!snapshotReady||loadedUserRef.current!==(user?.uid||'local'))))?<div className="loading-state" role="status"><LoaderCircle className="spin"/> Securely loading your workspace…</div>:!snapshotReady?<Card className="load-error" >
           <div className="load-error-icon"><AlertTriangle size={24}/></div>
           <span className="eyebrow">WORKSPACE UNAVAILABLE</span>
-          <h2>{snapshotIssue?.title||'Could not load your Study Hub'}</h2>
+          <h2>{snapshotIssue?.title||'Could not load your workspace'}</h2>
           <p className="muted">{snapshotIssue?.description||'Your data has not loaded. Retrying is safe; your existing records will not be deleted.'}</p>
           <div className="load-error-actions"><button className="btn primary" onClick={()=>void load()}><RotateCcw size={16}/> Retry loading</button>{useFirebase&&<button className="btn secondary" onClick={()=>void signOutUser()}>Sign out</button>}</div>
           {snapshotIssue&&<details className="load-diagnostics"><summary>Technical details for troubleshooting</summary><code>{snapshotIssue.diagnostics}</code></details>}
         </Card>:<>
           {tab==='today'&&<div className="dashboard-home">
             <div className="dashboard-intro">
-              <span className="eyebrow"><Sparkles size={14}/> YOUR STUDY HUB</span>
               <h1>{hello}{firstName?`, ${firstName}`:''} <span aria-hidden="true">👋</span></h1>
             </div>
             <div className="home-layout">
@@ -1501,7 +1516,7 @@ export default function Page() {
                   </>:<>
                     <p className="muted compact">Use your existing Goodnotes PDF backup. Only file names and folder paths are indexed, not copied notes.</p>
                     <button className="btn primary" disabled={!drive.configured||busy} onClick={connectDrive}><Cloud size={16}/> Connect my Drive</button>
-                    {!drive.configured&&<div className="subtle-notice">First configure Google OAuth in the backend environment. The rest of Study Hub remains available.</div>}
+                    {!drive.configured&&<div className="subtle-notice">Configure Google OAuth in the backend to connect your Drive.</div>}
                   </>)}
                 </Card>
                 {drive.connected&&sourceFolder&&<Card className="resources-index-card">

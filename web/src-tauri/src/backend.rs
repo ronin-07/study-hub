@@ -50,7 +50,7 @@ impl Backend {
 
     fn open_workspace(&self, local: &mut LocalBackend) -> Result<(), String> {
         if self.closing.load(Ordering::Acquire) {
-            return Err("Study Hub is closing.".into());
+            return Err("Auleno is closing.".into());
         }
         if local.workspace_lock.is_none() {
             fs::create_dir_all(&self.data_dir)
@@ -62,7 +62,7 @@ impl Backend {
                 .open(self.data_dir.join("desktop-workspace.lock"))
                 .map_err(|error| error.to_string())?;
             lock.try_lock()
-                .map_err(|_| "Close the other Study Hub window and try again.")?;
+                .map_err(|_| "Close the other Auleno window and try again.")?;
             local.workspace_lock = Some(lock);
         }
         Ok(())

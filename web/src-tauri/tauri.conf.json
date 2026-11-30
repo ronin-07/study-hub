@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Study Hub",
-  "version": "0.2.1",
+  "productName": "Auleno",
+  "version": "0.9.1",
   "identifier": "app.studyhub.desktop",
   "build": {
     "beforeBuildCommand": "npm run desktop:export",
@@ -11,7 +11,8 @@
     "windows": [
       {
         "label": "main",
-        "title": "Study Hub",
+        "title": "Auleno",
+        "backgroundColor": "#161d19",
         "width": 1360,
         "height": 900,
         "minWidth": 720,

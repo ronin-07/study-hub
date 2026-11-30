@@ -79,7 +79,7 @@ test('completion reconciles the affected records without a full item list',()=>{
 
 test('the top-right noninteractive avatar is gone and sign-out is a real button',()=>{
   assert.doesNotMatch(page,/<span className="avatar"/);
-  assert.match(page,/className="sidebar-signout"[^>]*aria-label="Sign out of Study Hub"/);
+  assert.match(page,/className="sidebar-signout"[^>]*aria-label=\{[^>]*Sign out of \$\{aulenoBrand\.name\}/);
   assert.match(page,/<LogOut size=\{15\}\/><span className="sidebar-signout-label">Sign out<\/span>/);
 });
 

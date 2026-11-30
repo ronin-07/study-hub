@@ -43,7 +43,7 @@
   padding: 0 7px;
 }
 .pdfjs-toolbar .btn:where(:hover:not(:disabled)), .pdfjs-panel-tools .btn[aria-expanded=true] {
-  background: color-mix(in srgb, #83b997 18%, var(--soft));
+  background: color-mix(in srgb, var(--teal) 18%, var(--soft));
 }
 .pdfjs-toolbar :is(input,select) {
   min-height: 34px;
@@ -56,7 +56,7 @@
   font: inherit;
 }
 .pdfjs-toolbar :is(.pdfjs-page-controls,.pdfjs-zoom,.pdfjs-find):has(:is(input,select):focus) {
-  outline: 2px solid #9ed3b2;
+  outline: 2px solid var(--control-focus);
   outline-offset: -1px;
 }
 .pdf-workspace .pdfjs-toolbar :is(.pdfjs-page-controls,.pdfjs-zoom,.pdfjs-find) :is(input,select):focus {
@@ -112,7 +112,7 @@
   margin: 3px 0;
 }
 
-.pdfjs-thumbnail[aria-current=page] { border-color: #83b997; }
+.pdfjs-thumbnail[aria-current=page] { border-color: var(--teal); }
 .pdfjs-thumbnail-paper { display: grid; place-items: center; height: 70px; }
 .pdfjs-thumbnail-paper canvas { visibility: hidden; background: white; }
 .pdfjs-thumbnail-paper .is-ready { visibility: visible; }
@@ -131,7 +131,7 @@
 .pdfjs-tab-list { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; gap: 3px; }
 .pdfjs-tab-end { display: contents; }
 .pdfjs-tab { display: flex; min-width: 0; border: 1px solid transparent; border-radius: 8px; }
-.pdfjs-tab[data-active=true] { background: var(--paper); border-color: var(--line); box-shadow: inset 0 -2px #83b997; }
+.pdfjs-tab[data-active=true] { background: var(--paper); border-color: var(--line); box-shadow: inset 0 -2px var(--teal); }
 .pdfjs-tab .btn, .pdfjs-tab-list .pdfjs-open-tab { min-height: 34px; border-color: transparent; background: transparent; box-shadow: none; }
 .pdfjs-tab .pdfjs-select-tab { display: flex; min-width: 0; justify-content: flex-start; }
 .pdfjs-tab .pdfjs-close-tab { flex: none; align-self: center; padding-inline: 8px; }
@@ -146,13 +146,13 @@
 .pdfjs-tab[data-active=true] .pdfjs-select-tab, .pdfjs-tab[data-pane] .pdfjs-select-tab { min-height: 38px; }
 .pdfjs-tab svg { flex: none; }
 .pdf-workspace :is(.pdfjs-tabs,.pdfjs-toolbar) :is(button,summary):focus-visible {
-  outline: 2px solid #9ed3b2 !important;
+  outline: 2px solid var(--control-focus) !important;
   outline-offset: -2px !important;
 }
 .pdf-workspace .pdfjs-tabs .pdfjs-tab button:focus-visible { outline: none !important; }
-.pdfjs-tab:has(button:focus-visible) { outline: 2px solid #9ed3b2; outline-offset: 1px; }
+.pdfjs-tab:has(button:focus-visible) { outline: 2px solid var(--control-focus); outline-offset: 1px; }
 .pdfjs-tab .pdfjs-close-tab:is(:hover,:focus-visible) {
-  background: color-mix(in srgb,#83b997 22%,var(--soft));
+  background: color-mix(in srgb,var(--teal) 22%,var(--soft));
   border-color: transparent;
 }
 
@@ -193,13 +193,13 @@
 .pdfjs-options { position: relative; }
 .pdfjs-options summary { list-style: none; }
 .pdfjs-options summary::-webkit-details-marker { display: none; }
-.pdf-workspace .pdf-toggle-study[aria-expanded=true] { background: color-mix(in srgb,#83b997 18%,var(--soft)); }
-.pdfjs-options-popover { padding: 5px; position: absolute; z-index: 3; top: calc(100% + 5px); inset-inline-end: 0; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); box-shadow: 0 8px 18px #20162137; white-space: nowrap; }
+.pdf-workspace .pdf-toggle-study[aria-expanded=true] { background: color-mix(in srgb,var(--teal) 18%,var(--soft)); }
+.pdfjs-options-popover { padding: 5px; position: absolute; z-index: 3; top: calc(100% + 5px); inset-inline-end: 0; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); box-shadow: var(--soft-shadow); white-space: nowrap; }
 .pdfjs-split-picker .pdfjs-options-popover { display: grid; gap: 3px; min-width: 100%; max-width: min(270px, 84vw); }
 .pdfjs-split-picker .pdfjs-options-popover button { justify-content: space-between; min-width: 0; text-align: start; }
 .pdfjs-split-picker .pdfjs-options-popover button span { overflow: hidden; text-overflow: ellipsis; }
-.pdfjs-split-picker .pdfjs-options-popover button svg { flex: none; color: #83b997; }
-.pdfjs-split-picker .pdfjs-options-popover button[aria-pressed=true] { background: color-mix(in srgb,#83b997 22%,var(--paper)); }
+.pdfjs-split-picker .pdfjs-options-popover button svg { flex: none; color: var(--teal); }
+.pdfjs-split-picker .pdfjs-options-popover button[aria-pressed=true] { background: color-mix(in srgb,var(--teal) 22%,var(--paper)); }
 .pdfjs-other-tabs .pdfjs-options-popover { display: grid; gap: 4px; width: max-content; max-width: min(300px, calc(100vw - 16px)); }
 .pdfjs-split-state { color: var(--muted); }
 .pdfjs-native-toolbar { padding: 6px 12px; font-size: .72rem; border-bottom: 1px solid var(--line); background: var(--paper); }
@@ -213,10 +213,10 @@
 .pdfjs-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .pdfjs-split-divider { grid-area: 1 / 2; display: grid; place-items: center; background: var(--soft); cursor: col-resize; touch-action: none; }
 .pdfjs-split-divider::after { content: ''; width: 3px; height: 32px; border-radius: 6px; background: var(--muted); }
-.pdfjs-split-divider:is(:hover,:focus-visible,:active) { background: color-mix(in srgb,#83b997 25%,var(--soft)); }
+.pdfjs-split-divider:is(:hover,:focus-visible,:active) { background: color-mix(in srgb,var(--teal) 25%,var(--soft)); }
 .pdfjs-split-divider:focus-visible { outline-offset: -2px; }
 .pdfjs-panes.is-split .pdfjs-pane { border-block-start: 2px solid transparent; }
-.pdfjs-panes.is-split .pdfjs-pane[data-active=true] { border-block-start-color: #83b997; }
+.pdfjs-panes.is-split .pdfjs-pane[data-active=true] { border-block-start-color: var(--teal); }
 .pdfjs-split-fallback { border: 0; width: 100%; flex: 1; min-height: 0; }
 
 .pdfjs-outline, .pdfjs-marks {
@@ -345,7 +345,7 @@
 .pdfjs-dock-reference { min-width: 0; order: -1; padding-inline: 2px 6px; color: var(--text); font-size: .67rem; }
 .pdf-study-references ul { list-style: none; display: grid; gap: 3px; margin: 0; padding: 0; }
 .pdf-study-references li { display: grid; gap: 2px; padding: 5px 7px; border-inline-start: 2px solid transparent; border-radius: 5px; font-size: .72rem; overflow-wrap: anywhere; }
-.pdf-study-references li[aria-current=true] { background: var(--soft); border-inline-start-color: #83b997; }
+.pdf-study-references li[aria-current=true] { background: var(--soft); border-inline-start-color: var(--teal); }
 .pdf-study-references li span { color: var(--muted); }
 
 .pdf-file-picker {
@@ -360,17 +360,17 @@
   border-radius: 12px;
   box-shadow: 0 16px 58px #140f19b3;
 }
-.pdf-file-picker::backdrop { background: #18111bc2; }
+.pdf-file-picker::backdrop { background: #101711b8; }
 .pdf-file-picker-content { display: flex; flex-direction: column; max-height: min(616px, calc(100dvh - 28px)); padding: 12px; gap: 8px; }
 .pdf-file-picker header { display: flex; align-items: center; justify-content: space-between; }
 .pdf-file-picker h2 { margin: 0; font-size: .98rem; }
 .pdf-file-picker header .btn { padding: 5px; }
 .pdf-picker-search { display: flex; align-items: center; gap: 7px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: var(--muted); }
-.pdf-picker-search:focus-within { outline: 2px solid #9ed3b2; outline-offset: -1px; }
+.pdf-picker-search:focus-within { outline: 2px solid var(--control-focus); outline-offset: -1px; }
 .pdf-file-picker .pdf-picker-search input { min-width: 0; min-height: 35px; width: 100%; border: 0; outline: none !important; box-shadow: none !important; background: transparent; color: var(--text); font-size: .75rem; }
 .pdf-picker-scopes { display: flex; flex-wrap: wrap; gap: 4px; }
 .pdf-picker-scopes .btn { padding: 4px 7px; gap: 4px; }
-.pdf-picker-scopes [aria-pressed=true] { background: color-mix(in srgb, #83b997 22%, var(--soft)); }
+.pdf-picker-scopes [aria-pressed=true] { background: color-mix(in srgb, var(--teal) 22%, var(--soft)); }
 .pdf-picker-folder-toggle { align-self: flex-start; }
 .pdf-picker-results { min-height: 0; overflow: auto; display: grid; gap: 3px; padding: 2px; }
 .pdf-picker-results p { margin: 4px 0; color: var(--muted); font-size: .74rem; }

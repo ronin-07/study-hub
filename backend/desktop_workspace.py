@@ -105,7 +105,7 @@ class DesktopWorkspace:
 
     def choose_setup(self, choice: SetupChoice):
         if self.personal_directory is not None and choice.mode == 'sample':
-            raise HTTPException(422, 'Open the sample workspace from Study Hub settings.')
+            raise HTTPException(422, 'Open the sample workspace from Auleno settings.')
         return self.setup(choice.mode)
 
     def setup(self, mode: str):
@@ -121,7 +121,7 @@ class DesktopWorkspace:
 
     def require_picker(self, token: str):
         if not hmac.compare_digest(token.encode('latin-1'), self.picker_token):
-            raise HTTPException(403, 'Choose files in the Study Hub file picker.')
+            raise HTTPException(403, 'Choose files in the Auleno file picker.')
 
     def add(self, batch: AddPdfs, x_study_hub_picker: str = Header(default='')):
         self.require_picker(x_study_hub_picker)
@@ -133,7 +133,7 @@ class DesktopWorkspace:
             raise HTTPException(422, 'Choose one solution PDF for this exam paper.')
         with self.lock:
             if not self.status()['initialized']:
-                raise HTTPException(409, 'Set up your Study Hub workspace first.')
+                raise HTTPException(409, 'Set up your Auleno workspace first.')
             resource_ids = {entry['id'] for entry in self.store.list(OWNER, 'resources')
                             if entry['course_id'] == course_id and entry.get('week_number') == batch.week_number
                             and entry.get('local_mode') == batch.mode}

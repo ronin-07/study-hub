@@ -84,7 +84,7 @@ fn main() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("failed to start Study Hub")
+        .expect("failed to start Auleno")
         .run(|app, event| {
             if matches!(event, RunEvent::Exit) {
                 let _ = app.state::<Backend>().shutdown();

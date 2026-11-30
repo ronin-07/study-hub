@@ -1,31 +1,33 @@
-# Study Hub desktop test installers (5.5B–D)
+# Auleno desktop test installers
 
-Study Hub includes its local backend and opens without a sign-in, Python setup,
+The branding preview shows product version `0.9.0-alpha.1` and uses native installer version `0.9.1`. The bundle identifier remains `app.studyhub.desktop`. Use a clean Windows or macOS installation for this preview. Upgrade and uninstall verification are part of 5.5G.
+
+Auleno includes its local backend and opens without a sign-in, Python setup,
 or terminal commands. The test installers offer a personal workspace and a
 separate sample workspace with two PDFs and a task. Public builds open the
 personal workspace directly. The workspace location is under **Settings → Storage**.
 
 ## Install
 
-In the successful **Study Hub desktop (5.5B–D)** run under **GitHub Actions**,
+In the successful **Auleno desktop checks** run under **GitHub Actions**,
 download and unzip the artifact for your platform.
 
 - **Windows 11 x64** — Run the setup EXE in `studyhub-desktop-windows-x64`.
-  Open **Study Hub** from Start. Windows 11 includes WebView2, which the app uses
+  Open **Auleno** from Start. Windows 11 includes WebView2, which the app uses
   to display the interface. The setup can download WebView2 if it is missing.
 - **Apple Silicon Mac** — Open the DMG in `studyhub-desktop-macos-arm64`,
-  drag **Study Hub** into **Applications**, then open it from there. This test
+  drag **Auleno** into **Applications**, then open it from there. This test
   build uses ad-hoc signing with hardened runtime disabled so the packaged
   Python backend can load its bundled libraries. For a build you have verified,
   follow any [macOS approval prompt](https://support.apple.com/en-us/102445).
 
 ## Test the installed app
 
-1. Disconnect from the internet and launch Study Hub. Choose **Try sample
+1. Disconnect from the internet and launch Auleno. Choose **Try sample
    workspace** and confirm the dashboard opens. On an existing beta install,
    open **Settings → Workspace** to switch. A workspace previously created with
    sample data stays available as the sample workspace.
-2. In **Tasks**, complete **Desktop smoke test**. Quit and reopen Study Hub
+2. In **Tasks**, complete **Desktop smoke test**. Quit and reopen Auleno
    offline. The task should still be complete.
 3. Open **Study → Desktop prototype PDFs → Week resources**. Use the open
    buttons next to the sample textbook and scan. Check outline navigation,
@@ -50,13 +52,13 @@ download and unzip the artifact for your platform.
 6. Switch to your personal workspace, then back to the sample. Verify that
    adding PDFs or completing tasks in one workspace leaves the other separate.
 7. In your personal workspace, use **Settings → Storage → Change location…**.
-   Choose a test location where Study Hub can create a **Study Hub Workspace**
+   Choose a test location where Auleno can create a **Study Hub Workspace**
    folder. After the app reloads, verify the new path under Storage, the reading
    position of an imported PDF, and that your linked PDF still opens from its
    original location.
 8. On Windows 11, toggle the app theme and check the native title bar. Drag the
    window and hover over Maximize to verify Snap Layouts.
-9. Quit and reopen several times. Study Hub should reconnect each time.
+9. Quit and reopen several times. Auleno should reconnect each time.
    If startup fails, use **Retry loading** and check the diagnostic text on
    that screen.
 

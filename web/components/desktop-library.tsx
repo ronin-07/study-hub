@@ -14,7 +14,7 @@ import type { Course, Resource } from '@/lib/types';
 
 const fileModes = [
   { id: 'link', title: 'Link to original', detail: 'Keep the PDFs in their current folder.', icon: Link2 },
-  { id: 'copy', title: 'Import a copy', detail: 'Store a copy in Study Hub.', icon: HardDrive },
+  { id: 'copy', title: 'Import a copy', detail: 'Store a copy in Auleno.', icon: HardDrive },
 ] as const;
 
 export function DesktopLibrary({ courses, resources, destination, busy, canDrop, run, onUpdated, onOpen, onUploading }: {

@@ -10,10 +10,10 @@ test('the account footer is identical on Home and every other tab',()=>{
   assert.match(page,/className="sidebar-profile"/);
   assert.match(page,/className="sidebar-footer-row"/);
   assert.match(page,/<aside className=\{'sidebar'\+\(sidebarCollapsed\?/);
-  assert.match(page,/<small>DTU<\/small>/);
+  assert.match(page,/<div className="sidebar-brand-copy"><strong>\{aulenoBrand\.name\}<\/strong>/);
   assert.doesNotMatch(page,/RepLap stays in its own project/);
   assert.doesNotMatch(page,/tab==='today'\?<div className="sidebar-profile"/);
-  assert.match(page,/Sign out of Study Hub/);
+  assert.match(page,/Sign out of \$\{aulenoBrand\.name\}/);
 });
 
 test('date and clock are beside each other and share all tabs',()=>{

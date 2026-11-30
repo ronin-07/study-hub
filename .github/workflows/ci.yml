@@ -1,4 +1,4 @@
-name: Study Hub checks
+name: Auleno checks
 
 on:
   push:
