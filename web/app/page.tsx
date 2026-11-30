@@ -38,7 +38,7 @@ import { ProgressTrack, ProgressValue } from '@/components/progress-motion';
 import { visibleCourseDoneCount } from '@/lib/progress-presentation';
 import { FocusElapsed, FocusDial, FocusFace } from '@/components/focus-elapsed';
 import { FocusDurationFields } from '@/components/focus-duration-fields';
-import { formatFocusDuration } from '@/lib/focus-display';
+import { formatFocusDuration, shortHomeFocusDuration } from '@/lib/focus-display';
 import { driveLinksByFile, filterIndexedPdfs, type IndexedPdfFilter } from '@/lib/resource-view';
 import {
   previewPause, previewResume, recoverFocusClock, startFocusClock, pauseFocusClock,
@@ -81,7 +81,6 @@ const tabs: {id:Tab; label:string; icon:typeof Home}[] = [
   {id:'library',label:'Resources',icon:Folder},
   ...(desktopBuild?[{id:'settings' as const,label:'Settings',icon:Settings}]:[]),
 ];
-function dateText(d: string|null|undefined) { return d ? formatDate(d) : '—'; }
 export default function Page() {
   const [user,setUser] = useState<User|null>(null);
   const [authReady,setAuthReady] = useState(!useFirebase);
@@ -1399,7 +1398,9 @@ export default function Page() {
                 <WorkspaceMetric className="home-stat" icon={ListTodo} tone="planned" label="Planned today" value={workSummary.plannedToday}/>
                 <WorkspaceMetric className="home-stat" icon={AlertTriangle} tone="missed" label="Missed plans" value={workSummary.missed}/>
                 <WorkspaceMetric className="home-stat" icon={CalendarDays} tone="deadline" label="Upcoming deadlines" value={workSummary.upcoming}/>
-                <WorkspaceMetric className="home-stat" icon={BarChart3} label="Focus this week" value={<ProgressValue value={weekSeconds/3600} decimals={1} suffix=" h"/>}/>
+                {workSummary.overdue>0&&<WorkspaceMetric className="home-stat" icon={AlertTriangle} tone="overdue" label="Overdue deadlines" value={workSummary.overdue}/>}
+                <WorkspaceMetric className="home-stat" icon={BarChart3} label="Focus this week"
+                  value={shortHomeFocusDuration(weekSeconds) ?? <ProgressValue value={weekSeconds/3600} decimals={1} suffix=" h"/>}/>
               </div>
               <div className="home-main-column">
                 <section className="home-panel home-course-panel" aria-labelledby="home-courses-title">
@@ -1435,8 +1436,22 @@ export default function Page() {
                 </section>
                 <section className="home-panel home-priorities" aria-labelledby="home-priorities-title">
                   <div className="home-panel-heading"><div className="home-heading-icon"><CheckCircle2 size={21}/></div><div><h2 id="home-priorities-title">Today’s priorities</h2></div><div className="home-priority-filters" aria-label="Filter priorities">{(['all','course','personal'] as const).map(filter=><button key={filter} onClick={()=>setPriorityFilter(filter)} className={priorityFilter===filter?'active':''} aria-pressed={priorityFilter===filter}>{filter==='all'?'All':filter==='course'?'Course':'Personal'}</button>)}</div></div>
-                  {filteredPriorities.length?<div className="home-priority-list">{filteredPriorities.slice(0,6).map(i=><div key={i.id} className={'home-priority-row task-completion-row'+(activityStatus(i,today)==='overdue'?' overdue':'')+(completingIds.has(i.id)?' is-completing':'')+(exitingIds.has(i.id)?' is-exiting':'')}><input type="checkbox" aria-label={`Complete ${i.title}`} disabled={busy||pendingItems.has(i.id)||completingIds.has(i.id)} className="task-completion-check" checked={i.done||completingIds.has(i.id)} onChange={()=>toggle(i)}/><ActivityIcon kind={i.kind}/><button type="button" className="home-priority-info" aria-label={`Open ${i.title}`} onClick={()=>openDeadlineDestination(i)}><strong>{i.title}</strong><small>{i.course_id?(data.courses.find(c=>c.id===i.course_id)?.code||'Course'):'Personal'}{i.week_number?` · Week ${i.week_number}`:''}{activityReference(i)?` · ${activityReference(i)}`:''}{i.due_date&&i.due_date<today?` · Due ${dateText(i.due_date)}`:i.planned_date&&i.planned_date<today?` · Planned ${dateText(i.planned_date)}`:''}</small></button>{(activityStatus(i,today)==='overdue'||activityStatus(i,today)==='past-plan')&&<span className={"home-priority-tag "+activityStatus(i,today)}>{activityStatusLabel(activityStatus(i,today))}</span>}
-                  {i.due_date&&<span className="home-priority-deadline" data-tone={i.due_date<today?'overdue':'deadline'}>Due {shortStudyDate(i.due_date)}</span>}{activityResources(i,data.resources).length>0&&<button className="home-row-action" aria-label={`Open resource for ${i.title}`} disabled={busy} onClick={()=>openTaskResource(i)} title="Open linked resource"><BookOpen size={16}/></button>}<button className="home-row-action" aria-label={`Focus on ${i.title}`} disabled={busy} onClick={()=>startFrom(i)} title="Focus on task"><Play size={15}/></button></div>)}</div>:completedPriorities.length?<div className="home-list-empty"><CheckCircle2 size={19}/> All priorities completed!</div>:studyGroups.length&&priorityFilter==='all'?<IllustratedEmptyState compact scene="empty-activities" title="All caught up" detail="No priorities scheduled for today." actionLabel="Add task" onAction={()=>{setTaskForm(true);setTab('tasks');}}/>:<div className="home-list-empty"><CheckCircle2 size={19}/> {priorityFilter==='all'?'No priorities for today.':`No ${priorityFilter} priorities for today.`}</div>}
+                  {filteredPriorities.length?<div className="home-priority-list">{filteredPriorities.slice(0,6).map(i=>{
+                    const status=activityStatus(i,today);
+                    const reference=activityReference(i);
+                    return <div key={i.id} className={'home-priority-row task-completion-row'+(status==='overdue'?' overdue':'')+(completingIds.has(i.id)?' is-completing':'')+(exitingIds.has(i.id)?' is-exiting':'')}>
+                      <input type="checkbox" aria-label={`Complete ${i.title}`} disabled={busy||pendingItems.has(i.id)||completingIds.has(i.id)} className="task-completion-check" checked={i.done||completingIds.has(i.id)} onChange={()=>toggle(i)}/>
+                      <ActivityIcon kind={i.kind} examQuestions={i.kind==='questions'&&/\bexam\b/i.test(i.title)}/>
+                      <button type="button" className="home-priority-info" aria-label={`Open ${i.title}`} onClick={()=>openDeadlineDestination(i)}>
+                        <strong>{i.title}</strong>
+                        <small>{i.course_id?(data.courses.find(c=>c.id===i.course_id)?.code||'Course'):'Personal'}{i.week_number?` · Week ${i.week_number}`:''}{reference?` · ${reference}`:''}{i.planned_date?` · Planned ${shortStudyDate(i.planned_date)}`:''}</small>
+                      </button>
+                      {(status==='overdue'||status==='past-plan')&&<span className={'home-priority-tag '+status}>{activityStatusLabel(status)}</span>}
+                      {i.due_date&&<span className="home-priority-deadline" data-tone={i.due_date<today?'overdue':'deadline'}>Due {shortStudyDate(i.due_date)}</span>}
+                      {activityResources(i,data.resources).length>0&&<button className="home-row-action" aria-label={`Open resource for ${i.title}`} disabled={busy} onClick={()=>openTaskResource(i)} title="Open linked resource"><BookOpen size={16}/></button>}
+                      <button className="home-row-action" aria-label={`Focus on ${i.title}`} disabled={busy} onClick={()=>startFrom(i)} title="Focus on task"><Play size={15}/></button>
+                    </div>;
+                  })}</div>:completedPriorities.length?<div className="home-list-empty"><CheckCircle2 size={19}/> All priorities completed!</div>:studyGroups.length&&priorityFilter==='all'?<IllustratedEmptyState compact scene="empty-activities" title="All caught up" detail="No priorities scheduled for today." actionLabel="Add task" onAction={()=>{setTaskForm(true);setTab('tasks');}}/>:<div className="home-list-empty"><CheckCircle2 size={19}/> {priorityFilter==='all'?'No priorities for today.':`No ${priorityFilter} priorities for today.`}</div>}
                   {openTasks.length>0&&<button className="home-panel-link home-list-footer" onClick={()=>navigate('tasks')}>View all tasks <ArrowRight size={14}/></button>}
                   {completedPriorities.length>0&&<details className="home-completed-priorities" key={today+'-'+priorityFilter}>
                     <summary><ChevronDown size={16}/><CheckCircle2 size={17}/> Completed today ({completedPriorities.length})</summary>

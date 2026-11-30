@@ -3,12 +3,12 @@
 .pdf-workspace :is(.btn,.icon-btn) {
   border-radius:var(--au-control-radius);
 }
-.app-shell .btn.primary {
+.app-shell :is(.btn.primary,.home-open-course,.topbar-quick-focus) {
   background:var(--au-action);
   border-color:var(--au-action);
   color:var(--au-action-text);
 }
-.app-shell .btn.primary:hover:not(:disabled) {
+.app-shell :is(.btn.primary,.home-open-course,.topbar-quick-focus):hover:not(:disabled) {
   background:color-mix(in srgb,var(--au-action) 85%,var(--au-action-text));
   color:var(--au-action-text);
 }
@@ -100,11 +100,11 @@
 .app-shell .dashboard-intro p {font-size:.86rem; margin:0}
 .app-shell :is(.home-stat,.home-panel) {border-radius:var(--au-panel-radius); box-shadow:none}
 .app-shell .home-course-panel .home-course-tile {
-  background:var(--soft); border:1px solid var(--line); grid-template-rows:auto auto 1fr auto auto;
-  border-radius:var(--au-radius); padding:0 10px 10px; overflow:hidden;
+  background:var(--soft); border:1px solid var(--line);
+  border-radius:var(--au-radius); overflow:hidden;
 }
-.home-course-cover {aspect-ratio:3.6; overflow:hidden; margin:0 -10px 4px; border-bottom:1px solid var(--line); background:var(--soft)}
-.home-course-cover img {display:block; width:100%; height:100%; object-fit:cover; object-position:center}
+.home-course-cover {overflow:hidden; border-bottom:1px solid var(--line); background:var(--soft)}
+.home-course-cover img {display:block; width:100%; height:100%; object-fit:cover; object-position:center 55%}
 .theme-dark .home-course-cover img {filter:brightness(.84)}
 .app-shell .home-priority-tag.past-plan,.app-shell .home-overdue-pill {
   color:var(--status-warning); background:var(--status-warning-bg);

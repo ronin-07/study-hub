@@ -34,6 +34,7 @@
 .section-title h3:has(.workspace-section-icon) {display:flex; align-items:center; gap:8px}
 .activity-type-icon:is([data-kind="lecture"],[data-kind="notes"]) {background:var(--planned-fill); color:var(--planned-ink)}
 .activity-type-icon:is([data-kind="questions"],[data-kind="assignment"]) {background:var(--missed-fill); color:var(--missed-ink)}
+.activity-type-icon[data-kind="exam-questions"] {background:var(--deadline-fill); color:var(--deadline-ink)}
 .workspace-metric {
   display:flex; align-items:center; gap:12px; min-height:clamp(69px,8.5vh,94px); padding:11px 14px;
   border:1px solid var(--line); border-radius:12px; background:var(--paper);
@@ -45,7 +46,7 @@
 .workspace-metric-copy {min-width:0; display:grid; gap:3px}
 .app-shell .workspace-metric .workspace-metric-copy strong {font:700 clamp(23px,2.2vw,34px)/1 Manrope,Inter,sans-serif; color:var(--text); font-variant-numeric:tabular-nums}
 .app-shell .workspace-metric .workspace-metric-copy strong .progress-animated-number {font:inherit; min-width:0; text-align:start}
-.workspace-metric-copy span:not(.progress-animated-number):not(.progress-visually-hidden) {font-size:12px; color:var(--muted)}
+.workspace-metric-label {font-size:12px; color:var(--muted)}
 
 .app-shell .sidebar:not(.is-collapsed) {--sidebar-default-width:clamp(190px,14vw,290px); padding:22px 16px 16px}
 .app-shell .sidebar {background:linear-gradient(160deg,#20372b,#1a2e25 65%,#20362b)}
@@ -107,16 +108,23 @@
   .auleno-feature::before {opacity:.09}
 }
 
-.app-shell .dashboard-intro {display:grid; align-content:center; padding:4px 0 11px; min-height:clamp(100px,11.6vh,139px)}
+.app-shell .dashboard-intro {display:grid; align-content:center; padding:4px 0 11px; min-height:clamp(100px,10.25vh,125px)}
 .app-shell .main-area:has(.environment-tasks) .work-page-heading :is(h1,p,.eyebrow),
 .app-shell .premium-focus-heading :is(h1,p,.eyebrow) {color:#fffefa; text-shadow:0 1px 5px #102019}
-.app-shell .home-stat.workspace-metric {display:flex; gap:12px; padding:10px 13px; border-radius:12px; background:color-mix(in srgb,var(--paper) 94%,transparent)}
-.app-shell .home-stat.workspace-metric .workspace-metric-copy {display:grid}
+.app-shell .home-stat.workspace-metric {
+  gap:12px; padding:10px 13px; border-radius:12px;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--paper) 96%,var(--soft)),color-mix(in srgb,var(--paper) 93%,transparent));
+}
+.app-shell .home-stat.workspace-metric[data-tone="overdue"] {border-color:color-mix(in srgb,var(--overdue-ink) 35%,var(--line))}
+@media(min-width:811px) {
+  .home-stats-grid:has([data-tone="overdue"]) {grid-template-columns:repeat(5,minmax(0,1fr))}
+}
 .app-shell .home-layout {gap:clamp(12px,1vw,20px)}
-.app-shell :is(.home-main-column,.home-side-column) {gap:clamp(11px,1vw,18px)}
+.app-shell :is(.home-main-column,.home-side-column) {gap:clamp(11px,1vw,16px)}
 .app-shell .home-panel {padding:clamp(11px,1vw,17px)}
-.app-shell .home-course-panel .home-course-tile {position:relative; padding:0 11px 8px; gap:4px; grid-template-rows:auto auto 1fr auto auto}
-.app-shell .home-course-cover {position:relative; height:clamp(78px,11vh,118px); aspect-ratio:auto; margin:0 -11px 3px}
+.app-shell .home-course-panel .home-course-tile {position:relative; padding:0 12px 8px; gap:3px; grid-template-rows:auto auto 1fr auto auto}
+.app-shell .home-course-cover {position:relative; height:clamp(72px,10.2vh,110px); margin:0 -12px 2px}
+.app-shell .home-course-overview {gap:3px}
 .app-shell .home-course-panel .home-course-tile :is(.home-course-topic,.home-course-workload) {line-height:1.35}
 .app-shell .home-course-panel .home-course-workload {padding:0; background:none}
 .app-shell .home-widget-heading {margin-bottom:6px}
@@ -126,9 +134,10 @@
 .app-shell .home-week-strip .home-widget-heading {margin-bottom:8px}
 .app-shell .home-day {min-height:59px}
 .app-shell .home-day-dot.has-work {background:var(--teal); box-shadow:none}
-.home-cover-status {position:absolute; inset:8px 9px auto auto; box-shadow:0 1px 5px #111a1855}
+.home-cover-status {position:absolute; inset:9px 9px auto auto; box-shadow:0 1px 5px #111a1855}
 .app-shell .home-course-title h3 {font:700 clamp(13px,1vw,18px)/1.25 Manrope,Inter,sans-serif}
 .app-shell .home-course-tile .home-course-progress>span {display:flex; align-items:center; justify-content:space-between; gap:5px}
+.app-shell .home-course-tile .home-course-progress {gap:4px}
 .app-shell .home-course-tile .home-progress-track {height:5px}
 .app-shell .home-course-actions {margin-top:2px}
 .app-shell .home-course-actions :is(.home-open-course,.home-subtle-button) {min-height:30px; padding-block:4px}
@@ -138,16 +147,21 @@
   border-radius:0; background:transparent; box-shadow:none;
 }
 .app-shell .home-priority-list .home-priority-row:hover,.app-shell .home-priority-list .home-priority-row:focus-within {background:var(--soft); border-radius:5px; box-shadow:none}
-.app-shell .home-priority-list .home-priority-row.overdue::before {display:none}
+.app-shell .home-priority-list .home-priority-row.overdue {background:color-mix(in srgb,var(--overdue-fill) 45%,transparent)}
+.app-shell .home-priority-list .home-priority-row.overdue::before {top:8px; bottom:8px; width:2px; background:var(--overdue-ink)}
 .app-shell .home-priority-row .home-priority-tag {display:inline-flex; padding:3px 6px; border-radius:5px; font-size:11px; color:var(--status-ink); background:var(--status-fill)}
 .app-shell .home-priority-deadline {font-size:11px; font-weight:650; color:var(--status-ink); white-space:nowrap}
 .app-shell .home-priority-list .home-priority-info strong {line-height:1.25}
 .app-shell .home-priority-list .home-priority-info small {margin-top:2px; line-height:1.3}
-.home-list-footer {margin-top:7px}
+.home-list-footer {margin-top:5px}
 @media(max-width:620px) {
+  .app-shell .home-stat.workspace-metric {gap:8px; padding-inline:9px}
+  .app-shell .home-stat.workspace-metric .workspace-metric-icon {width:34px; height:34px}
+  .app-shell .home-stat.workspace-metric .workspace-metric-label {overflow-wrap:anywhere}
   .app-shell .home-priority-list .home-priority-row {flex-wrap:wrap; gap:5px; padding-block:8px}
   .home-priority-row .home-priority-info {flex:1 1 43%}
-  .app-shell .home-course-cover {height:88px}
+  .app-shell .home-course-cover {height:clamp(86px,26vw,105px)}
+  .app-shell .home-course-actions :is(.home-open-course,.home-subtle-button),.app-shell .home-list-footer {min-height:44px}
   .app-shell .home-course-panel .home-course-grid {grid-auto-flow:row; grid-auto-columns:auto; grid-template-columns:minmax(0,1fr); overflow:visible; scroll-snap-type:none}
   .app-shell .home-course-pagination {display:none}
   .app-shell .home-count-pill {margin-inline-start:auto}

@@ -16,7 +16,7 @@ export function WorkspaceMetric({ label, value, icon: Icon, tone, className = ''
 }) {
   return <div className={'workspace-metric '+className} data-tone={tone}>
     <span className="workspace-metric-icon"><Icon size={21} aria-hidden="true"/></span>
-    <div className="workspace-metric-copy"><strong>{value}</strong><span>{label}</span></div>
+    <div className="workspace-metric-copy"><strong>{value}</strong><span className="workspace-metric-label">{label}</span></div>
   </div>;
 }
 export function Badge({ children, tone = 'muted' }: { children: ReactNode; tone?: 'muted' | 'good' | 'warning' | 'danger' }) {

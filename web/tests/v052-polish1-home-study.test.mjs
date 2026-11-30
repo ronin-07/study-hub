@@ -19,8 +19,9 @@ test('Home avoids empty deadline repetition and redundant Today badges',()=>{
   assert.match(home,/status\.overdue>0\?<span className="home-cover-status semantic-status" data-tone="overdue"/);
   assert.match(home,/status\.missed>0\?<span className="home-cover-status semantic-status" data-tone="missed"/);
   assert.doesNotMatch(home,/home-today-pill">Today/);
-  assert.match(home,/activityStatus\(i,today\)==='overdue'\|\|activityStatus\(i,today\)==='past-plan'/);
-  assert.match(home,/activityStatusLabel\(activityStatus\(i,today\)\)/);
+  assert.match(home,/const status=activityStatus\(i,today\)/);
+  assert.match(home,/status==='overdue'\|\|status==='past-plan'/);
+  assert.match(home,/activityStatusLabel\(status\)/);
 });
 test('Study header is contextual and the weekly checklist hides duplicated checklist-only labels',()=>{
   assert.match(study,/in this semester/);
