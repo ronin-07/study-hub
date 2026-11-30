@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { BookOpen, Check, ChevronDown, Circle, ExternalLink, FileText, Search, Trash2 } from 'lucide-react';
-import { Card, EmptyState, FormRow, SectionTitle } from '@/components/common';
+import { BookOpen, Check, ChevronDown, Circle, ExternalLink, FileText, LayoutGrid, List, Search, Trash2 } from 'lucide-react';
+import { Badge, Card, EmptyState, FormRow, SectionTitle } from '@/components/common';
 import { AulenoIllustration } from '@/components/auleno-art';
 import { IllustratedEmptyState } from '@/components/illustrated-empty-state';
 import { WorkspaceActionsMenu } from '@/components/task-actions-menu';
@@ -29,6 +29,7 @@ export function ResourceLibrary({ courses, resources, personalId, selection, onF
   busy?: boolean;
 }) {
   const [search, setSearch] = useState('');
+  const [view, setView] = useState<'list'|'grid'>('list');
   const files = resources.filter(resource => resourcePdfId(resource) || /\.pdf(?:[?#]|$)/i.test(resource.url ?? ''))
     .sort((first, second) => first.title.localeCompare(second.title, undefined, { numeric: true }));
   const courseIds = new Set(files.map(file => file.course_id));
@@ -41,7 +42,7 @@ export function ResourceLibrary({ courses, resources, personalId, selection, onF
 
   return <Card>
     <div className="resource-library-list-heading">
-      <SectionTitle title="Added PDFs"/>
+      <SectionTitle title="Added PDFs" icon={FileText} aside={<Badge>{shownFiles.length} {shownFiles.length===1?'file':'files'}</Badge>}/>
       <div className="resource-library-filters" role="group" aria-label="Filter added PDFs">
         <button type="button" className={`btn small ${filter === '' ? 'primary' : 'secondary'}`}
           aria-pressed={filter === ''} onClick={() => onFilter('')}>All PDFs</button>
@@ -60,6 +61,10 @@ export function ResourceLibrary({ courses, resources, personalId, selection, onF
             checked: course.id === filter,
             run: () => onFilter(course.id),
           }))}/>}
+        {files.length>0&&<div className="segmented resource-view-toggle" role="group" aria-label="PDF library layout">
+          <button type="button" className={view==='list'?'selected':''} aria-pressed={view==='list'} aria-label="List view" onClick={()=>setView('list')}><List size={16}/></button>
+          <button type="button" className={view==='grid'?'selected':''} aria-pressed={view==='grid'} aria-label="Grid view" onClick={()=>setView('grid')}><LayoutGrid size={16}/></button>
+        </div>}
       </div>
     </div>
     {files.length > 0 && <label className="resources-search resource-library-search"><Search size={16} aria-hidden="true"/>
@@ -72,7 +77,7 @@ export function ResourceLibrary({ courses, resources, personalId, selection, onF
           action={<button type="button" className="btn secondary small" onClick={() => onFilter('')}>Show all PDFs</button>}/>
       : onAdd ? <IllustratedEmptyState compact scene="empty-library" title="No PDFs added yet" detail="Link a file in place or import a copy into your workspace."
           actionLabel="Add PDFs" onAction={onAdd} disabled={busy}/> : <p className="muted">PDFs you link to a course appear here.</p>)}
-    {shownFiles.map(resource => {
+    {shownFiles.length>0&&<div className="resource-library-results" data-view={view}>{shownFiles.map(resource => {
       const course = courses.find(entry => entry.id === resource.course_id);
       const location = resource.course_id === personalId ? 'My PDFs' : [
         course?.code ?? 'Course',
@@ -86,14 +91,14 @@ export function ResourceLibrary({ courses, resources, personalId, selection, onF
           <span className="planner-resource-preview-icon"><FileText size={17} aria-hidden="true"/></span>
           <span className="planner-resource-preview-copy"><strong>{resource.title}</strong><small>{location}</small></span>
           <small className="resource-library-file-source">{source}</small>
-          <OpenIcon className="planner-resource-preview-open" size={16} aria-hidden="true"/>
+          <span className="resource-preview-label" aria-hidden="true"><OpenIcon size={16}/> {resourcePdfId(resource)?'Preview':'Open link'}</span>
         </button>
         {onRemove && resource.source === 'local' && !course?.archived && <button type="button" className="icon-btn danger-hover"
           disabled={busy} aria-label={`Remove ${resource.title}`} onClick={() => onRemove(resource)}>
           <Trash2 size={16} aria-hidden="true"/>
         </button>}
       </div>;
-    })}
+    })}</div>}
   </Card>;
 }
 

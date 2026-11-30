@@ -1,10 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isActionable, belongsToToday, isOverdue, todayPriorities, upcomingWork, upcomingDeadlines, shiftCalendarMonth, focusTasksForContext } from '../lib/task-view.ts';
+import { isActionable, belongsToToday, isOverdue, summarizeWork, todayPriorities, upcomingWork, upcomingDeadlines, shiftCalendarMonth, focusTasksForContext } from '../lib/task-view.ts';
 
 const today = '2026-11-22';
 const task = (id, changes = {}) => ({
   id, title: id, planned_date: null, due_date: null, done: false, priority:'medium', ...changes
+});
+
+test('missed plans remain separate from today and actual overdue deadlines', () => {
+  const missedPlans = Array.from({length:6}, (_, index) => task('missed-'+index, {
+    planned_date:'2026-11-21', due_date:index<3?'2026-11-25':null,
+  }));
+  assert.deepEqual(summarizeWork(missedPlans,today),{plannedToday:0,missed:6,upcoming:3,overdue:0});
+  assert.equal(todayPriorities(missedPlans,today).length,6);
+  const overdue = task('overdue',{planned_date:'2026-11-19',due_date:'2026-11-20'});
+  const planned = task('today',{planned_date:today});
+  const completed = task('completed',{...overdue,done:true});
+  assert.deepEqual(summarizeWork([...missedPlans,overdue,planned,completed],today),{plannedToday:1,missed:6,upcoming:3,overdue:1});
 });
 
 test('today includes due today and past planned work without deadlines', () => {

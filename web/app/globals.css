@@ -1544,10 +1544,8 @@ html[data-study-hub-theme="light"]{color-scheme:light}
 .planner-v052-task-row .planner-v052-row-date{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;line-height:1.4}
 .planner-v052-task-row .planner-v052-date-line{display:inline-flex;align-items:center;gap:6px;max-width:100%;font-size:.73rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .planner-v052-task-row .planner-v052-date-line svg{flex-shrink:0;opacity:.8}
-.planner-v052-task-row .planner-v052-date-line.due{color:#e8b08f;font-weight:730}
-.planner-v052-task-row .planner-v052-date-line.due.overdue{color:var(--urgent)}
+.planner-v052-task-row .planner-v052-date-line.due{font-weight:730}
 .planner-v052-task-row .planner-v052-date-line.muted{opacity:.8}
-.app-shell:not(.theme-dark) .planner-v052-task-row .planner-v052-date-line.due{color:#96566e}
 .planner-v052-task-row .planner-v05-row-actions{display:flex;justify-content:flex-end;justify-self:end;align-items:center;gap:3px;margin-left:0;max-width:none;white-space:nowrap}
 .planner-v052-task-row .planner-v05-row-actions .icon-btn{min-width:36px;min-height:36px}
 .planner-v052-task-row .planner-v052-plan{min-height:34px}

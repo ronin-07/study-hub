@@ -26,7 +26,7 @@ test('Study illustrations appear only for no semester, no selected active course
 
 test('Calendar and Tasks illustrations are conditional and only expose existing add-task flow',()=>{
   assert.match(tasks,/!scheduled\.length&&!due\.length&&!dayExams\.length\?<IllustratedEmptyState compact scene="calendar-empty"/);
-  assert.match(tasks,/listed\.length\?listed\.map/);
+  assert.match(tasks,/listed\.length\?<>{currentPriorities\.map/);
   assert.match(tasks,/:<IllustratedEmptyState scene=\{mode===.+tasks-complete.+tasks-empty/);
   assert.match(tasks,/onAction=\{\(\)=>startCreate\(selectedDay\)\}/);
 });
