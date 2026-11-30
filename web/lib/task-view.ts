@@ -25,6 +25,19 @@ export function belongsToToday(item: Item, today: string): boolean {
   );
 }
 
+/** Counts used by workspace summaries. The priority queue also includes catch-up work. */
+export function summarizeWork(items: readonly Item[], today: string) {
+  const counts = { plannedToday: 0, missed: 0, upcoming: 0, overdue: 0 };
+  for (const item of items) {
+    if (item.done) continue;
+    if (item.planned_date === today) counts.plannedToday++;
+    if (item.due_date && item.due_date < today) counts.overdue++;
+    else if (item.planned_date && item.planned_date < today) counts.missed++;
+    if (item.due_date && item.due_date >= today) counts.upcoming++;
+  }
+  return counts;
+}
+
 const priorityOrder = {high: 0, medium: 1, low: 2} as const;
 const learningOrder: Record<Item['kind'], number> = {
   lecture: 0, notes: 1, reading: 2, questions: 3, exercise: 4, assignment: 5, revision: 6, personal: 7,

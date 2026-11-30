@@ -1,0 +1,253 @@
+/* Stage C workspace design. Public and reader layouts keep their own scales. */
+.app-shell {
+  --planned-ink:#455f7b;
+  --planned-fill:#e5ebf1;
+  --missed-ink:#78531f;
+  --missed-fill:#f3e7d2;
+  --deadline-ink:#3e6049;
+  --deadline-fill:#e2ece1;
+  --overdue-ink:#963f45;
+  --overdue-fill:#f3e1e0;
+}
+.app-shell.theme-dark {
+  --planned-ink:#bacce4;
+  --planned-fill:#2d3c48;
+  --missed-ink:#f1ca8f;
+  --missed-fill:#453725;
+  --deadline-ink:#bed6bc;
+  --deadline-fill:#304337;
+  --overdue-ink:#f0a7a5;
+  --overdue-fill:#482b2d;
+}
+[data-tone="planned"] {--status-ink:var(--planned-ink); --status-fill:var(--planned-fill)}
+[data-tone="missed"], .home-priority-tag.past-plan {--status-ink:var(--missed-ink); --status-fill:var(--missed-fill)}
+[data-tone="deadline"] {--status-ink:var(--deadline-ink); --status-fill:var(--deadline-fill)}
+[data-tone="overdue"], .home-priority-tag.overdue {--status-ink:var(--overdue-ink); --status-fill:var(--overdue-fill)}
+.semantic-status {
+  display:inline-flex; align-items:center; gap:4px; width:fit-content; padding:3px 7px; border-radius:6px;
+  font-size:11px; font-weight:650; line-height:1.35; color:var(--status-ink,var(--muted)); background:var(--status-fill,var(--soft));
+}
+.workspace-section-icon,.activity-type-icon,.home-exam-icon {
+  width:29px; height:29px; display:inline-grid; place-items:center; flex:none; border-radius:8px;
+  background:var(--soft); color:var(--teal);
+}
+.section-title h3:has(.workspace-section-icon) {display:flex; align-items:center; gap:8px}
+.activity-type-icon:is([data-kind="lecture"],[data-kind="notes"]) {background:var(--planned-fill); color:var(--planned-ink)}
+.activity-type-icon:is([data-kind="questions"],[data-kind="assignment"]) {background:var(--missed-fill); color:var(--missed-ink)}
+.workspace-metric {
+  display:flex; align-items:center; gap:12px; min-height:clamp(69px,8.5vh,94px); padding:11px 14px;
+  border:1px solid var(--line); border-radius:12px; background:var(--paper);
+}
+.workspace-metric-icon {
+  display:grid; place-items:center; flex:none; width:41px; height:41px; border-radius:9px;
+  color:var(--status-ink,var(--teal)); background:var(--status-fill,var(--soft));
+}
+.workspace-metric-copy {min-width:0; display:grid; gap:3px}
+.workspace-metric-copy strong {font:700 clamp(23px,2.2vw,34px)/1 Manrope,Inter,sans-serif; color:var(--text); font-variant-numeric:tabular-nums}
+.workspace-metric-copy span:not(.progress-animated-number):not(.progress-visually-hidden) {font-size:12px; color:var(--muted)}
+
+.app-shell .sidebar:not(.is-collapsed) {--sidebar-default-width:clamp(190px,14vw,290px); padding:22px 16px 16px}
+.app-shell .sidebar {background:linear-gradient(160deg,#20372b,#1a2e25 65%,#20362b)}
+.app-shell .sidebar::before {
+  inset:auto 0 0; height:min(52%,550px);
+  mask-image:linear-gradient(180deg,transparent 3%,#000 51%);
+  background:url('/brand/final/sidebar-landscape.svg') center bottom / 100% auto no-repeat;
+  opacity:.72;
+}
+.app-shell .sidebar:not(.is-collapsed) .sidebar-header {align-items:center; margin-bottom:33px}
+.app-shell .sidebar:not(.is-collapsed) .sidebar-header .brand {padding:0; gap:9px}
+.app-shell .sidebar .sidebar-header .sidebar-brand-copy strong {font-size:clamp(18px,1.44vw,26px); line-height:1.14; font-weight:700}
+.app-shell .sidebar .sidebar-collapse-button {width:34px; min-width:34px; height:34px; min-height:34px; flex-basis:34px}
+.app-shell .sidebar .nav-label {padding:0 10px 11px; font-size:11px}
+.app-shell .sidebar .side-nav {gap:4px}
+.app-shell .sidebar .nav-btn {min-height:46px; gap:12px; padding:8px 12px; border-radius:10px; font-size:15px; font-weight:550}
+.app-shell .sidebar .nav-btn.current {font-weight:650}
+.app-shell .sidebar.is-collapsed .nav-btn {justify-content:center; padding-inline:4px}
+.app-shell .sidebar .sidebar-bottom {padding:12px 3px 0}
+.app-shell .sidebar .sidebar-profile {padding:0 4px; margin-bottom:8px}
+.app-shell .sidebar .sidebar-account {padding-inline:4px}
+.app-shell .sidebar .sidebar-signout {background:#ffffff08; border-color:#c8d6c640; color:#e8ede6; border-radius:8px}
+.app-shell .workspace-toolbar .breadcrumb {font-size:13px; font-weight:550}
+.app-shell .workspace-toolbar .topbar-datetime {font-size:12px; font-weight:550}
+.app-shell .workspace-toolbar .topbar-quick-focus {font-size:12px}
+.app-shell .main-area > .page-content {padding-top:clamp(18px,1.4vw,28px)}
+.main-area > .page-content :is(.dashboard-intro,.page-heading) h1 {font:700 clamp(28px,2.6vw,49px)/1.12 Manrope,Inter,sans-serif; letter-spacing:-.035em}
+.main-area > .page-content :is(.dashboard-intro,.page-heading) p {font-size:clamp(13px,1vw,15px)}
+.main-area > .page-content :is(.dashboard-intro,.page-heading) .eyebrow {font-size:11px; letter-spacing:1.5px; font-weight:650}
+.workspace-environment {height:clamp(265px,34vh,420px)}
+.workspace-environment::after {
+  background:linear-gradient(0deg,var(--bg),transparent 77%),
+    linear-gradient(90deg,color-mix(in srgb,var(--bg) 91%,transparent),color-mix(in srgb,var(--bg) 45%,transparent) 43%,transparent 89%);
+}
+:is(.environment-home,.environment-study,.environment-tasks,.environment-focus)::after {
+  background:linear-gradient(0deg,var(--bg),transparent 77%),linear-gradient(90deg,#102019e0,#13231b77 44%,transparent 86%);
+}
+.environment-home img {object-position:center 46%}
+.environment-study img {object-position:center 54%}
+.environment-tasks img {object-position:center 31%}
+.environment-calendar img {object-position:center 62%}
+.environment-focus img {object-position:center 53%}
+.environment-resources img {object-position:center 50%}
+.auleno-feature::before {
+  content:""; position:absolute; inset:0 0 0 auto; z-index:-1; width:min(46%,360px); pointer-events:none;
+  background:var(--au-feature-muted); opacity:.19;
+  mask-image:linear-gradient(90deg,transparent,#000 35%),url('/brand/architectural-arches.svg');
+  mask-size:100% 100%,auto 95%; mask-position:center,right bottom; mask-repeat:no-repeat; mask-composite:intersect;
+}
+.app-shell .auleno-feature::after {content:none}
+.app-shell .planner-study-hero:has(.progress-celebrating)::after {content:"✓  COURSE COMPLETE"; inset:8px 12px auto auto; width:auto; opacity:1; background:var(--paper)}
+@media(max-width:1400px) {
+  .app-shell .sidebar:not(.is-collapsed) {--sidebar-default-width:190px; padding-inline:12px}
+  .app-shell .sidebar .nav-btn {min-height:42px}
+}
+@media(max-width:810px) {
+  .app-shell .main-area > .page-content {padding-top:15px}
+  .workspace-environment {height:255px}
+  .auleno-feature::before {opacity:.09}
+}
+
+.app-shell .dashboard-intro {display:grid; align-content:center; padding:4px 0 11px; min-height:clamp(105px,11.8vh,150px)}
+.app-shell .main-area:has(.environment-tasks) .work-page-heading :is(h1,p,.eyebrow),
+.app-shell .premium-focus-heading :is(h1,p,.eyebrow) {color:#fffefa; text-shadow:0 1px 5px #102019}
+.app-shell .home-stat.workspace-metric {display:flex; gap:12px; padding:10px 13px; border-radius:12px}
+.app-shell .home-stat.workspace-metric .workspace-metric-copy {display:grid}
+.app-shell .home-course-panel .home-course-tile {position:relative; padding:0 11px 10px; gap:6px; grid-template-rows:auto auto 1fr auto auto}
+.app-shell .home-course-cover {position:relative; height:clamp(66px,10.1vh,118px); aspect-ratio:auto; margin:0 -11px 3px}
+.home-cover-status {position:absolute; inset:8px 9px auto auto; box-shadow:0 1px 5px #111a1855}
+.app-shell .home-course-title h3 {font:700 clamp(13px,1vw,18px)/1.25 Manrope,Inter,sans-serif}
+.app-shell .home-course-tile .home-course-progress>span {display:flex; align-items:center; justify-content:space-between; gap:5px}
+.app-shell .home-course-tile .home-progress-track {height:5px}
+.app-shell .home-course-actions {margin-top:2px}
+.app-shell .home-course-actions :is(.home-open-course,.home-subtle-button) {min-height:30px; padding-block:4px}
+.app-shell .home-priorities .home-panel-heading {margin-bottom:7px}
+.app-shell .home-priority-list .home-priority-row {
+  margin:0; min-height:46px; padding:5px 2px; gap:8px; border:0; border-bottom:1px solid var(--line);
+  border-radius:0; background:transparent; box-shadow:none;
+}
+.app-shell .home-priority-list .home-priority-row:hover,.app-shell .home-priority-list .home-priority-row:focus-within {background:var(--soft); border-radius:5px; box-shadow:none}
+.app-shell .home-priority-list .home-priority-row.overdue::before {display:none}
+.app-shell .home-priority-row .home-priority-tag {display:inline-flex; padding:3px 6px; border-radius:5px; font-size:11px; color:var(--status-ink); background:var(--status-fill)}
+.app-shell .home-priority-deadline {font-size:11px; font-weight:650; color:var(--status-ink); white-space:nowrap}
+.app-shell .home-priority-list .home-priority-info small {margin-top:2px}
+.home-list-footer {margin-top:7px}
+@media(max-width:620px) {
+  .app-shell .home-priority-list .home-priority-row {flex-wrap:wrap; gap:5px; padding-block:8px}
+  .home-priority-row .home-priority-info {flex:1 1 43%}
+  .app-shell .home-course-cover {height:88px}
+}
+
+/* Study and the shared activity rows */
+@media(min-width:1120px) {
+  .app-shell .planner-study-shell {grid-template-columns:clamp(206px,15.2vw,282px) minmax(0,1fr)}
+}
+.app-shell .planner-study-rail {padding:clamp(12px,1.2vw,20px)}
+.app-shell .planner-semester-course {align-items:start; gap:9px; min-height:39px; padding:8px 10px}
+.app-shell .planner-semester-course-name {white-space:normal; overflow-wrap:anywhere; line-height:1.38}
+.app-shell .planner-semester-course.selected {box-shadow:inset 3px 0 var(--teal); background:var(--soft); color:var(--text)}
+.app-shell .planner-study-tabs button {min-height:38px}
+.app-shell .planner-study-hero {min-height:clamp(110px,12.5vh,144px)}
+.app-shell .planner-study-hero .planner-hero-progress strong {
+  font:700 clamp(26px,2.1vw,36px)/1.1 Manrope,Inter,sans-serif; letter-spacing:-.04em;
+}
+.app-shell .planner-study-hero .planner-hero-progress strong span:not(.progress-visually-hidden) {
+  font:inherit; color:inherit; letter-spacing:inherit; text-transform:none;
+}
+.planner-study-shell .planner-classic-card-title h3,
+.planner-study-shell .exam-checklist-toggle>span:first-child {display:flex; align-items:center; gap:7px}
+.planner-study-shell .planner-classic-card-title h3>svg,
+.planner-study-shell .exam-checklist-toggle>span:first-child>svg {color:var(--teal); flex:none}
+.planner-study-shell .planner-activity-heading .activity-type-icon,
+.planner-v05-task-heading .activity-type-icon {width:24px; height:24px; border-radius:6px}
+.planner-study-shell .planner-activity-heading {align-items:center}
+.planner-study-shell .planner-activity-metadata [data-tone] {color:var(--status-ink)}
+.app-shell :is(.planner-activity-pill,.planner-v05-context-status).past-plan {color:var(--missed-ink); background:var(--missed-fill)}
+.app-shell :is(.planner-activity-pill,.planner-v05-context-status).overdue {color:var(--overdue-ink); background:var(--overdue-fill)}
+.app-shell :is(.planner-activity-pill,.planner-v05-context-status).planned {color:var(--planned-ink); background:var(--planned-fill)}
+.app-shell :is(.planner-activity-pill,.planner-v05-context-status).due {color:var(--deadline-ink); background:var(--deadline-fill)}
+
+/* Task and calendar projections */
+.app-shell .planner-v05-summary>.workspace-metric {display:flex; flex-direction:row; align-items:center; gap:10px}
+.app-shell .planner-v05-summary .workspace-metric-copy>span {font-weight:550}
+.app-shell .planner-v05-summary>.workspace-metric[data-tone="overdue"] {border-color:color-mix(in srgb,var(--overdue-ink) 35%,var(--line))}
+.task-tab-count {background:var(--soft); color:var(--muted); padding:2px 5px; border-radius:5px; font-size:10px}
+.app-shell .planner-v05-list-heading.task-priority-summary {display:flex; align-items:center; min-height:95px; padding:12px 16px; margin-bottom:7px}
+.app-shell .planner-v05-list-heading.task-priority-summary h3 {font-size:clamp(19px,1.6vw,26px); margin:4px 0 2px}
+.task-priority-summary p {color:inherit; opacity:.85; font-size:12px}
+.task-priority-total {display:flex; align-items:baseline; gap:5px; white-space:nowrap}
+.task-priority-total strong {font:700 clamp(23px,2.1vw,35px)/1 Manrope,Inter,sans-serif}
+.task-missed-heading {display:flex; align-items:center; gap:7px; margin:13px 0 4px; color:var(--status-ink); font-size:13px}
+.task-missed-heading span {background:var(--status-fill); border-radius:5px; padding:2px 6px}
+.app-shell .planner-v05-list .planner-v052-task-row {
+  margin:0; padding-block:8px; border:0; border-bottom:1px solid var(--line);
+  border-radius:0; min-height:57px; background:transparent; box-shadow:none;
+}
+.app-shell .planner-v05-list .planner-v052-task-row:is(:hover,:focus-within) {background:var(--soft); border-radius:6px}
+.app-shell .planner-v05-list .planner-v052-task-row.planner-target-item {box-shadow:inset 3px 0 var(--teal); background:var(--soft)}
+.app-shell .planner-v052-task-row .planner-v052-date-line[data-tone] {color:var(--status-ink)}
+.app-shell .planner-v05-row-actions .planner-focus-action {border:1px solid var(--line); border-radius:50%; width:34px; min-width:34px; height:34px; min-height:34px}
+.app-shell .calendar-workspace-card .planner-v05-toolbar {justify-content:space-between}
+.app-shell .planner-v052-calendar-summary {gap:clamp(9px,2vw,25px); padding:0; border:0; margin:0}
+.planner-v052-calendar-summary [data-tone] {color:var(--status-ink)}
+.app-shell .planner-v05-calendar-heading h3 {font-size:clamp(18px,1.55vw,27px); letter-spacing:-.035em}
+.app-shell .planner-v05-day {min-height:clamp(57px,7.05vh,85px)}
+.app-shell .planner-v05-day .planner-v05-day-number {display:grid; place-items:center; width:21px; height:21px; border-radius:50%}
+.app-shell .planner-v05-day.today .planner-v05-day-number {background:var(--teal); color:var(--paper)}
+.app-shell .planner-v05-day.selected {background:var(--soft); box-shadow:inset 0 0 0 1px var(--teal)}
+.calendar-grid-footer {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:7px 14px; margin-top:11px}
+.calendar-grid-footer .planner-v05-hint {margin:0}
+.calendar-legend {display:flex; flex-wrap:wrap; gap:7px 13px}
+.calendar-legend span {display:flex; align-items:center; gap:5px; font-size:11px; color:var(--status-ink)}
+.calendar-legend i {width:7px; height:7px; border-radius:50%; background:currentColor}
+.planner-v05-agenda-title small {color:inherit; opacity:.82}
+.app-shell .planner-v05-agenda .illustrated-empty {
+  display:flex; flex-direction:column; justify-content:center; text-align:center;
+  min-height:clamp(200px,28vh,335px); margin-top:9px;
+}
+.app-shell .planner-v05-agenda .illustrated-empty .auleno-illustration {width:clamp(76px,8vw,135px)}
+.planner-v05-agenda .illustrated-empty-actions {justify-content:center}
+.app-shell .planner-v052-unscheduled .planner-v05-inbox-toggle {display:flex; align-items:center; gap:7px; padding:8px 4px}
+.planner-v05-inbox-toggle[aria-expanded="true"] svg:last-child {transform:rotate(180deg)}
+@media(max-width:620px) {
+  .app-shell .planner-v05-day {min-height:51px}
+  .app-shell .planner-v05-day-markers span {font-size:8px; padding:1px 3px; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; display:block}
+  .app-shell .planner-v05-summary>.workspace-metric {padding:7px; gap:6px}
+  .app-shell .planner-v05-summary .workspace-metric-icon {width:27px; height:27px}
+  .app-shell .planner-v05-summary .workspace-metric-icon svg {width:16px}
+}
+
+/* Focus setup and resources */
+.focus-session-heading {display:flex; justify-content:space-between; align-items:center; gap:9px; text-align:start; margin:0 0 18px}
+.focus-session-heading h2 {font-size:clamp(19px,1.5vw,26px); margin:3px 0 0}
+.focus-session-heading .semantic-status {padding:4px 8px}
+.focus-session-heading .live-dot {width:6px; height:6px; box-shadow:none}
+.app-shell[data-immersive-focus] .focus-session-heading {display:none}
+.app-shell:not([data-immersive-focus]) .focus-card .focus-settings {
+  grid-template-columns:repeat(2,minmax(0,1fr)); width:min(100%,680px); margin:0 auto 14px; gap:12px;
+}
+.app-shell:not([data-immersive-focus]) .focus-card .timer-dial {width:clamp(235px,29vh,340px); margin:17px auto}
+.app-shell:not([data-immersive-focus]) .focus-card .au-focus-time {font-size:clamp(41px,5.4vh,70px); font-weight:700}
+.app-shell:not([data-immersive-focus]) .focus-card .au-focus-dial[data-running="false"] {--au-ring-track:color-mix(in srgb,var(--au-ring-progress) 80%,var(--line))}
+.app-shell .premium-focus .au-focus-dial:not([data-running="true"][data-motion="true"]) .au-focus-pulse {opacity:.13}
+.app-shell:not([data-immersive-focus]) .focus-card .focus-start {width:min(100%,340px); min-width:0; margin-inline:auto}
+.app-shell .focus-card .focus-tip {margin-top:11px}
+.focus-week-stat {flex-direction:column; align-items:start; gap:4px; padding:12px; background:var(--soft); border:0; border-radius:8px}
+.focus-week-stat strong,.focus-goal-progress-copy strong {font:700 clamp(22px,2vw,35px)/1.2 Manrope,Inter,sans-serif; letter-spacing:-.045em}
+.focus-goal-progress-copy {margin:0 0 8px; font-size:12px}
+.focus-goal-aside {padding:0}
+.resources-view .resources-no-selection .auleno-illustration {width:clamp(96px,10vw,150px)}
+.resources-row-actions {display:flex; justify-content:flex-end; flex-wrap:wrap; gap:6px; flex:none}
+.resources-row-actions .btn {min-height:32px}
+.resources-view .resources-connection-line {color:var(--deadline-ink)}
+.resource-view-toggle button {min-width:32px; min-height:30px; display:grid; place-items:center}
+.resource-preview-label {display:flex; align-items:center; justify-content:end; gap:5px; color:var(--teal); white-space:nowrap; font-size:12px}
+.resource-library-results[data-view="grid"] {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr)); gap:9px}
+.resource-library-results[data-view="grid"] .resource-library-file {padding:8px; border:1px solid var(--line); border-radius:8px; background:var(--soft)}
+.resource-library-results[data-view="grid"] .planner-resource-preview-row {display:grid; grid-template-columns:auto minmax(0,1fr); row-gap:8px; border:0; padding:2px}
+.resource-library-results[data-view="grid"] :is(.resource-library-file-source,.resource-preview-label) {grid-column:2; justify-content:start}
+.resource-library-results .resource-library-file-source {min-width:0}
+@media(max-width:700px) {
+  .app-shell:not([data-immersive-focus]) .focus-card .focus-settings {grid-template-columns:1fr; max-width:420px}
+  .resources-view :is(.resources-index-row,.drive-row) {flex-wrap:wrap}
+  .resources-view .resources-row-actions {width:100%}
+  .resource-preview-label {font-size:11px}
+}
