@@ -1294,7 +1294,7 @@ export default function Page() {
     if(resourcesActive&&folderBrowserVisible&&!currentFolderLoaded)browseDrive(currentFolder.id);
   },[resourcesActive,folderBrowserVisible,currentFolderLoaded,currentFolder.id,browseDrive]);
 
-  if (desktopBuild&&desktopSetup&&!desktopSetup.initialized) return <DesktopWelcome theme={theme}
+  if (desktopBuild&&desktopSetup&&!desktopSetup.initialized) return <DesktopWelcome theme={theme} onToggleTheme={toggleTheme}
     onSample={desktopSetup.beta?()=>openDesktopWorkspace('sample'):undefined}
     onSetup={async()=>{
       await api<DesktopSetup>('/api/desktop/setup',null,{method:'POST',body:{mode:'blank'},timeoutMs:15000});
