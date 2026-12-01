@@ -1,5 +1,24 @@
 # Auleno final polish progress
 
+## Release scope for Groups 04–10
+
+- [x] Record the approved desktop-only release scope for Web, Windows and macOS.
+- [ ] Compare affected pages in light and dark at 1366 × 768, 1920 × 1080 and 2560 × 1440 CSS px.
+- [ ] Preserve existing mobile paths through shared changes. Mobile-specific defects, layout tuning, navigation and extensive screenshots belong to the separate [mobile backlog](auleno-mobile-backlog.md).
+- [ ] Continue one approved group at a time with the shared safeguards, local checkpoints, and verified comparison archives.
+
+### Cumulative Group 10 desktop backlog
+
+- Recheck the approved G01 Home composition, including the remaining footer spacing and seven-day cell proportions.
+- Keep the documented G02 Study/Exam Prep layout differences and the G03 secondary-tab banner, filter and empty-state measurements for combined desktop review.
+- Recheck G04's Tasks first-row offset and Calendar grid offset and agenda row height while retaining the real scope filter, task metadata and keyboard actions.
+- Run the cross-page desktop layout and interaction matrix on the three release viewport sizes, including typography, keyboard access, focus and scroll behavior.
+- Consolidate prior verification and remaining release gates, including native installs/upgrades and controlled Firebase and Drive checks.
+
+### Group 07 investigation
+
+- The extended desktop smoke sometimes opens the sample PDF correctly, then fails to settle on page 7 after an outline selection. It appeared in G02 and cleared on retry. It recurred in G03 across multiple attempts, where the reader reported page 12 and the 14-second wait expired. Reproduce in G07 and distinguish reader navigation or scroll state from browser-test timing. The focused G03 desktop Study smoke passed.
+
 ## Group 01 · Shared design system and Home
 
 Starting HEAD `bc75a85` on `feat/auleno-design-fidelity`, with a clean working tree. Local implementation checkpoints `a6cbe49` and `5c5c588`.
@@ -56,3 +75,21 @@ The final source checkpoint `77e8382` passed 275 web tests, TypeScript, the shar
 The empty library illustration is 160 CSS px as specified. The library rows are 61 px and the empty exam-paper panel is 290 px. Both themes preserved the populated Group 02 landmarks. The gallery documents the different runtime content, remaining layout deviations and missing exact references.
 
 Last safe source commit `77e8382`. See the following documentation commit for the review record. Next action is to wait for Group 03 approval before starting Group 04. All Group 03 commits are local.
+
+## Group 04 · Tasks and Calendar
+
+Starting HEAD `a96075e` on `feat/auleno-design-fidelity`, with a clean working tree. Group 03 is approved. The desktop release scope above applies.
+
+Local source checkpoints `9bd0a99` and `2e5dc79`.
+
+- [x] Read the Group 04 brief, shared rules, reference index and integrated Stage C Tasks and Calendar states.
+- [x] Capture the baseline and approved HTML/CSS in both themes at the desktop release sizes.
+- [x] Refine Tasks and Calendar presentation and contextual states.
+- [x] Verify shared task semantics, scope, scheduling, completion, search and keyboard actions.
+- [x] Record measured before/after differences and validate the separate G04 review ZIP.
+
+The approved G03 baseline and integrated Stage C render produced 58 before and 54 reference screenshots. The standalone Tasks V3 and Calendar V3 bundle files were unavailable. The integrated prototype includes their alternate scenarios and page notes. The source now provides distinct Tasks tab contexts, actual completion feedback, explicit resource actions, date metadata, a clearer Calendar legend and an unscheduled drawer.
+
+The final source checkpoint `2e5dc79` passed 275 web tests, six isolated backend tests, TypeScript, both frontend builds, both Chromium interaction groups and the focused desktop smoke with the local sidecar. The 58 final captures cover both themes at all desktop release widths. At 1920 × 1080 CSS px, the Tasks metric is 29 px, the first row is 80.6 px against the 78.3 px reference, and the Calendar grid is 907.7 px wide against 909.1 px. The 83 px Calendar cell and 190 px empty-day illustration match the Stage C measurements. Before/after geometry and remaining offsets are in the verification report.
+
+`Auleno-polish-G04-review.zip` contains 170 validated screenshots, the working offline gallery, measured landmarks, screenshots by viewport and theme, and the manual Preview checklist. ZIP integrity passed. Native installers and live services remain unverified. Next action is to wait for Group 04 approval before starting Group 05. All Group 04 commits are local.

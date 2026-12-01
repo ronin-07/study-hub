@@ -367,3 +367,70 @@ npm --prefix web run build
 ```
 
 The [production configuration matrix](#production-configuration-matrix) applies with zero changes to Firebase, Google OAuth and Drive, Vercel, data and storage, desktop identities and signing, and dependencies. To roll back Group 03, revert its documentation commit, `77e8382` and `2d2a94e` in that order. Review Group 03 before authorizing Group 04.
+
+## Group 04 · Tasks and Calendar
+
+The approved Group 03 checkpoint is `a96075e`. Group 04 source commits are `9bd0a99` and `2e5dc79` on `feat/auleno-design-fidelity`. Open `index.html` in the extracted `Auleno-polish-G04-review.zip` for the light and dark comparisons, screenshot manifest and measured landmarks.
+
+The release targets desktop Web, Windows and macOS. The [progress checklist](auleno-design-fidelity-progress.md#release-scope-for-groups-0410) retains the non-mobile Group 10 backlog and records the PDF outline timeout for Group 07. The [mobile backlog](auleno-mobile-backlog.md) holds deferred mobile-specific design and verification. Group 01–03 evidence remains available in the prior reports and archives.
+
+### Changes
+
+- `web/components/tasks-planner.tsx` now shows distinct Today, Upcoming and Completed summaries. It distinguishes a cleared day, priorities actually completed today, empty upcoming or completed lists, and filtered no matches. Task rows use an explicit Resource action, compact dates and true deadline-overdue labels.
+- Calendar retains Monday-first selection and the existing 42-day grid. It now shows distinct Today and selection cues, uses real summary counts as the status legend, exposes the separate overdue and exam counts to assistive technology, and keeps one contextual task-creation action. The unscheduled drawer exposes a count, clear empty state and keyboard Schedule action. Calendar continues to use its existing date and drag handlers.
+- `web/app/auleno-fidelity.css` scopes the desktop crop, metric sizes, action alignment, calendar grid and drawer refinements. The existing source tests in `web/tests` now assert the updated display paths and retain scheduling, date independence and resource action checks.
+
+### Evidence
+
+The comparison uses 1366 × 768, 1920 × 1080 and 2560 × 1440 CSS pixels in both themes at normal zoom and DPR 4/3. Before and after use the same fixed-clock synthetic data. Stage C supplies the approved Tasks and Calendar templates and alternate states. The standalone Tasks V3 and Calendar V3 archives were unavailable. The crowded-cell case uses an app fixture with five simultaneous markers and has no exact authored reference. The runtime keeps its real course filters, additional upcoming and unscheduled items, academic exam dates and 42-day Calendar. The reference uses sample rows and a variable week count.
+
+The review includes 58 before, 58 after and 54 approved-reference PNGs. The gallery links to full-resolution captures and shows the matching states side by side. Measurements at 1920 × 1080 were the same in both themes. Values are CSS pixels.
+
+| Landmark | Approved Stage C | Before | After |
+| --- | ---: | ---: | ---: |
+| Toolbar height | 54 | 54 | 54 |
+| Tasks metric figure | 29 | 34 | 29 |
+| Tasks first row height | 78.3 | 91.8 | 80.6 |
+| Tasks metadata column width | 165 | 160 | 165 |
+| Calendar grid width | 909.1 | 868.3 | 907.7 |
+| Calendar cell height | 83 | 76.1 | 83 |
+| Empty-day illustration width | 190 | 135 | 190 |
+| Expanded unscheduled drawer height | 250 | 469.6 | 252.3 |
+
+The Tasks first row begins 30.4 px below Stage C with the app's day context and real scope filter. The Calendar grid begins 19 px lower, and the deadline agenda row is 26.4 px taller with the existing metadata and actions. These remain on the G10 desktop backlog. See the archive's `landmarks.md` and measurement JSON for computed typography, colors and geometry at all three viewport sizes.
+
+### Verification
+
+| Check | Actual result |
+| --- | --- |
+| `npm --prefix web test` | 275 passed. Existing source assertions were updated for the labeled deadline and contextual empty states. |
+| `npm --prefix web run lint` | TypeScript passed. |
+| Web production build and shared desktop frontend export | Passed sequentially with isolated synthetic Firebase settings for the web build. |
+| Isolated SQLite Tasks and Calendar suite | Six passed in `backend/tests/test_tasks_calendar_v05.py`. |
+| Chromium interactions in light and dark | Passed. Verified shared task counts and status across Home, Study, Tasks and Calendar, search and keyboard filter reset, completion and undo, create/edit/delete, PDF preview, Today and selected-day behavior, exam-only counts, and dense Calendar markers at all three widths. Both drag-and-drop and keyboard scheduling changed only the planned date. A drop after the submission deadline sent no update. |
+| Desktop frontend with real local sidecar | Passed in Chromium using simulated native dialogs. Verified persisted task creation from Tasks, Calendar date selection and opening the unscheduled drawer by keyboard. The extended PDF outline check is tracked in G07. |
+| Review archive | Passed. All 170 PNGs decoded. All 346 gallery links and images resolved locally. Chromium switched themes and opened a full-resolution capture. ZIP integrity and the screenshot manifest passed. |
+| Native and live release gates | Native installers, signing, installed upgrades and live Firebase and Drive accounts remain manual checks. |
+
+The automated visual harness was corrected when a request returned 404 during setup and a completion assertion waited for a row that was meant to disappear. The completed run confirmed the row was removed and the state could be undone. Mobile-specific screenshots and verification follow the separate mobile backlog.
+
+### Group 04 manual Preview checklist
+
+- At 1366 × 768, 1920 × 1080 and 2560 × 1440 CSS px, compare both themes. Check metric sizes, compact task rows, aligned dates and actions, month navigation, crowded date markers and the unscheduled drawer.
+- Use a fixture with both missed plans and a genuinely overdue deadline. Compare the counts and statuses in Home, Study, Tasks and Calendar. Search and filter tasks, clear a no-result state with the keyboard, then complete and undo an activity.
+- In Calendar, select a date other than Today and check the independent Today treatment. Compare a date containing deadlines with an exam-only date and a free day. Check the single selected-day creation action.
+- In a disposable workspace, drag an unscheduled task to a permitted date and use **Schedule** with the keyboard for another task. Try a date after the deadline and confirm the planned date and submission deadline stay separate.
+
+Run these commands from the repository root in PowerShell. Use the [prior synthetic Firebase setup](#final-iteration-powershell-commands) for an authenticated local web build and the [desktop build instructions](desktop-install.md#build-from-source) for an installer.
+
+```powershell
+git switch feat/auleno-design-fidelity
+git diff --check a96075e
+git log --oneline a96075e..HEAD
+npm --prefix web run lint
+npm --prefix web test
+npm --prefix web run desktop:export
+npm --prefix web run build
+```
+
+The [production configuration matrix](#production-configuration-matrix) applies with zero changes to Firebase, Google OAuth and Drive, Vercel, data and storage, desktop identities and signing, and dependencies. To roll back the visual change, revert `2e5dc79` and `9bd0a99` in that order. The scope and backlog decisions are recorded separately from those source commits. Review Group 04 before authorizing Group 05.
