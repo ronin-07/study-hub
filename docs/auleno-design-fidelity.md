@@ -239,3 +239,68 @@ The gallery compares 88 decoded PNGs, including the other five main pages in eac
 Run the [PowerShell commands above](#final-iteration-powershell-commands) against this branch. For manual Preview, compare Home in both themes at normal zoom, collapse the sidebar, try Quick Focus, complete a task from Home and compare the totals in Tasks and Calendar. Test a long title and the footer at 390 px, then review the six-priority and true-overdue cases at 1920 px. The [production matrix above](#production-configuration-matrix) records zero configuration changes for this group.
 
 To roll back Group 01, revert its documentation commit, `5c5c588`, and `a6cbe49` in that order. The starting comparison remains available at `bc75a85`.
+
+## Group 02 · Study Overview and Exam Prep
+
+The approved Group 01 checkpoint is `c6e6b4d`. Group 02 visual changes are in `fa389d6`, `d831b38`, `799f716` and `59b154e` on `feat/auleno-design-fidelity`. The [progress checkpoint](auleno-design-fidelity-progress.md) records the verified stopping point. Open `index.html` in the extracted `Auleno-polish-G02-review.zip` for the light and dark comparisons, 154-image manifest and measured landmarks.
+
+### Changes
+
+- `web/components/course-planner.tsx` retains the semester, course, archive and week actions. Overview has real weekly counts, section icons and narrower attachment chips. A populated, completed week shows a completion illustration and a next-week action when available. An empty week offers generation and manual activity creation. The first-semester screen centers a welcome illustration over the actual creation action.
+- `web/components/exam-prep.tsx` places the Exam aids disclosure beside the edit action so the paper list fits the reference viewport. The illustrated no-date card retains known exam metadata and provides the date action. Exam Prep has an explicit empty aids message and keeps all paper controls. The exam metrics continue to use separate coursework and revision totals.
+- `web/app/auleno-fidelity.css` separates the navigator and course surfaces, wraps long names, restores the banner and progress hierarchy, adjusts the Study file panels and compacts Exam Prep. The 54 px toolbar and Group 01 foundation are preserved. `web/tests/study-overview-polish.test.mjs` covers the empty/completed distinction and exam aids/date actions. The existing `web/tests/illustrated-empty-state-flows.test.mjs` now checks the approved welcome illustration and first-semester action.
+
+### Visual review
+
+| Landmark in CSS pixels | Stage C | Before | After |
+| --- | ---: | ---: | ---: |
+| Toolbar height | 54 | 54 | 54 |
+| Semester navigator width | 233.5 | 233.3 | 233.3 |
+| Week banner height | 127.7 | 156.3 | 131.7 |
+| First-semester panel height | 502.8 | 688 | 502 |
+| Course percentage font size | 32 | 36 | 32 |
+| Course progress column width | 245 | 298.7 | 245 |
+| Weekly checklist top | 553.5 | 632.1 | 558.1 |
+| Exam summary height | 177.3 | 197.4 | 148.4 |
+| Collapsed revision row height | 43.6 | 56 | 50 |
+| First paper top | 726.5 | 813.5 | 743.0 |
+| Bottom of the pagination controls | 1033.8 | 1120.5 | 1049.0 |
+
+Both themes show six papers in three columns at 1920 × 1080 CSS px, 100% browser zoom and DPR 4/3. Both the six-paper view and a seven-paper fixture with active page navigation finish at y=1049. The app keeps visible course objectives and the existing panorama crop. The compact nested empty states keep space for the actual actions and existing progress. The first-semester screen keeps the actual Add semester action as its entry point. The gallery includes expanded revision and missing-aids captures.
+
+The integrated Stage C HTML includes the authored empty Study and Exam Prep states and supplied the approved reference captures. Standalone Study Complete, Study Empty States and Exam Prep Final prototype bundles were unavailable. The app selects an available course automatically, so the authored no-course-selected state has no equivalent app capture. The long-title fixture has no exact authored reference. The gallery labels both gaps.
+
+### Verification
+
+| Check | Actual result |
+| --- | --- |
+| `npm --prefix web test` | 273 passed, including two new focused assertions. During refinement an existing source assertion still expected the former first-semester asset. It now checks the approved welcome asset and the creation action. |
+| Isolated SQLite resource upgrade suite | 17 passed in `backend/tests/test_v06_resource_upgrade.py`. The initial desktop Python environment lacked pytest. The full targeted suite passed using the existing verification environment. |
+| `npm --prefix web run lint` | TypeScript passed. |
+| `npm --prefix web run desktop:export` and `npm --prefix web run build` | The shared Windows/macOS frontend export and web production build passed sequentially. The web build used synthetic Firebase settings. |
+| Chromium, light and dark | Passed at 320, 390, 430, 1366, 1920 and 2560 CSS px in targeted states. Checked loaded fonts, geometry, long titles, mobile navigation clearance, course selection and archives, week navigation, activity completion, separate progress, activity generation/editing/linking, and retention of a separate due date. |
+| Chromium, Exam Prep | Passed with a synthetic workspace and real fixture PDFs. Checked the default and saved revision disclosure, keyboard access to exam aids, no-date and no-aids views, question/solution PDF requests, filters, sorting, pagination, recording an attempt, solution pairing and opening the practice dialog. |
+| Desktop export smoke | Passed against the real local sidecar with simulated native picker and window calls. Covered first-semester setup, Study, Exam Prep, theme persistence, Focus pause/resume, local PDF links, outline, search, zoom, mini reader and split order. The first run timed out on a PDF outline jump. Two reruns and the final export passed the same outline check. |
+| Review evidence | 154 decoded PNGs across both themes. Includes before/after/Stage C comparisons, light and dark boards, scoped measurements, responsive captures, and full-scroll images. The gallery labels now distinguish the reference, laptop and mobile viewport images. |
+| Live and native verification | Live Firebase, Google sign-in, Drive writes, native installers, signing and installed upgrade behavior remain manual checks. |
+
+### Group 02 manual Preview checklist
+
+- In Study, compare Overview in both themes at normal zoom. Switch courses and weeks, test a long title, then check separate files/library panels at 390 px and 1366 px.
+- Give a week a topic, create or generate one activity and link a material. Complete the week and use **Continue to next week**. Open an empty week and check the generation and manual-add actions.
+- In Exam Prep with six or more papers, check three columns and accessible pagination at 1920 × 1080. Expand **Exam aids** and **Revision checklist**, switch tabs and return. Confirm the revision disclosure remembers your choice and its count is separate from coursework.
+- Open a question and its solution, try Search, Filters, Attempts and Practice, then check an exam with no details. Use disposable data for saves and a test Drive account for the live integration.
+
+Run these commands from the repository root in PowerShell. Use the [prior synthetic Firebase setup](#final-iteration-powershell-commands) for an authenticated local web build, and the [desktop build instructions](desktop-install.md#build-from-source) for an installer.
+
+```powershell
+git switch feat/auleno-design-fidelity
+git diff --check c6e6b4d
+git log --oneline c6e6b4d..HEAD
+npm --prefix web run lint
+npm --prefix web test
+npm --prefix web run desktop:export
+npm --prefix web run build
+```
+
+The [production configuration matrix](#production-configuration-matrix) applies with zero changes to Firebase, Google OAuth and Drive, Vercel, data and storage, desktop identities and signing, and dependencies. To roll back this group, revert its documentation commit, `59b154e`, `799f716`, `d831b38` and `fa389d6` in that order. Review Group 02 before authorizing Group 03.

@@ -19,3 +19,22 @@ The first web suite run flagged a source-text assertion after Home started compu
 Final browser checks passed in both themes including the tooltip, keyboard task completion, cross-page planned/deadline semantics, and mobile clearance. The desktop-export smoke suite passed with the real local sidecar and simulated native dialogs. The figure is 29 CSS px for both integers and decimal hours. Course cards are 267 px, covers 110 px, and the footer ends at y=1056.5. The final gallery includes both themes, desktop/laptop/mobile comparisons, an 88-PNG manifest, and measured landmarks.
 
 Handoff: `Auleno-polish-G01-review.zip` is outside the repository. Publish the evidence commit on `feat/auleno-design-fidelity` by normal fast-forward and compare the remote SHA. Group 02 requires separate approval. Current native installers and upgrades, live Firebase or Drive, and unauthored Stage C alternate states are recorded in the verification report.
+
+## Group 02 · Study Overview and Exam Prep
+
+Starting HEAD `c6e6b4d` on `feat/auleno-design-fidelity`, with a clean working tree. Group 01 was approved after independent review. The visual changes are in `fa389d6`, `d831b38`, `799f716` and `59b154e`.
+
+- [x] Read the Group 02 brief, shared rules, reference index and integrated Study scenarios.
+- [x] Measure and capture the runtime baseline and approved Study prototype in both themes.
+- [x] Refine the Overview, course navigation, and Exam Prep only.
+- [x] Run the final web suite, TypeScript check, shared desktop frontend export and web production build.
+- [x] Verify Study and Exam Prep interactions in both themes and check the desktop export against the local sidecar.
+- [x] Record measurements and verification, produce the light and dark boards, and validate the separate G02 review archive.
+
+Baseline and Stage C comparison captures are outside the repository in `Auleno-polish-G02-review`. With exam aids present, the baseline first paper starts at y=813.5 and pagination ends at y=1120.5 CSS px. The baseline Overview rail is 233.3 px and the checklist starts at y=632.1. The source now separates the Study surfaces, compacts the shared course header and Overview banner, adds completed-week feedback without hiding activities, and places the exam-aids disclosure beside the existing edit action.
+
+On the final source checkpoint `59b154e`, 273 web tests and 17 isolated backend resource regression tests passed. TypeScript, the shared desktop export and the web production build with synthetic Firebase settings passed. Both themes passed the final Chromium comparison and interaction checks. The desktop smoke passed with the local sidecar and simulated native calls. Its initial PDF outline timeout cleared on retry and the final export passed that check.
+
+The final navigator is 233.3 CSS px, the Overview progress column is 245 px, and the first-semester panel is 502 px. With six visible papers and exam aids present, the first card starts at y=743 and pagination ends at y=1049. The review archive contains 154 verified PNGs, a gallery, light and dark boards, the measured landmarks, the verification report and the standalone manual Preview checklist. Integrated Stage C supplies the alternate-state references. The gallery documents missing exact equivalents and remaining layout deviations. Native installers and live accounts remain outside these local checks.
+
+Last safe source commit `59b154e`. See the following documentation commit for the review record. Next action is to wait for Group 02 approval before starting Group 03. No remote changes were performed.
