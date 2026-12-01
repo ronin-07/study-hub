@@ -304,3 +304,66 @@ npm --prefix web run build
 ```
 
 The [production configuration matrix](#production-configuration-matrix) applies with zero changes to Firebase, Google OAuth and Drive, Vercel, data and storage, desktop identities and signing, and dependencies. To roll back this group, revert its documentation commit, `59b154e`, `799f716`, `d831b38` and `fa389d6` in that order. Review Group 02 before authorizing Group 03.
+
+## Group 03 · Study secondary tabs and empty states
+
+The approved Group 02 checkpoint is `ec63f5e`. Group 03 source changes are in `2d2a94e` and `77e8382` on `feat/auleno-design-fidelity`. Open `index.html` in the extracted `Auleno-polish-G03-review.zip` for the light and dark comparisons, screenshot manifest and measured landmarks.
+
+### Changes
+
+- `web/components/course-planner.tsx` now shows distinct, data-driven context for Course Library, Week Resources, and Study Tasks. The library counts only course-wide documents, while weekly files keep their teaching week and share a shortcut back to the library. Study Tasks retains scope and date sorting, adds search and an activity-type filter, and shows planned dates, deadlines, status and completion totals using the existing activity rules.
+- `web/components/study-resource-panel.tsx`, `web/components/study-search-field.tsx` and `web/lib/study-search.ts` provide the shared search and resource rows. They use the existing PDF reader, link form, Google Drive entry point and removal dialog. PDF-backed items have a named Preview action, and external resources have Open link.
+- `web/components/illustrated-empty-state.tsx` and `web/app/auleno-fidelity.css` provide the opt-in centered treatment. The full secondary empty and no-match panels use larger themed artwork. The weekly checklist and exam revision checklist use a compact form. `web/components/exam-prep.tsx` opts into the centered layout only when its paper library is empty.
+- `web/tests/study-search.test.mjs` covers case and whitespace normalization and optional metadata. The existing illustrated-empty and Overview architecture tests now follow the scoped resource panel while keeping their data and action assertions.
+
+### Visual review
+
+Comparisons use 1920 × 1080 CSS px, 100% browser zoom and DPR 4/3 for 2560 × 1440 images. The approved integrated Stage C HTML/CSS supplied the population and empty-state references. The individual Study Complete and Study Empty States bundles were unavailable. The authored reference shows a four-row Study Tasks example and illustrative file actions. The app includes the actual extra task rows, scope and sort controls, and Drive and edit/remove actions. Exact references are unavailable for the long-name fixtures and specific search and type-filter selections. The gallery labels those cases. The app continues to select an available course automatically. Minor remaining Group 02 differences are deferred to Group 10.
+
+| Landmark in CSS pixels | Stage C | Before | After |
+| --- | ---: | ---: | ---: |
+| Course Library banner height | 120 | 131.7 | 130.7 |
+| Study Tasks banner height | 127.7 | 131.7 | 130.7 |
+| Populated context heading font size | 25 | 28.1 | 28.1 |
+| Context count font size | 32 | 32 | 32 |
+| Library file row height | 62.5 | 63.6 | 61.0 |
+| Study Tasks first row height | 62.5 | 73.6 | 63.6 |
+| Library illustration width | 160 | 112 | 160 |
+| Empty exam-paper panel height | 290.9 | 129.4 | 290.0 |
+| Empty revision panel height | 204.4 | 82.5 | 224.3 |
+
+The populated resources banners remain about 11 px taller than the prototype. Visible filter labels add height to the toolbar, and the file rows keep the real management actions. The expanded empty revision checklist and weekly checklist use the compact illustration, with room for their actual actions. The 54 px toolbar, 233.3 px navigator, populated Overview checklist and six-paper Exam Prep geometry matched the approved runtime baseline in both themes. All six light and dark resource, activity and exam SVG files matched the approved Stage A assets by hash.
+
+### Verification
+
+| Check | Actual result |
+| --- | --- |
+| `npm --prefix web test` | 275 passed, including two search tests. |
+| `npm --prefix web run lint` | TypeScript passed. |
+| Shared Windows/macOS frontend export and web production build | Desktop export and web build ran sequentially. The first web build encountered a Windows permission error in generated Next.js output. The retry passed with synthetic Firebase settings. |
+| Isolated SQLite resource upgrade suite | 17 passed in `backend/tests/test_v06_resource_upgrade.py`. |
+| Chromium, light and dark | Passed scope and filtered counts, keyboard clearing and focus recovery, PDF preview using a real fixture PDF, link creation, activity attachment, removal and resource moves, archived read-only behavior, task completion and independent exam/course totals. Checked all six centered empty-state actions and measured mobile Preview clearance above the fixed navigation. Captured 390, 1366 and 1920 CSS px and checked long names at 320, 430 and 2560 px as well. A first automation run used an exact label-text selector that timed out on a native select. The accessibility tree confirmed its name and the final run used the named combobox. |
+| Desktop smoke | The focused Study run passed in both themes against the real local sidecar with simulated native calls. It covered the exam-paper empty action and Focus continuity. The extended smoke opened a local PDF successfully, then repeatedly timed out at the outline jump from the sample PDF to page 7. The symptom matches a timeout observed during Group 02 verification. Later PDF reader checks in that extended run were not reached. |
+| Review evidence | 192 decoded PNGs, including 64 before, 76 after and 52 approved references, with full-scroll captures and an offline light/dark gallery. |
+| Live and native verification | Native installers, signing, installed upgrades and live Firebase and Drive accounts remain manual checks. |
+
+### Group 03 manual Preview checklist
+
+- Open Course Library in both themes. Search a title or document type, combine with a type filter, clear a no-result search, and preview a linked PDF. Check that long filenames wrap and that an external resource has an Open link action.
+- Switch between adjacent weeks in Week Resources. Check the count, scoped file list, attachment controls and Course Library shortcut. In a disposable workspace, link a file to a weekly activity, edit its scope, and verify removal preview. Use an isolated Drive account for the Goodnotes browse flow.
+- In Study Tasks use All, This week, Exam prep, search, activity type and sort. Check that completing an exam task updates revision progress while the coursework total and the assignment deadline are preserved.
+- Check the three empty secondary tabs and the empty weekly checklist, exam paper library and revision checklist. Verify their contextual actions at 390 px and 1366 px, then compare populated Overview and Exam Prep at 1920 px in both themes.
+
+Run these commands from the repository root in PowerShell. Use the [prior synthetic Firebase setup](#final-iteration-powershell-commands) for an authenticated local web build and the [desktop build instructions](desktop-install.md#build-from-source) for an installer.
+
+```powershell
+git switch feat/auleno-design-fidelity
+git diff --check ec63f5e
+git log --oneline ec63f5e..HEAD
+npm --prefix web run lint
+npm --prefix web test
+npm --prefix web run desktop:export
+npm --prefix web run build
+```
+
+The [production configuration matrix](#production-configuration-matrix) applies with zero changes to Firebase, Google OAuth and Drive, Vercel, data and storage, desktop identities and signing, and dependencies. To roll back Group 03, revert its documentation commit, `77e8382` and `2d2a94e` in that order. Review Group 03 before authorizing Group 04.
