@@ -174,7 +174,7 @@
   .app-shell .planner-study-shell {grid-template-columns:clamp(191px,12.15vw,260px) minmax(0,1fr)}
 }
 .app-shell .planner-study-shell {gap:14px; background:none; border:0; box-shadow:none; overflow:visible}
-.app-shell .planner-study-shell.planner-study-empty {grid-template-columns:minmax(0,1fr)}
+.app-shell .planner-study-shell.planner-study-empty {grid-template-columns:minmax(0,1fr); min-height:0}
 .app-shell .planner-study-shell > :is(.planner-study-rail,.planner-workspace) {
   border:1px solid var(--line); border-radius:var(--au-panel-radius);
   background:color-mix(in srgb,var(--paper) 96%,transparent);
@@ -213,6 +213,11 @@
 .planner-study-shell .exam-hero-context[data-date-missing] .exam-hero-actions {justify-content:center}
 .app-shell .planner-study-shell .planner-empty-main .illustrated-empty h3 {font-size:clamp(1.13rem,1.5vw,1.5rem)}
 .app-shell .planner-study-shell .planner-empty-main .illustrated-empty p {margin-inline:auto}
+.app-shell .planner-study-empty > .planner-workspace {padding:0}
+.app-shell .planner-study-empty .planner-empty-main {
+  min-height:clamp(350px,46.3vh,500px); padding-top:clamp(24px,4.8vh,52px); justify-content:flex-start;
+}
+.app-shell .planner-study-empty .planner-empty-main .auleno-illustration {width:clamp(120px,16vw,244px)}
 .app-shell .planner-study-shell :is(.planner-learning-checklist,.planner-resource-preview-card,.planner-library-panel,.planner-course-tasks-card) {padding:clamp(12px,1vw,18px)}
 .app-shell .planner-study-shell .planner-activity-detail {padding-block:8px}
 .app-shell .planner-study-shell .planner-activity-document {min-height:30px}
