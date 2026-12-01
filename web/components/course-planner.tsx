@@ -449,14 +449,14 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
 
   return <>
     <div className="page-heading planner-page-heading planner-study-heading">
-      <div><span className="eyebrow"><GraduationCap size={13}/> STUDY WORKSPACE</span><h1>{semester?.name||'Your semesters'}</h1><p>{semester?`${activeCount} ${activeCount===1?'course':'courses'} in this semester`:'Organize courses by semester, then continue your weekly study work.'}</p></div>
+      <div><span className="eyebrow"><GraduationCap size={13}/> STUDY WORKSPACE</span><h1>{semester?.name||'Study'}</h1><p>{semester?`${activeCount} ${activeCount===1?'course':'courses'} in this semester`:'Organize courses by semester, then continue your weekly study work.'}</p></div>
       <div className="planner-heading-actions">
         {activeSemester&&<button className="btn secondary" onClick={()=>editSemester(activeSemester)} disabled={busy}><Pencil size={15}/> Edit semester</button>}
-        <button type="button" className="btn primary" onClick={()=>openCourseForm()} disabled={busy||!semesterOptions.length}><Plus size={16}/> Course</button>
+        {semesterOptions.length>0&&<button type="button" className="btn primary" onClick={()=>openCourseForm()} disabled={busy}><Plus size={16}/> Course</button>}
       </div>
     </div>
-    <div className="planner-shell planner-study-shell">
-      <aside className="planner-rail planner-study-rail" aria-label="Semesters and courses">
+    <div className={`planner-shell planner-study-shell${semesterOptions.length?'':' planner-study-empty'}`}>
+      {semesterOptions.length>0&&<aside className="planner-rail planner-study-rail" aria-label="Semesters and courses">
         <button type="button" className="planner-rail-title planner-rail-toggle" aria-expanded={semestersExpanded} aria-controls="planner-semester-section" onClick={()=>setSemestersExpanded(value=>!value)}><span>YOUR SEMESTERS</span><ChevronDown size={16} className={semestersExpanded?'':'collapsed'} aria-hidden="true"/></button>
         {semestersExpanded&&<div id="planner-semester-section" className="planner-rail-section">
           <div className="planner-semester-tree">{semesterOptions.map((s,index)=>{
@@ -487,9 +487,9 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
           }}><Archive size={15}/>{showArchived?'Back to active courses':`Archived courses (${archivedCount})`}</button>
           <div className="planner-study-add-semester"><button type="button" className="btn secondary" disabled={busy} onClick={()=>editSemester()}><Plus size={17}/> Semester</button></div>
         </div>}
-      </aside>
+      </aside>}
       <div className="planner-workspace">
-        {!semester ? <div className="planner-empty-main"><IllustratedEmptyState scene="empty-courses" title="Start with a semester" detail="Create a semester to organize courses and study materials." actionLabel="Add semester" onAction={()=>editSemester()}/></div>
+        {!semester ? <div className="planner-empty-main"><IllustratedEmptyState scene="welcome" title="Your academic journey starts here." detail="Create a semester to organize courses and study materials." actionLabel="Add semester" onAction={()=>editSemester()}/></div>
         : !selected ? showArchived?<div className="planner-empty-main"><BookOpen size={34}/><h2>No archived courses</h2><p>Courses you archive will appear here.</p></div>:<div className="planner-empty-main"><IllustratedEmptyState scene="empty-courses" title="Add your semester courses" detail="Add a course to organize your weekly studies and resources." actionLabel="Add course" onAction={()=>openCourseForm()}/></div>
         : <>
           <div className="planner-course-header planner-study-course-header">

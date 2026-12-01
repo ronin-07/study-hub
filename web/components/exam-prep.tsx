@@ -5,6 +5,7 @@ import {useEffect,useId,useRef,useState,type CSSProperties,type FormEvent} from 
 import type {User} from 'firebase/auth';
 import {ChevronLeft,ChevronRight,Cloud,FileText,History,ListFilter,LoaderCircle,Pencil,Plus,Search,Timer,Trash2,Unlink,X} from 'lucide-react';
 import {Card,FormRow,SectionTitle} from '@/components/common';
+import {AulenoIllustration} from '@/components/auleno-art';
 import { IllustratedEmptyState } from '@/components/illustrated-empty-state';
 import {ProgressTrack,ProgressValue} from '@/components/progress-motion';
 import {WorkspaceActionsMenu} from '@/components/task-actions-menu';
@@ -33,7 +34,8 @@ export function ExamHero({course,courseDone,courseTotal,revisionDone,revisionTot
   const examAids=course.exam_aids?.trim();
   const examDetails=[course.exam_format,formatExamDuration(course.exam_duration_minutes),course.exam_location].filter(Boolean).join(' · ');
   return <div className="planner-hero planner-study-hero planner-exam-hero auleno-feature">
-    <div className="exam-hero-context">
+    <div className="exam-hero-context" data-date-missing={countdown===null||undefined}>
+      {countdown===null&&<AulenoIllustration scene="empty-exam-prep"/>}
       <span>EXAM PREPARATION</span><h3>{headline}</h3>
       <p>{course.exam_date?formatDate(course.exam_date):'Add the date in course settings'}{course.exam_date&&course.exam_time?` · ${course.exam_time.slice(0,5)}`:''}</p>
       {examDetails&&<p>{examDetails}</p>}

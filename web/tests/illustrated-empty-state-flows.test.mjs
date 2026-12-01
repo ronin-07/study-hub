@@ -16,8 +16,9 @@ test('Home illustrations appear only for empty course/day projections, without a
   assert.match(page,/onAction=\{\(\)=>\{setTaskForm\(true\);setTab\('tasks'\);\}\}/);
 });
 
-test('Study illustrations appear only for no semester, no selected active course, or empty resource tabs',()=>{
-  assert.match(course,/!semester \? <div className="planner-empty-main"><IllustratedEmptyState scene="empty-courses"/);
+test('Study shows the welcome illustration and the semester action before the first semester exists',()=>{
+  assert.match(course,/!semester \? <div className="planner-empty-main"><IllustratedEmptyState scene="welcome"[^>]+actionLabel="Add semester" onAction=\{\(\)=>editSemester\(\)\}/);
+  assert.match(course,/semesterOptions\.length>0&&<aside className="planner-rail planner-study-rail"/);
   assert.match(course,/: !selected \? showArchived\?<div/);
   assert.match(course,/workspaceTab==='course-library'/);
   assert.match(course,/shared\.length\?shared\.map\(resourceRow\):<IllustratedEmptyState scene="empty-resources"/);

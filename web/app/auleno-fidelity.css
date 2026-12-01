@@ -174,6 +174,7 @@
   .app-shell .planner-study-shell {grid-template-columns:clamp(191px,12.15vw,260px) minmax(0,1fr)}
 }
 .app-shell .planner-study-shell {gap:14px; background:none; border:0; box-shadow:none; overflow:visible}
+.app-shell .planner-study-shell.planner-study-empty {grid-template-columns:minmax(0,1fr)}
 .app-shell .planner-study-shell > :is(.planner-study-rail,.planner-workspace) {
   border:1px solid var(--line); border-radius:var(--au-panel-radius);
   background:color-mix(in srgb,var(--paper) 96%,transparent);
@@ -203,9 +204,15 @@
 .app-shell .planner-study-rail .planner-study-add-semester {padding-inline:0}
 .app-shell .planner-study-rail .planner-study-add-semester .btn {width:100%; min-width:0; justify-content:start; background:var(--soft); color:var(--text); border-color:var(--line)}
 .app-shell .planner-study-rail .planner-study-add-semester .btn:hover {background:var(--paper)}
-.app-shell .planner-study-shell .planner-empty-main .illustrated-empty {flex-direction:column; text-align:center; gap:12px}
+.app-shell .planner-study-shell .planner-empty-main .illustrated-empty {
+  grid-template-columns:minmax(0,1fr); justify-items:center; gap:10px;
+  text-align:center; border:0; background:transparent; padding:0;
+}
 .planner-study-shell .planner-empty-main .illustrated-empty .auleno-illustration {width:clamp(115px,15vw,184px)}
-.planner-study-shell .planner-empty-main .illustrated-empty-actions {justify-content:center}
+.planner-study-shell .planner-empty-main .illustrated-empty-actions,
+.planner-study-shell .exam-hero-context[data-date-missing] .exam-hero-actions {justify-content:center}
+.app-shell .planner-study-shell .planner-empty-main .illustrated-empty h3 {font-size:clamp(1.13rem,1.5vw,1.5rem)}
+.app-shell .planner-study-shell .planner-empty-main .illustrated-empty p {margin-inline:auto}
 .app-shell .planner-study-shell :is(.planner-learning-checklist,.planner-resource-preview-card,.planner-library-panel,.planner-course-tasks-card) {padding:clamp(12px,1vw,18px)}
 .app-shell .planner-study-shell .planner-activity-detail {padding-block:8px}
 .app-shell .planner-study-shell .planner-activity-document {min-height:30px}
@@ -218,6 +225,11 @@
 .app-shell .planner-study-shell .planner-exam-hero {margin-block:9px; padding:11px 14px; gap:14px}
 .app-shell .planner-exam-hero .exam-progress-panel {padding:9px 11px; min-height:76px; gap:4px}
 .app-shell .planner-exam-hero .exam-hero-actions {display:flex; align-items:start; flex-wrap:wrap; gap:5px 12px; margin-top:6px}
+.app-shell .planner-exam-hero .exam-hero-context[data-date-missing] {
+  padding:12px; border:1px solid var(--line); border-radius:var(--au-panel-radius);
+  text-align:center; background:var(--paper);
+}
+.planner-exam-hero .exam-hero-context[data-date-missing] .auleno-illustration {width:54px; margin:0 auto 3px}
 .app-shell .planner-exam-hero .exam-hero-edit {margin:0; padding-block:5px}
 .app-shell .planner-exam-hero .exam-hero-aids {flex:0 1 auto; border:0; padding:0}
 .app-shell .planner-exam-hero .exam-hero-aids[open] {flex-basis:100%}
