@@ -37,8 +37,9 @@ test('deadline-only tasks stay unscheduled and display due date and planning sta
 
 test('Calendar has one contextual task-creation action for populated or empty selected day',()=>{
   assert.match(tasks, /!calendarOnly&&<button className="btn primary" onClick=\{\(\)=>startCreate\(today\)\}/);
-  assert.match(tasks, /\(scheduled\.length>0\|\|due\.length>0\)&&<button type="button" className="btn secondary small planner-v052-day-add"/);
+  assert.match(tasks, /!selectedDayIsEmpty&&<button type="button" className="btn secondary small planner-v052-day-add"/);
   assert.match(tasks, /onClick=\{\(\)=>startCreate\(selectedDay\)\}/);
-  assert.match(tasks, /actionLabel="Add task" onAction=\{\(\)=>startCreate\(selectedDay\)\}/);
+  assert.match(tasks, /actionLabel=\{selectionHasHiddenEvents\?'Clear filter':'Add task'\}/);
+  assert.doesNotMatch(tasks, /scene="calendar-unscheduled"[^>]+onAction=/);
   assert.match(css, /\.planner-v052-day-add\{display:inline-flex/);
 });

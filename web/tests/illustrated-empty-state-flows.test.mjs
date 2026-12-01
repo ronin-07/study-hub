@@ -28,10 +28,12 @@ test('Study shows the welcome illustration and the semester action before the fi
 });
 
 test('Calendar and Tasks illustrations are conditional and only expose existing add-task flow',()=>{
-  assert.match(tasks,/!scheduled\.length&&!due\.length&&!dayExams\.length\?<IllustratedEmptyState compact scene="calendar-empty"/);
-  assert.match(tasks,/listed\.length\?<>{currentPriorities\.map/);
-  assert.match(tasks,/:<IllustratedEmptyState scene=\{mode===.+tasks-complete.+tasks-empty/);
-  assert.match(tasks,/onAction=\{\(\)=>startCreate\(selectedDay\)\}/);
+  assert.match(tasks,/const selectedDayIsEmpty=!scheduled\.length&&!due\.length&&!dayExams\.length/);
+  assert.match(tasks,/selectedDayIsEmpty\?<IllustratedEmptyState compact scene="calendar-empty"/);
+  assert.match(tasks,/currentPriorities\.map\(i=>showRow/);
+  assert.match(tasks,/!hasTaskResults\?<IllustratedEmptyState centered scene=\{caughtUp\?'tasks-complete':'tasks-empty'/);
+  assert.match(tasks,/item\.done&&item\.completed_at!=null&&dateKey\(new Date\(item\.completed_at\*1000\)\)===today&&belongsToToday/);
+  assert.match(tasks,/onAction=\{\(\)=>selectionHasHiddenEvents\?setSelectedCourse\('all'\):startCreate\(selectedDay\)\}/);
 });
 
 test('Resources illustration does not incorrectly describe filtered or populated index as empty',()=>{
