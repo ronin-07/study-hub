@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL(`../${path}`,import.meta.url),'utf8');
 const page=read('app/page.tsx');
 const course=read('components/course-planner.tsx');
+const studyResources=read('components/study-resource-panel.tsx');
 const tasks=read('components/tasks-planner.tsx');
 const menu=read('components/course-actions-menu.tsx');
 const css=read('app/globals.css');
@@ -21,8 +22,9 @@ test('Study shows the welcome illustration and the semester action before the fi
   assert.match(course,/semesterOptions\.length>0&&<aside className="planner-rail planner-study-rail"/);
   assert.match(course,/: !selected \? showArchived\?<div/);
   assert.match(course,/workspaceTab==='course-library'/);
-  assert.match(course,/shared\.length\?shared\.map\(resourceRow\):<IllustratedEmptyState scene="empty-resources"/);
-  assert.match(course,/weekResources\.length\?weekResources\.map\(resourceRow\):<IllustratedEmptyState scene="empty-resources"/);
+  assert.match(studyResources,/resources\.length > 0 \? <>/);
+  assert.match(studyResources,/title=\{week === undefined \? 'Your academic library starts here\.' : 'Add material for this week\.'\}/);
+  assert.match(studyResources,/actionLabel=\{linkLabel\} onAction=\{onLink\}/);
 });
 
 test('Calendar and Tasks illustrations are conditional and only expose existing add-task flow',()=>{

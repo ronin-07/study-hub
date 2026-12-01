@@ -297,7 +297,7 @@ export function ExamPapers({papers,solutions,editResource,removeResource,addSolu
           </FormRow>
         </div>
       </>}
-      {!papers.length&&<IllustratedEmptyState compact scene="empty-exam-prep" title="No past papers yet" detail="Add a past paper to practise and pair it with its solution."
+      {!papers.length&&<IllustratedEmptyState centered scene="empty-exam-prep" title="No past papers yet" detail="Add a past paper to practise and pair it with its solution."
         actionLabel={desktopBuild?'Add a local PDF':'Link exam paper'} onAction={readOnly?undefined:browseDrive} disabled={busy}/>}
     </Card>
 

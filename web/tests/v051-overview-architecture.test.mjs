@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const study = read('components/course-planner.tsx');
+const studyResources = read('components/study-resource-panel.tsx');
 const home = read('app/page.tsx');
 const css = read('app/globals.css');
 
@@ -18,14 +19,13 @@ test('Overview previews selected week files and reusable course references, with
 });
 
 test('resource previews navigate to documents but leave destructive controls in full tabs',()=>{
-  const preview = study.slice(study.indexOf('const resourcePreviewRow'), study.indexOf('const resourceRow'));
+  const preview = study.slice(study.indexOf('const resourcePreviewRow'), study.indexOf('const startCourseTask'));
   assert.match(preview, /onClick=\{\(\)=>openResource\(r\)\}/);
   assert.doesNotMatch(preview,/openResourceForm|removeResource/);
-  assert.match(study,/workspaceTab==='course-library'&&<Card/);
-  assert.match(study,/workspaceTab==='week-resources'&&<Card/);
-  assert.match(study,/shared\.length\?shared\.map\(resourceRow\)/);
-  assert.match(study,/weekResources\.length\?weekResources\.map\(resourceRow\)/);
-  assert.match(study,/onClick=\{\(\)=>void removeResource\(r\)\}/);
+  assert.match(study,/const contextFiles=courseLibrary\?shared:weekResources/);
+  assert.match(study,/\(courseLibrary\|\|workspaceTab==='week-resources'\)&&<StudyResourcePanel[\s\S]*?resources=\{contextFiles\}/);
+  assert.match(study,/onRemove=\{isReadOnly\?undefined:removeResource\}/);
+  assert.match(studyResources,/onClick=\{\(\) => onRemove\(resource\)\}/);
   assert.match(study,/activityResources\(i,data\.resources\)/);
 });
 

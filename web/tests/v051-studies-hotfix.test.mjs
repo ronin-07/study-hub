@@ -34,7 +34,8 @@ test('overview previews a bounded library; full resource management stays in ded
   assert.doesNotMatch(study,/shared\.slice\(0,3\)/);
   assert.match(study,/planner-resource-preview-list/);
   assert.match(study,/sharedPreview\.map\(resourcePreviewRow\)/);
-  assert.match(study,/shared\.length\?shared\.map\(resourceRow\)/);
+  assert.match(study,/const contextFiles=courseLibrary\?shared:weekResources/);
+  assert.match(study,/resources=\{contextFiles\} week=\{courseLibrary\?undefined:weekNumber\}/);
   assert.match(study,/exam_paper/);
   assert.match(study,/exam_solution/);
   assert.doesNotMatch(study,/planner-study-library-actions/);

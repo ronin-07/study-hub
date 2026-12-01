@@ -2,7 +2,7 @@
 
 import { AulenoIllustration, type AulenoScene } from '@/components/auleno-art';
 
-export function IllustratedEmptyState({ scene, title, detail, actionLabel, onAction, secondaryLabel, onSecondary, compact = false, disabled = false }: {
+export function IllustratedEmptyState({ scene, title, detail, actionLabel, onAction, secondaryLabel, onSecondary, compact = false, centered = false, disabled = false }: {
   scene: AulenoScene;
   title: string;
   detail: string;
@@ -11,9 +11,10 @@ export function IllustratedEmptyState({ scene, title, detail, actionLabel, onAct
   secondaryLabel?: string;
   onSecondary?: () => void;
   compact?: boolean;
+  centered?: boolean;
   disabled?: boolean;
 }) {
-  return <section className={`illustrated-empty${compact ? ' is-compact' : ''}`}>
+  return <section className={`illustrated-empty${compact ? ' is-compact' : ''}${centered ? ' is-centered' : ''}`}>
     <AulenoIllustration scene={scene}/>
     <div className="illustrated-empty-content">
       <h3>{title}</h3>

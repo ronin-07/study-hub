@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'rea
 import type { User } from 'firebase/auth';
 import {
   Archive, ArrowRight, BookOpen, CalendarDays, CheckCircle2,
-  ChevronDown, ChevronLeft, ChevronRight, Cloud, ExternalLink, FileText, FolderOpen, GraduationCap,
+  ChevronDown, ChevronLeft, ChevronRight, ExternalLink, FileText, FolderOpen, GraduationCap,
   Library, ListChecks, ListFilter, LoaderCircle, NotebookPen, Pencil, Plus, RotateCcw, Timer, Trash2, Unlink, X
 } from 'lucide-react';
 import { api } from '@/lib/api';
@@ -26,11 +26,14 @@ import { ActivityIcon } from '@/components/activity-icon';
 import { ProgressTrack, ProgressValue } from '@/components/progress-motion';
 import { TaskActionsMenu } from '@/components/task-actions-menu';
 import { IllustratedEmptyState } from '@/components/illustrated-empty-state';
+import { StudyResourcePanel, resourceKindLabels } from '@/components/study-resource-panel';
+import { StudySearchField } from '@/components/study-search-field';
 import type { FeedbackMessage } from '@/components/feedback-toasts';
 import { isActionable, sortStudyTasks, sortWeeklyActivities, type StudyTaskSort } from '@/lib/task-view';
 import { courseLearningItems, examPreparationItems } from '@/lib/study-progress';
 import { activityKindFallback, activityReference, activityStatus, activityStatusLabel, shortStudyDate } from '@/lib/activity-display';
 import { resolveWorkspaceSemester } from '@/lib/course-navigation';
+import { matchesStudySearch } from '@/lib/study-search';
 import { type Course, type Item, type Resource, type Semester, type Snapshot, formatDate, kindLabels, localToday } from '@/lib/types';
 
 type SemesterOption = { key: string; name: string; id: string | null; registered: boolean };
@@ -128,6 +131,9 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
   };
   const [courseTaskFilter, setCourseTaskFilter] = useState<'all'|'week'|'exam'>('all');
   const [courseTaskSort, setCourseTaskSort] = useState<StudyTaskSort>('week');
+  const [courseTaskQuery, setCourseTaskQuery] = useState('');
+  const [courseTaskKind, setCourseTaskKind] = useState('all');
+  const courseTaskSearchRef = useRef<HTMLInputElement>(null);
   const [initialCourseDraft, setInitialCourseDraft] = useState<CourseDraft>(courseDraftDefaults);
   const [initialSemesterDraft, setInitialSemesterDraft] = useState({ id: '', name: '', start_date: '', end_date: '' });
 
@@ -189,7 +195,12 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
   const examDoneCount = examProgressItems.filter(i => i.done).length;
   const examFocusSeconds=examFocusThisWeek(data.sessions,examProgressItems,selectedId);
   const actionableCourseItems = courseItems.filter(isActionable);
-  const filteredCourseTasks = sortStudyTasks(actionableCourseItems.filter(i=>courseTaskFilter==='all'||(courseTaskFilter==='week'?i.week_number===weekNumber:i.week_number===null)),courseTaskSort);
+  const courseTaskKinds = [...new Set(actionableCourseItems.map(item=>item.kind))].sort((a,b)=>kindLabels[a].localeCompare(kindLabels[b]));
+  const filteredCourseTasks = sortStudyTasks(actionableCourseItems.filter(i=>
+    (courseTaskFilter==='all'||(courseTaskFilter==='week'?i.week_number===weekNumber:i.week_number===null))
+    && (courseTaskKind==='all'||i.kind===courseTaskKind)
+    && matchesStudySearch(courseTaskQuery,[i.title,i.notes,activityReference(i),kindLabels[i.kind],i.week_number===null?'Exam prep':`Week ${i.week_number}`])
+  ),courseTaskSort);
   // UI1 holds a completed row visibly for 900ms; progress must use the canonical
   // optimistic state rather than that presentation-only checklist projection.
   // Course learning progress is restricted to week-linked checklist activities.
@@ -205,7 +216,7 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
   const isReadOnly = Boolean(selected?.archived);
   // Never carry a previous course or week's activity filter into a new workspace.
   useEffect(()=>{setActivityFilter('all');setFiltersOpen(false);},[selectedId,weekNumber]);
-  useEffect(()=>{setCourseTaskFilter('all');setExamEntryOpen(false);},[selectedId]);
+  useEffect(()=>{setCourseTaskFilter('all');setCourseTaskKind('all');setCourseTaskQuery('');setExamEntryOpen(false);},[selectedId]);
 
   useEffect(() => {
     if (selected && weekNumber > selected.week_count) selectWeek(selected.week_count);
@@ -391,22 +402,26 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
       {title:'Activity removed',detail:i.title});
   };
   const sourceLabel=(r:Resource)=>r.source==='local'?(r.local_mode==='link'?'Linked original':'Imported copy'):r.source==='drive'?(desktopBuild?'Sample PDF':'Goodnotes / Google Drive'):r.source==='dtu'?'DTU Learn':'Web link';
-  const resourceKindLabel=(kind:ResourceKind)=>kind==='exam_paper'?'Previous exam paper':kind==='exam_solution'?'Exam solution':kind==='textbook'?'Textbook':kind==='handwritten'?'Handwritten notes':kind==='annotated'?'Annotated slides':kind==='slides'?'Slides':'Other';
+  const resourceKindLabel=(kind:ResourceKind)=>resourceKindLabels[kind];
   const resourcePreviewRow = (r:Resource) => <button type="button" className="planner-resource-preview-row" key={r.id} onClick={()=>openResource(r)} title={`Open ${r.title}`}>
     <span className="planner-resource-preview-icon">{r.kind==='textbook'?<BookOpen size={18}/>:r.kind==='handwritten'?<NotebookPen size={18}/>:<FileText size={18}/>}</span>
     <span className="planner-resource-preview-copy"><strong>{r.title}</strong><small>{r.kind==='other'?sourceLabel(r):`${resourceKindLabel(r.kind)} · ${sourceLabel(r)}`}</small></span>
     {resourcePdfId(r)?<BookOpen size={15} className="planner-resource-preview-open" aria-hidden="true"/>:<ExternalLink size={14} className="planner-resource-preview-open" aria-hidden="true"/>}
   </button>;
-  const resourceRow = (r:Resource) => <div className="planner-file-row" key={r.id}>
-    <div className="planner-file-symbol">{r.kind==='textbook'?<BookOpen size={19}/>:r.kind==='handwritten'?<NotebookPen size={19}/>:<FileText size={19}/>}</div>
-    <div className="planner-file-details"><strong>{r.title}</strong><small>{sourceLabel(r)} · {resourceKindLabel(r.kind)}{r.chapter?` · ${r.chapter}`:''}</small></div>
-    <button type="button" className="icon-btn" title="Open resource" onClick={()=>openResource(r)}>{resourcePdfId(r)?<BookOpen size={17}/>:<ExternalLink size={17}/>}</button>
-    {!isReadOnly&&<button type="button" className="icon-btn" title="Edit resource or move to Course Library" onClick={()=>openResourceForm(r.week_number==null?'course':'week',r)}><Pencil size={15}/></button>}
-    {!isReadOnly&&<button type="button" className="icon-btn danger-hover" title="Remove resource" disabled={busy||pendingItems.size>0} onClick={()=>void removeResource(r)}><X size={15}/></button>}
-  </div>;
+  const startCourseTask = () => {
+    openActivityForm();
+    setItemDraft({...itemDraftDefaults,kind:'assignment',is_task:true});
+  };
+  const clearCourseTaskFilters = () => {
+    setCourseTaskFilter('all');
+    setCourseTaskKind('all');
+    setCourseTaskQuery('');
+    courseTaskSearchRef.current?.focus();
+  };
 
   const renderCourseTask = (i: Item, inRevisionChecklist=false) => {
     const reference = activityReference(i);
+    const status = activityStatus(i,today);
     const metadata = [
       inRevisionChecklist ? '' : i.week_number!==null ? `Week ${i.week_number}` : 'Exam prep',
       i.planned_date ? `Planned ${shortStudyDate(i.planned_date)}` : '',
@@ -416,8 +431,13 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
       <input type="checkbox" className="task-completion-check" aria-label={`Complete ${i.title}`} disabled={isReadOnly||busy||pendingItems.has(i.id)||completingIds.has(i.id)} checked={i.done||completingIds.has(i.id)} onChange={()=>toggleItem(i)}/>
       <div className="planner-course-task-info"><div className="planner-activity-heading"><ActivityIcon kind={i.kind}/><strong className={i.done?'complete':''}>{i.title}</strong></div>
         {reference&&<span className="planner-course-task-reference">{reference}</span>}
-        {metadata&&<small>{metadata}</small>}
+        {inRevisionChecklist ? metadata&&<small>{metadata}</small> : <small>{i.week_number===null?'Exam prep':`Week ${i.week_number}`} · {kindLabels[i.kind]}</small>}
       </div>
+      {!inRevisionChecklist&&<div className="planner-study-task-dates">
+        {i.planned_date&&<span data-tone={status==='past-plan'?'missed':'planned'}>Planned {shortStudyDate(i.planned_date)}</span>}
+        {i.due_date&&<span data-tone={status==='overdue'?'overdue':'deadline'}>Due {shortStudyDate(i.due_date)}</span>}
+        {status!=='none'&&<span className={`planner-activity-pill ${status}`}>{activityStatusLabel(status)}</span>}
+      </div>}
       {!isReadOnly&&<div className="planner-course-task-actions">
         <button type="button" className="icon-btn" disabled={busy} onClick={()=>focusOn(i)} aria-label={`Start focus for ${i.title}`} title="Start focus"><Timer size={16}/></button>
         <CourseTaskActionMenu item={i} busy={busy}
@@ -446,6 +466,11 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
     <button className="btn secondary small" aria-label="Next week" disabled={!selected||weekNumber>=selected.week_count} onClick={()=>selectWeek(weekNumber+1)}><ChevronRight size={17}/></button>
   </div>;
   const weekEditButton=!isReadOnly&&selected&&<button className="btn secondary small" onClick={()=>{setWeekDraft({title:week?.title||'',objectives:week?.objectives||''});setDialog('week');}}><Pencil size={14}/>{week?'Edit week':'Set up week'}</button>;
+  const courseProgress=<div className="planner-hero-progress"><span className="planner-progress-scope">Course progress</span>{progressCourseItems.length?<><strong><ProgressValue key={selectedId} value={courseCompletion}/></strong><ProgressTrack key={selectedId} identity={selectedId} value={courseCompletion} label="Course completion"/><small>{courseDoneCount}/{progressCourseItems.length} course activities</small></>:<small className="planner-no-learning-activities">No learning activities yet</small>}</div>;
+  const courseLibrary=workspaceTab==='course-library';
+  const studyTasks=workspaceTab==='tasks';
+  const contextFiles=courseLibrary?shared:weekResources;
+  const contextTitle=courseLibrary?'Your academic library':studyTasks?'Your learning activities':week?.title?.trim()||`Week ${weekNumber} resources`;
 
   return <>
     <div className="page-heading planner-page-heading planner-study-heading">
@@ -502,13 +527,30 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
               </>}
             </div>
           </div>
-          {workspaceTab==='exam'?<ExamHero course={selected} courseDone={courseDoneCount} courseTotal={progressCourseItems.length} revisionDone={examDoneCount} revisionTotal={examProgressItems.length} focusSeconds={examFocusSeconds} onEdit={isReadOnly?undefined:()=>openCourseForm(selected)}/>:<><div className={`planner-hero planner-study-hero auleno-feature${workspaceTab==='overview'?' planner-week-overview':''}`}>
-            <div><span>WEEK {weekNumber} · CONTINUE LEARNING</span><h3>{week?.title?.trim()||(workspaceTab==='overview'?'Give this week a topic':`Continue with Week ${weekNumber}`)}</h3>{week?.objectives&&<p>{week.objectives}</p>}
+          {workspaceTab==='exam'?<ExamHero course={selected} courseDone={courseDoneCount} courseTotal={progressCourseItems.length} revisionDone={examDoneCount} revisionTotal={examProgressItems.length} focusSeconds={examFocusSeconds} onEdit={isReadOnly?undefined:()=>openCourseForm(selected)}/>:workspaceTab==='overview'?<><div className="planner-hero planner-study-hero auleno-feature planner-week-overview">
+            <div><span>WEEK {weekNumber} · CONTINUE LEARNING</span><h3>{week?.title?.trim()||'Give this week a topic'}</h3>{week?.objectives&&<p>{week.objectives}</p>}
               <small className="planner-week-context">{items.length} {items.length===1?'activity':'activities'} · {weekResources.length} {weekResources.length===1?'resource':'resources'}</small>
             </div>
-            <div className="planner-hero-progress"><span className="planner-progress-scope">Course progress</span>{progressCourseItems.length?<><strong><ProgressValue key={selectedId} value={courseCompletion}/></strong><ProgressTrack key={selectedId} identity={selectedId} value={courseCompletion} label="Course completion"/><small>{courseDoneCount}/{progressCourseItems.length} course activities</small></>:<small className="planner-no-learning-activities">No learning activities yet</small>}</div>
+            {courseProgress}
           </div>
-          <div className="planner-week-toolbar planner-study-week-toolbar">{weekPicker}{weekEditButton}</div></>}
+          <div className="planner-week-toolbar planner-study-week-toolbar">{weekPicker}{weekEditButton}</div></>:<>
+            <div className="planner-hero planner-study-hero auleno-feature planner-study-context">
+              <div>
+                <span>{courseLibrary?'COURSE-WIDE RESOURCES':studyTasks?'COURSE-WIDE STUDY PLAN':`WEEK ${weekNumber} · LINKED MATERIAL`}</span>
+                <h3>{contextTitle}</h3>
+                <p>{courseLibrary?'Textbooks, notes and reference material':studyTasks
+                  ?`${actionableCourseItems.length} ${actionableCourseItems.length===1?'task':'tasks'} across teaching weeks and exam prep`
+                  :'Materials associated with this teaching week'}</p>
+              </div>
+              {studyTasks?courseProgress:<div className="planner-hero-progress">
+                <span className="planner-progress-scope">{courseLibrary?'Course Library':'Week resources'}</span>
+                <strong>{contextFiles.length} {contextFiles.length===1?'file':'files'}</strong>
+                <small>{courseLibrary?'Available across all teaching weeks':`Linked to Week ${weekNumber}`}</small>
+              </div>}
+            </div>
+            {workspaceTab==='week-resources'?<div className="planner-week-toolbar planner-study-week-toolbar">{weekPicker}{weekEditButton}</div>
+              :<p className="planner-study-scope-note">All teaching weeks · Course-wide view</p>}
+          </>}
           <nav className="planner-tabbar planner-study-tabs" aria-label="Course workspace sections">{([
             ['overview','Overview',BookOpen],['course-library','Course library',Library],
             ['week-resources','Week resources',FolderOpen],['tasks','Study tasks',ListChecks],
@@ -556,7 +598,7 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
                 </div>;
               }):(items.length?<EmptyState icon={<ListFilter size={20}/>} title="No activities in this filter" detail="Show all weekly activities to find the one you need."
                 action={<button type="button" className="btn secondary small" onClick={()=>setActivityFilter('all')}>Show all activities</button>}/>:
-                <IllustratedEmptyState compact scene="empty-activities" title="A fresh week" detail="Add a lecture, reading, question set, or revision activity to begin."
+                <IllustratedEmptyState compact centered scene="empty-activities" title="A fresh week" detail="Add a lecture, reading, question set, or revision activity to begin."
                   actionLabel="Generate a plan" onAction={isReadOnly?undefined:()=>setGenerator({course:selected,offerSetup:false})}
                   secondaryLabel="Add activity" onSecondary={isReadOnly?undefined:()=>openActivityForm()}/>)}
             </Card>
@@ -580,24 +622,37 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
               </Card>
             </div>
           </div>}
-          {workspaceTab==='course-library'&&<Card className="planner-library-panel"><SectionTitle title="Course Library" icon={Library} aside={!isReadOnly&&<button className="btn primary small" onClick={()=>openResourceForm('course')}><Plus size={14}/> Add shared resource</button>}/>
-            {shared.length?shared.map(resourceRow):<IllustratedEmptyState scene="empty-resources" title="No resources yet" detail="Link your textbooks, slides, and Goodnotes PDFs here." actionLabel={isReadOnly?undefined:'Add resource'} onAction={isReadOnly?undefined:()=>openResourceForm('course')}/>}
-            {!isReadOnly&&<button className="btn secondary full" onClick={()=>openDrive(selected.id,weekNumber,'textbook','course')}>{desktopBuild?<><FolderOpen size={16}/> Add local PDFs</>:<><Cloud size={16}/> Browse Goodnotes backups for this course</>}</button>}
-          </Card>}
-          {workspaceTab==='week-resources'&&<Card><SectionTitle title={`Week ${weekNumber} resources`} icon={FolderOpen} aside={!isReadOnly&&<button className="btn primary small" onClick={()=>openResourceForm('week')}><Plus size={14}/> Add link</button>}/>
-            {weekResources.length?weekResources.map(resourceRow):<IllustratedEmptyState scene="empty-resources" title="No weekly materials" detail="Link lecture slides or annotated PDFs for this week." actionLabel={isReadOnly?undefined:'Add resource'} onAction={isReadOnly?undefined:()=>openResourceForm('week')}/>}
-            {!isReadOnly&&<button className="btn secondary full" onClick={()=>openDrive(selected.id,weekNumber,'annotated','week')}>{desktopBuild?<><FolderOpen size={16}/> Add local PDFs</>:<><Cloud size={16}/> Browse Goodnotes backups</>}</button>}
-          </Card>}
-          {workspaceTab==='tasks'&&<Card className="planner-course-tasks-card"><SectionTitle title="Course study tasks" icon={ListChecks} aside={!isReadOnly&&<button className="btn primary small" onClick={()=>{openActivityForm();setItemDraft({...itemDraftDefaults,kind:'assignment',is_task:true});}}><Plus size={14}/> Add task</button>}/>
-            <p className="planner-course-task-summary">{actionableCourseItems.length} {actionableCourseItems.length===1?'task':'tasks'} · {actionableCourseItems.filter(i=>i.done).length} completed</p>
-            <div className="planner-course-task-toolbar">
-              <div className="planner-course-task-filters" role="group" aria-label="Filter course study tasks">{(['all','week','exam'] as const).map(filter=><button key={filter} type="button" className={courseTaskFilter===filter?'active':''} aria-pressed={courseTaskFilter===filter} onClick={()=>setCourseTaskFilter(filter)}>{filter==='all'?'All':filter==='week'?'This week':'Exam prep'}</button>)}</div>
-              <FormRow label="Sort tasks"><select value={courseTaskSort} onChange={e=>setCourseTaskSort(e.target.value==='due'?'due':'week')}>
-                <option value="week">Teaching week</option><option value="due">Due or planned date</option>
-              </select></FormRow>
-            </div>
-            <div className="planner-course-task-list">{filteredCourseTasks.map(item=>renderCourseTask(item))}</div>
-            {!filteredCourseTasks.length&&<EmptyState icon={<CalendarDays size={24}/>} title={actionableCourseItems.length?'Nothing in this filter':'No scheduled work'} detail={actionableCourseItems.length?'Choose All to see the other course tasks.':'Add assignments or schedule a revision activity.'}/>}
+          {(courseLibrary||workspaceTab==='week-resources')&&<StudyResourcePanel key={courseLibrary?`${selected.id}:library`:`${selected.id}:week:${weekNumber}`}
+            resources={contextFiles} week={courseLibrary?undefined:weekNumber} sourceLabel={sourceLabel} onOpen={openResource}
+            removeDisabled={busy||pendingItems.size>0}
+            onEdit={isReadOnly?undefined:r=>openResourceForm(courseLibrary?'course':'week',r)}
+            onRemove={isReadOnly?undefined:removeResource}
+            onLink={isReadOnly?undefined:()=>openResourceForm(courseLibrary?'course':'week')}
+            onBrowse={isReadOnly?undefined:()=>openDrive(selected.id,weekNumber,courseLibrary?'textbook':'annotated',courseLibrary?'course':'week')}
+            onLibrary={courseLibrary?undefined:()=>setWorkspaceTab('course-library')}/>}
+          {studyTasks&&<Card className="planner-study-secondary-panel planner-course-tasks-card">
+            <SectionTitle title="Study tasks" icon={ListChecks} aside={!isReadOnly&&actionableCourseItems.length>0&&<button type="button" className="btn primary small" onClick={startCourseTask}><Plus size={14}/> Add task</button>}/>
+            <p className="planner-study-panel-description">Planned activities for {selected.title}, including coursework and exam preparation.</p>
+            {actionableCourseItems.length ? <>
+              <div className="planner-study-filterbar planner-study-task-filterbar">
+                <div className="planner-course-task-filters" role="group" aria-label="Filter course study tasks">{(['all','week','exam'] as const).map(filter=><button key={filter} type="button" className={courseTaskFilter===filter?'active':''} aria-pressed={courseTaskFilter===filter} aria-label={filter==='week'?`This week, Week ${weekNumber}`:undefined} onClick={()=>setCourseTaskFilter(filter)}>{filter==='all'?'All':filter==='week'?'This week':'Exam prep'}</button>)}</div>
+                <StudySearchField label="Search study tasks" value={courseTaskQuery} onChange={setCourseTaskQuery} inputRef={courseTaskSearchRef}/>
+                <FormRow label="Activity type"><select value={courseTaskKind} onChange={event=>setCourseTaskKind(event.target.value)}>
+                  <option value="all">All types</option>
+                  {courseTaskKinds.map(kind=><option key={kind} value={kind}>{kindLabels[kind]}</option>)}
+                </select></FormRow>
+                <FormRow label="Sort tasks"><select value={courseTaskSort} onChange={e=>setCourseTaskSort(e.target.value==='due'?'due':'week')}>
+                  <option value="week">Teaching week</option><option value="due">Due or planned date</option>
+                </select></FormRow>
+                <span className="planner-study-result-count" role="status">{filteredCourseTasks.length} {filteredCourseTasks.length===1?'task':'tasks'}</span>
+              </div>
+              {filteredCourseTasks.length ? <div className="planner-study-secondary-list planner-course-task-list">{filteredCourseTasks.map(item=>renderCourseTask(item))}</div> :
+                <IllustratedEmptyState centered scene="empty-activities" title="No matching results." detail="Try a different search term or remove the current filters." actionLabel="Clear filters" onAction={clearCourseTaskFilters}/>}
+            </> :
+              <IllustratedEmptyState centered scene="empty-activities" title="Your next steps start here."
+                detail="Add a learning activity or generate activities for your teaching weeks."
+                actionLabel="Add task" onAction={isReadOnly?undefined:startCourseTask} secondaryLabel="Generate activities"
+                onSecondary={isReadOnly?undefined:()=>setGenerator({course:selected,offerSetup:false})}/>}
           </Card>}
           {workspaceTab==='exam'&&<div className="planner-exam-grid">
             <Card className="planner-exam-card">
@@ -612,8 +667,10 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
               <div id={revisionContentId} hidden={revisionCollapsed}>
                 {examItems.length>0&&<ProgressTrack className="progress-track planner-exam-progress" identity={`${selectedId}-exam`} label="Exam revision completion" value={checklistPercent(examDoneCount,examProgressItems.length)}/>}
                 <div className="planner-course-task-list">{examItems.map(item=>renderCourseTask(item,true))}</div>
-                {!examItems.length&&<IllustratedEmptyState compact scene="empty-exam-prep" title="Exam preparation starts here" detail="Add topics and course-wide revision tasks."/>}
-                {!isReadOnly&&(examEntryOpen?<form className="exam-task-form" onSubmit={e=>void saveExam(e)}><input aria-label="Exam preparation task" autoFocus placeholder="Practise old exam papers" value={examTitle} onChange={e=>setExamTitle(e.target.value)} required/><button className="btn primary small" disabled={busy||!examTitle.trim()} aria-busy={busy}>{busy?<><LoaderCircle size={14} className="spin"/> Saving…</>:'Add task'}</button><button type="button" className="btn secondary small" disabled={busy} onClick={()=>{setExamEntryOpen(false);setExamTitle('');}}>Cancel</button></form>:<button type="button" className="btn secondary planner-exam-add" onClick={()=>setExamEntryOpen(true)}><Plus size={16}/> Add revision task</button>)}
+                {!examItems.length&&<IllustratedEmptyState compact centered scene="empty-exam-prep" title="Prepare with purpose."
+                  detail="Add exam-specific revision tasks. These do not change coursework progress." actionLabel="Add revision task"
+                  onAction={isReadOnly||examEntryOpen?undefined:()=>setExamEntryOpen(true)}/>}
+                {!isReadOnly&&(examEntryOpen?<form className="exam-task-form" onSubmit={e=>void saveExam(e)}><input aria-label="Exam preparation task" autoFocus placeholder="Practise old exam papers" value={examTitle} onChange={e=>setExamTitle(e.target.value)} required/><button className="btn primary small" disabled={busy||!examTitle.trim()} aria-busy={busy}>{busy?<><LoaderCircle size={14} className="spin"/> Saving…</>:'Add task'}</button><button type="button" className="btn secondary small" disabled={busy} onClick={()=>{setExamEntryOpen(false);setExamTitle('');}}>Cancel</button></form>:examItems.length>0&&<button type="button" className="btn secondary planner-exam-add" onClick={()=>setExamEntryOpen(true)}><Plus size={16}/> Add revision task</button>)}
               </div>
             </Card>
             <ExamPapers key={selected.id} papers={examResources.filter(r=>r.kind==='exam_paper')}
