@@ -434,3 +434,72 @@ npm --prefix web run build
 ```
 
 The [production configuration matrix](#production-configuration-matrix) applies with zero changes to Firebase, Google OAuth and Drive, Vercel, data and storage, desktop identities and signing, and dependencies. To roll back the visual change, revert `2e5dc79` and `9bd0a99` in that order. The scope and backlog decisions are recorded separately from those source commits. Review Group 04 before authorizing Group 05.
+
+## Group 05 · Resources
+
+The approved G04 checkpoint is `d827456`. The G05 source checkpoints are `872cf84`, `20eaa61`, `fef8287` and `73b4e6a` on `feat/auleno-design-fidelity`. The [progress checklist](auleno-design-fidelity-progress.md#release-scope-for-groups-0410) retains G01–G04, including the G10 desktop backlog and the PDF outline investigation for G07. Mobile-specific work stays in [M01](auleno-mobile-backlog.md).
+
+### Changes
+
+- `web/app/page.tsx` consolidates Drive connection status, folder metadata and scan actions. Discovery distinguishes scanning, disconnected, empty index and filtered results. It retains keyboard scrolling, search, folder navigation, and explicit Preview, Link and Review actions.
+- Single linking keeps all course, week, activity and exam-paper choices, with a tighter form layout and explicit Cancel. It retains the approved folder illustration. Bulk review shows the filenames selected across folders and filters, keeps per-file overrides, and restores focus on Escape before dismissing the modal. The existing backend requests, file matching and bulk draft rules remain in use.
+- `web/components/resources-view.tsx` gives Added PDFs lists and grids the same explicit document actions, source metadata, count and filters. A genuinely empty library uses the supplied bookshelf artwork and points to Drive discovery on web or the file picker on desktop. A filter with no results uses the supplied search illustration and a keyboard-operable reset.
+- `web/app/auleno-fidelity.css` and `web/app/globals.css` scope the visual changes to Resources and the bulk-linking dialog. `web/components/desktop-library.tsx` keeps the existing picker and hides the duplicate empty-library action while the upload form is open. The updated assertions in `web/tests` check distinct Resources states and the shared workspace wrapper.
+
+### Comparison method
+
+Open `index.html` in the extracted `Auleno-polish-G05-review.zip`. It includes 54 before, 54 after and 48 approved-reference PNGs. Captures use 1366 × 768, 1920 × 1080 and 2560 × 1440 CSS pixels, both themes, normal zoom and DPR 4/3. The before and after runs share the same fixed-clock synthetic dataset. The approved integrated Stage C HTML includes all nine Resources V3 scenarios. The independent Resources V3 ZIP was unavailable. Stage C uses a smaller discovery fixture, more sample library records, and an inline bulk review. The modal is included as application-only evidence at all three viewport sizes. Before, after and approved-reference comparisons include full-scroll library grid, empty and filtered states.
+
+The app's populated linking panel includes the selected file path, match confidence, attach-to-item field and explicit confirmation. Web links documents from Drive. Desktop retains its actual file picker. Stage C depicts upload on the general Resources surface.
+
+Measurements at 1920 × 1080 in both themes, in CSS pixels.
+
+| Landmark | Approved Stage C | Before | After |
+| --- | ---: | ---: | ---: |
+| Workspace toolbar height | 54 | 54 | 54 |
+| Google Drive source panel width | 957.1 | 963.8 | 957.1 |
+| Google Drive source panel height | 145.2 | 166.5 | 145.9 |
+| Empty linking panel height | 336.9 | 366.0 | 337.0 |
+| Selected linking panel height | 401.6 | 632.0 | 474.9 |
+| Discovered PDF row height | 80.5 | 90.7 | 81.0 |
+| Added PDF list row height | 58.3 | 61.2 | 58.0 |
+| Added PDF grid card width | 366.0 | 240.5 | 366.0 |
+| Empty library bookshelf width | 125.0 | — | 125.0 |
+
+The selected linking panel is 73.3 px taller than Stage C with the app's extra match and destination information. The empty Added PDFs panel is about 12 px taller. These differences are documented for G10 desktop review. The archive's `landmarks.md` and measurement JSON include the remaining control dimensions and typography.
+
+### Verification
+
+| Check | Actual result |
+| --- | --- |
+| `npm --prefix web run lint` and `npm --prefix web test` | TypeScript passed and all 275 web tests passed. |
+| Web production build and shared desktop frontend export | Both passed sequentially. Web used synthetic Firebase settings. |
+| Isolated SQLite Drive and filename suites | 19 passed with `python -m pytest tests/test_drive_library.py tests/test_filename_matching.py` from `backend`. |
+| Chromium interactions in light and dark | Passed. Verified source and status controls, synthetic authorization redirect and disconnect, scanning, filters and keyboard reset, filename acronym recognition, single link, already-linked review, PDF rendering and duplicate-open guard. Bulk selections survived filtering and folder navigation. Escape returned focus, week changes remapped the selected activity, failed save retained per-file choices, and retry sent the expected destinations. |
+| Chromium desktop export and local sidecar | Passed with a simulated native picker and isolated SQLite data. Verified a blank library, linking a local PDF, the PDF.js canvas, List/Grid, My PDFs and keyboard filter reset. |
+| G05 review archive | Passed. All 156 PNGs decoded, all 318 gallery links and images resolved locally, both themes opened at 1366 CSS px and a full-resolution image opened. ZIP integrity and the comparison manifest passed. |
+| Native and live release gates | Installed Windows and macOS builds, upgrades, native file dialogs and live Firebase and Drive remain manual checks. Mobile-specific verification is deferred to M01. |
+
+The first web-suite run found an assertion tied to the old disconnected layout. A later run found one that expected an exact wrapper class string. The updated assertions cover the new Resources states and retain the shared wrapper check. Browser verification found that Escape did not return focus to Review selected and the implementation was corrected. An initial backend run stalled in the isolated test client and the rerun completed all 19 tests. The populated comparison was recaptured after the first Chrome layout settled.
+
+### Group 05 manual Preview checklist
+
+- Review Resources in light and dark at 1366 × 768, 1920 × 1080 and 2560 × 1440 CSS px. Check the Drive status and actions, readable filenames, list/grid alignment, and the folder, bookshelf and search illustrations.
+- On the web Preview with a disposable Drive account, connect, choose a backup folder, scan and check the index. Clear filters with the keyboard. Open Preview twice in quick succession and verify that the PDF opens once. Review an already-linked file and confirm that it has no second link submission action.
+- Select files in discovery and across two folders. Change the search and status filter, then open bulk review with Enter. Press Escape and verify focus returns and selected files remain. Reopen, apply a shared activity, change one week to another with a matching activity, and set a different file to Course Library. Confirm and verify destinations in Added PDFs and Study.
+- Test the simulated failure path manually with disposable data if available, then retry with the same destinations. Disconnect only after checking that existing links should remain listed.
+- On installed Windows and macOS builds, use Upload file with a disposable PDF. Check Link to original and Import a copy, My PDFs, both layouts, and Preview. Use the existing upgrade instructions for native upgrade checks.
+
+Run these commands from the repository root in PowerShell. Use the [synthetic Firebase settings](#final-iteration-powershell-commands) for an authenticated local web build and the [desktop build instructions](desktop-install.md#build-from-source) for an installer.
+
+```powershell
+git switch feat/auleno-design-fidelity
+git diff --check d827456
+git log --oneline d827456..HEAD
+npm --prefix web run lint
+npm --prefix web test
+npm --prefix web run desktop:export
+npm --prefix web run build
+```
+
+The [production configuration matrix](#production-configuration-matrix) applies as written. G05 changes no Firebase, OAuth, Vercel, storage, dependency, signing or app identity configuration. To roll back the G05 implementation, revert `73b4e6a`, `fef8287`, `20eaa61` and `872cf84` in that order. Review G05 before authorizing G06.

@@ -12,6 +12,7 @@
 - Recheck the approved G01 Home composition, including the remaining footer spacing and seven-day cell proportions.
 - Keep the documented G02 Study/Exam Prep layout differences and the G03 secondary-tab banner, filter and empty-state measurements for combined desktop review.
 - Recheck G04's Tasks first-row offset and Calendar grid offset and agenda row height while retaining the real scope filter, task metadata and keyboard actions.
+- Recheck G05's selected linking form and empty Added PDFs panel height while retaining the real match metadata and destination choices.
 - Run the cross-page desktop layout and interaction matrix on the three release viewport sizes, including typography, keyboard access, focus and scroll behavior.
 - Consolidate prior verification and remaining release gates, including native installs/upgrades and controlled Firebase and Drive checks.
 
@@ -93,3 +94,21 @@ The approved G03 baseline and integrated Stage C render produced 58 before and 5
 The final source checkpoint `2e5dc79` passed 275 web tests, six isolated backend tests, TypeScript, both frontend builds, both Chromium interaction groups and the focused desktop smoke with the local sidecar. The 58 final captures cover both themes at all desktop release widths. At 1920 × 1080 CSS px, the Tasks metric is 29 px, the first row is 80.6 px against the 78.3 px reference, and the Calendar grid is 907.7 px wide against 909.1 px. The 83 px Calendar cell and 190 px empty-day illustration match the Stage C measurements. Before/after geometry and remaining offsets are in the verification report.
 
 `Auleno-polish-G04-review.zip` contains 170 validated screenshots, the working offline gallery, measured landmarks, screenshots by viewport and theme, and the manual Preview checklist. ZIP integrity passed. Native installers and live services remain unverified. Next action is to wait for Group 04 approval before starting Group 05. All Group 04 commits are local.
+
+## Group 05 · Resources
+
+Starting HEAD `d827456` on `feat/auleno-design-fidelity`, with a clean working tree. G04 passed independent review. The three desktop release viewport sizes, the cumulative non-mobile G10 backlog and the deferred M01 backlog apply.
+
+- [x] Read the Group 05 brief, shared rules, reference index and integrated Stage C Resources V3 notes and states.
+- [x] Capture the approved G04 baseline and Stage C Resources in both themes at the desktop release sizes.
+- [x] Refine Drive, discovery, single and bulk linking, Added PDFs and contextual empty states.
+- [x] Verify list/grid, keyboard behavior, Drive actions, preview guard, bulk persistence and the desktop picker.
+- [x] Record measured differences and validate the separate G05 review ZIP.
+
+The approved G04 production build and integrated Stage C render supplied 54 before and 48 reference captures. Standalone Resources V3 was unavailable. The integrated prototype includes all nine authored scenarios. Its bulk review is inline, while the app uses a native dialog. The current folder illustration matches the approved visual, and the Added PDFs placeholder had no illustration. At 1920 × 1080 CSS px the no-selection link panel measured 366 px against the 337 px reference. Next action is to type-check, build the shared desktop export and web bundle sequentially, then capture and verify both themes.
+
+The first local checkpoint `872cf84` passed the 275 web tests, TypeScript, both frontend builds and the focused desktop picker and PDF preview smoke. The initial browser test exposed missing focus restoration when closing bulk review with Escape. The first visual pass also found the shared empty-state layout still placed art beside text in Resources. The follow-up closes the native dialog before unmounting and centers the Resources empty states. Next action is to rebuild and rerun browser interactions and visual captures on the follow-up.
+
+The final source checkpoint `73b4e6a` passed TypeScript, 275 web tests, both frontend builds, 19 isolated Drive and filename tests, Chromium interactions in both themes and the local desktop export smoke with a simulated native picker. The 54 after captures cover both themes at all desktop release widths. The empty link panel is 337 px in both themes against 336.9 px in Stage C. The selected panel is 474.9 px against 401.6 px with the app's extra match and destination information.
+
+`Auleno-polish-G05-review.zip` contains 156 validated PNGs, a working offline gallery, comparison boards, measured landmarks, the verification report and the manual Preview checklist. ZIP integrity passed. Native installs and live services remain unverified. Next action is to await G05 approval before starting G06. All G05 commits are local.
