@@ -1,4 +1,4 @@
-# Auleno mobile backlog
+# Auleno M01 · Deferred mobile backlog
 
 The current release targets desktop Web, Windows and macOS. This backlog holds the mobile work deferred from Groups 04–10 and the former Group 10 mobile review. Approved G01–G03 mobile improvements and evidence remain part of the project history.
 

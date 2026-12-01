@@ -6,6 +6,7 @@ const page=read('app/page.tsx');
 const course=read('components/course-planner.tsx');
 const studyResources=read('components/study-resource-panel.tsx');
 const tasks=read('components/tasks-planner.tsx');
+const resources=read('components/resources-view.tsx');
 const menu=read('components/course-actions-menu.tsx');
 const css=read('app/globals.css');
 
@@ -37,8 +38,12 @@ test('Calendar and Tasks illustrations are conditional and only expose existing 
 });
 
 test('Resources illustration does not incorrectly describe filtered or populated index as empty',()=>{
-  assert.match(page,/!drive\.connected&&data\.resources\.length===0&&<IllustratedEmptyState compact scene="empty-resources"/);
-  assert.match(page,/indexedVisible\.length===0&&\(driveIndex\.length===0\?<IllustratedEmptyState compact scene="empty-drive"/);
+  assert.match(page,/driveStatusState==='ready'&&!drive\.connected&&<Card className="resources-index-card">/);
+  assert.match(page,/discoveryLoading\?<div className="resources-discovery-loading" role="status"/);
+  assert.match(page,/indexedVisible\.length>0\?<><div className="resources-index-rows"/);
+  assert.match(page,/driveIndex\.length===0\?<IllustratedEmptyState centered scene="empty-drive"/);
+  assert.match(page,/<IllustratedEmptyState centered scene="empty-search" title=\{indexSearch\.trim\(\)/);
+  assert.match(resources,/total > 0 && \(query \|\| filter\)[\s\S]+?scene="empty-search"[\s\S]+?scene="empty-library"/);
 });
 
 test('course actions menu has three contextual actions, escape/outside dismiss, and accessible keyboard navigation',()=>{

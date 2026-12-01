@@ -15,11 +15,11 @@ import {
 } from '@/lib/desktop';
 import { DesktopLibrary } from '@/components/desktop-library';
 import { DesktopSettings, DesktopWelcome } from '@/components/desktop-settings';
-import { ResourceAssignmentFields, ResourceLibrary, ResourcesView } from '@/components/resources-view';
+import { ResourceAssignmentFields, ResourceLibrary, ResourcesView, resourceKindLabels } from '@/components/resources-view';
 import { formatLocalClock, formatLocalDate } from '@/lib/clock';
 import { applyMutation, bulkMutationRows, resourceRemovalRows, resourceDetachRows, preserveWorkspaceChanges, type MutationHint } from '@/lib/snapshot-cache';
 import { createSnapshotCoordinator, describeSnapshotFailure, fetchSnapshotWithRetry, type SnapshotLoadProblem } from '@/lib/snapshot-loading';
-import { Badge, Card, EmptyState, FormRow, SectionTitle, WorkspaceMetric } from '@/components/common';
+import { Badge, Card, FormRow, SectionTitle, WorkspaceMetric } from '@/components/common';
 import { PdfOpeningOverlay } from '@/components/pdf-opening-overlay';
 import { PdfFilePicker } from '@/components/pdf-file-picker';
 import type { PdfChoice } from '@/lib/pdf-library';
@@ -255,6 +255,9 @@ export default function Page() {
   const [sourceFolder,setSourceFolder] = useState<DriveSource|null>(null);
   const [indexedFiles,setIndexedFiles] = useState<DriveIndexed[]>([]);
   const [driveIndexState,setDriveIndexState] = useState<ReadState>('idle');
+  const discoverySearch = useRef<HTMLInputElement>(null);
+  const driveSourceAction = useRef<HTMLButtonElement>(null);
+  const driveFolderHeading = useRef<HTMLElement>(null);
   const driveReads = useRef<Partial<Record<DriveRead, AbortController>>>({});
   const driveGeneration = useRef(0);
   const [scanBusy,setScanBusy] = useState(false);
@@ -1288,6 +1291,15 @@ export default function Page() {
   const folderBrowserVisible=drive.connected&&(foldersExpanded||(driveIndexState==='ready'&&!sourceFolder));
   const currentFolderLoaded=driveFolderLoaded===currentFolder.id;
   const listedIndexedPdfs=indexedVisible.slice(0,visibleCount);
+  const discoveryLoading=scanBusy||driveIndexState==='loading';
+  const clearDiscoveryFilters=()=>{
+    setIndexSearch('');setIndexFilter('all');setVisibleCount(30);
+    discoverySearch.current?.focus();
+  };
+  const findPdfsToLink=()=>{
+    const target=discoverySearch.current??driveFolderHeading.current??driveSourceAction.current;
+    target?.focus();
+  };
   const readerResource=pdf?.resourceId?data.resources.find(resource=>resource.id===pdf.resourceId):undefined;
   const readerCourse=pdf?.courseId?data.courses.find(course=>course.id===pdf.courseId):undefined;
   useEffect(()=>{
@@ -1556,24 +1568,30 @@ export default function Page() {
           {tab==='library'&&!desktopBuild&&<ResourcesView>
             <div className="resources-layout">
               <div className="stack resources-list-column">
-                {driveStatusState==='ready'&&!drive.connected&&data.resources.length===0&&<IllustratedEmptyState compact scene="empty-resources" title="No resources yet" detail="Link slides, books, and notes from your courses." actionLabel="Open Study" onAction={()=>navigate('courses')}/>}
                 <Card className="resources-source-card auleno-feature">
-                  <div className="resources-source-header"><div><strong><Cloud size={17}/> Google Drive source</strong><small>{sourceFolder?`Goodnotes backup · ${sourceFolder.name}`:'Choose your Goodnotes backup folder'}</small></div>
-                    {driveStatusState==='ready'&&<Badge tone={drive.connected?'good':'muted'}>{drive.connected?'Connected':'Not connected'}</Badge>}
-                  </div>
+                  <SectionTitle title="Google Drive source" icon={Cloud} aside={driveStatusState==='ready'&&
+                    <span className="resources-drive-status" data-connected={drive.connected}>
+                      <span className="live-dot" aria-hidden="true"/>{drive.connected?'Connected privately':'Not connected'}
+                    </span>}/>
+                  <p className="resources-source-folder">{sourceFolder?`Goodnotes backup · ${sourceFolder.name}`:'Choose your Goodnotes backup folder'}</p>
                   {(driveStatusState==='idle'||driveStatusState==='loading')&&<p className="muted" role="status"><LoaderCircle size={15} className="spin"/> Checking Drive connection…</p>}
                   {driveStatusState==='error'&&<div className="workspace-service-issue" role="alert"><AulenoIllustration scene="sync-paused"/><p>Could not check the Drive connection. <button type="button" className="text-button" onClick={loadDriveStatus}>Retry</button></p></div>}
                   {driveStatusState==='ready'&&(drive.connected?<>
-                    <div className="resources-source-actions"><span className="resources-index-count"><FileText size={14}/> {driveIndex.length} indexed PDFs · {driveIndex.filter(f=>f.links.length>0).length} linked</span>
-                      <button className="btn secondary small" type="button" onClick={()=>setFoldersExpanded(v=>!v)} aria-expanded={foldersExpanded}>{foldersExpanded?'Hide Drive folders':'Change / browse folder'}</button>
-                      {sourceFolder&&<button className="btn primary small" disabled={scanBusy||busy} onClick={()=>void scanBackup()}>{scanBusy?<LoaderCircle size={14} className="spin"/>:<ScanSearch size={14}/>} {scanBusy?'Scanning…':'Scan PDFs'}</button>}
+                    <div className="resources-source-actions">
+                      {sourceFolder&&<span className="resources-index-count"><FileText size={15} aria-hidden="true"/> {driveIndex.length} indexed PDFs · {driveIndex.filter(f=>f.links.length>0).length} linked</span>}
+                      <div className="resources-source-buttons">
+                        {sourceFolder&&<><button ref={driveSourceAction} className="btn secondary small" type="button" onClick={()=>setFoldersExpanded(v=>!v)} aria-expanded={foldersExpanded}>
+                          <Folder size={15} aria-hidden="true"/>{foldersExpanded?'Hide Drive folders':'Browse Drive folders'}
+                        </button>
+                        <button className="btn primary small" disabled={scanBusy||busy} onClick={()=>void scanBackup()}>{scanBusy?<LoaderCircle size={14} className="spin"/>:<ScanSearch size={14}/>} {scanBusy?'Scanning…':'Scan PDFs'}</button></>}
+                        <button className="text-button" disabled={busy||scanBusy} onClick={()=>{if(confirm('Disconnect Google Drive and erase the local folder index? Existing linked resources will remain.'))disconnectDrive();}}>Disconnect</button>
+                      </div>
                     </div>
-                    <div className="resources-connection-line"><span className="live-dot"/> Connected privately <button className="text-button" disabled={busy||scanBusy} onClick={()=>{if(confirm('Disconnect Google Drive and erase the local folder index? Existing linked resources will remain.'))disconnectDrive();}}>Disconnect</button></div>
-                    {(driveIndexState==='idle'||driveIndexState==='loading')&&<p className="muted" role="status"><LoaderCircle size={15} className="spin"/> Loading indexed PDFs…</p>}
-                    {driveIndexState==='error'&&<p className="muted" role="alert">Could not load indexed PDFs. <button className="text-button" onClick={loadIndex}>Retry</button></p>}
+                    {!sourceFolder&&(driveIndexState==='idle'||driveIndexState==='loading')&&<p className="muted" role="status"><LoaderCircle size={15} className="spin"/> Loading indexed PDFs…</p>}
+                    {!sourceFolder&&driveIndexState==='error'&&<p className="muted" role="alert">Could not load indexed PDFs. <button className="text-button" onClick={loadIndex}>Retry</button></p>}
                     {folderBrowserVisible&&<div className="resources-folder-browser">
                       <div className="folder-picker-heading">
-                        <strong>Browse Drive folders</strong>
+                        <strong ref={driveFolderHeading} tabIndex={-1}>Browse Drive folders</strong>
                         <div className="folder-picker-header-actions">
                           <button type="button" className="btn secondary small" onClick={()=>bulkMode?clearBulk():setBulkMode(true)}>
                             {bulkMode?'Cancel selection':'Select files'}
@@ -1595,57 +1613,81 @@ export default function Page() {
                     </div>}
                   </>:<>
                     <p className="muted compact">Use your existing Goodnotes PDF backup. Only file names and folder paths are indexed, not copied notes.</p>
-                    <button className="btn primary" disabled={!drive.configured||busy} onClick={connectDrive}><Cloud size={16}/> Connect my Drive</button>
+                    <button ref={driveSourceAction} className="btn primary" disabled={!drive.configured||busy} onClick={connectDrive}><Cloud size={16}/> Connect my Drive</button>
                     {!drive.configured&&<div className="subtle-notice">Configure Google OAuth in the backend to connect your Drive.</div>}
                   </>)}
                 </Card>
+                {driveStatusState==='ready'&&!drive.connected&&<Card className="resources-index-card">
+                  <SectionTitle title="Discovered backup PDFs" icon={ScanSearch}/>
+                  <IllustratedEmptyState centered scene="empty-drive" title="Connect Drive to discover backups"
+                    detail="Connect your account and choose your Goodnotes backup folder." actionLabel="Go to Drive connection"
+                    onAction={drive.configured?findPdfsToLink:undefined}/>
+                </Card>}
                 {drive.connected&&sourceFolder&&<Card className="resources-index-card">
                   <SectionTitle title="Discovered backup PDFs" icon={ScanSearch} aside={<Badge>{driveIndex.length} indexed</Badge>}/>
                   <p className="muted compact">Suggestions are based on filenames. Review each course and week before linking.</p>
-                  <div className="resources-index-toolbar"><button className="btn secondary small" onClick={()=>bulkMode?clearBulk():setBulkMode(true)}>{bulkMode?'Cancel selection':'Select files'}</button>{bulkMode&&<button className="btn secondary small" disabled={selectListedPdfs(bulkFiles,listedIndexedPdfs)===bulkFiles} onClick={()=>selectBulkVisible(listedIndexedPdfs)}>Select visible (up to {bulkPdfLimit})</button>}
-                    <label className="resources-search"><Search size={16}/><input type="search" aria-label="Search indexed PDFs" placeholder="Search filenames or folders" value={indexSearch} onChange={e=>{setIndexSearch(e.target.value);setVisibleCount(30);}}/></label>
+                  <div className="resources-index-toolbar"><button className="btn secondary small" aria-pressed={bulkMode} onClick={()=>bulkMode?clearBulk():setBulkMode(true)}>{bulkMode?'Cancel selection':'Select files'}</button>{bulkMode&&<button className="btn secondary small" disabled={selectListedPdfs(bulkFiles,listedIndexedPdfs)===bulkFiles} onClick={()=>selectBulkVisible(listedIndexedPdfs)}>Select visible (up to {bulkPdfLimit})</button>}
+                    <label className="resources-search"><Search size={16} aria-hidden="true"/><input ref={discoverySearch} type="search" aria-label="Search indexed PDFs" placeholder="Search filenames or folders" value={indexSearch} onChange={e=>{setIndexSearch(e.target.value);setVisibleCount(30);}}/></label>
                     <label className="resources-filter-label">Show <select aria-label="Filter indexed PDFs" value={indexFilter} onChange={e=>{setIndexFilter(e.target.value as typeof indexFilter);setVisibleCount(30);}}><option value="unlinked">Unlinked</option><option value="suggested">Suggested</option><option value="linked">Linked</option><option value="all">All files</option></select></label>
-                    <button className="icon-btn" title="Refresh indexed PDFs" onClick={()=>void loadIndex()}><RotateCcw size={16}/></button>
+                    <button className="icon-btn" aria-label="Refresh indexed PDFs" title="Refresh indexed PDFs" disabled={discoveryLoading} onClick={loadIndex}><RotateCcw size={16} aria-hidden="true"/></button>
                   </div>
-                  <div className="resources-index-rows" role="region" tabIndex={0} aria-label="Discovered PDF files">
+                  {discoveryLoading?<div className="resources-discovery-loading" role="status">
+                    <span><LoaderCircle size={15} className="spin" aria-hidden="true"/> {scanBusy?'Scanning Drive for PDFs…':'Loading indexed PDFs…'}</span>
+                    <div aria-hidden="true"/><div aria-hidden="true"/>
+                  </div>:driveIndexState==='error'?<p className="muted" role="alert">Could not load indexed PDFs. <button className="text-button" onClick={loadIndex}>Retry</button></p>:
+                    indexedVisible.length>0?<><div className="resources-index-rows" role="region" tabIndex={0} aria-label="Discovered PDF files">
                     {listedIndexedPdfs.map(f=><div className={`resources-index-row${(bulkMode?bulkFiles.some(row=>row.id===f.id):selectedPdfId===f.id)?' selected':''}`} key={f.id}>
                       {bulkMode&&<input type="checkbox" aria-label={`Select ${f.name}`} className="task-completion-check" checked={bulkFiles.some(row=>row.id===f.id)} onChange={()=>toggleBulkFile(f)} disabled={bulkFiles.length>=bulkPdfLimit&&!bulkFiles.some(row=>row.id===f.id)}/>}<button type="button" className="resources-select-pdf" onClick={()=>choosePdf(f)} aria-pressed={bulkMode?bulkFiles.some(row=>row.id===f.id):selectedPdfId===f.id}>
                         <span className="resource-icon"><FileText size={18}/></span><span className="resources-file-content"><strong title={f.name}>{f.name}</strong><small title={f.path}>{f.path}{f.modifiedTime?` · Updated ${new Date(f.modifiedTime).toLocaleDateString()}`:''}</small>
-                          {f.links.length>0?<span className="resources-suggestion-label">Linked</span>:f.suggestion?<span className="resources-suggestion-label"><Sparkles size={13}/> Suggested: {f.suggestion.course_code} · Week {f.suggestion.week_number} · {f.suggestion.kind}</span>:<span className="resources-suggestion-label">Needs manual matching</span>}
+                          {f.links.length>0?<span className="resources-suggestion-label">Linked</span>:f.suggestion?<span className="resources-suggestion-label"><Sparkles size={13}/> Suggested: {f.suggestion.course_code} · Week {f.suggestion.week_number} · {resourceKindLabels[f.suggestion.kind]}</span>:<span className="resources-suggestion-label needs-review">Needs manual matching</span>}
                         </span>
                       </button>
                       <div className="resources-row-actions">
                         <button type="button" className="btn secondary small" aria-label={`Preview ${f.name}`} onClick={()=>previewPdf(f.id,f.name)}><BookOpen size={15}/> Preview</button>
-                        {!bulkMode&&!f.links.length&&<button type="button" className="btn primary small" aria-label={`Link ${f.name}`} onClick={()=>choosePdf(f)}><Link2 size={15}/> Link</button>}
+                        {!bulkMode&&<button type="button" className={`btn small ${f.links.length?'secondary':'primary'}`} aria-label={`${f.links.length?'Review':'Link'} ${f.name}`} onClick={()=>choosePdf(f)}><Link2 size={15} aria-hidden="true"/> {f.links.length?'Review':'Link'}</button>}
                       </div>
                     </div>)}
                   </div>
-                  {indexedVisible.length===0&&(driveIndex.length===0?<IllustratedEmptyState compact scene="empty-drive" title="No backup PDFs yet" detail="Scan your Goodnotes folder to discover PDF files." actionLabel="Scan folder" onAction={()=>void scanBackup()}/>:<EmptyState icon={<AulenoIllustration scene="empty-search"/>} title="No matching files" detail="Try another search or filter."
-                    action={<button type="button" className="btn secondary small" onClick={()=>{setIndexSearch('');setIndexFilter('all');setVisibleCount(30);}}>Clear search and filters</button>}/>)}
-                  {indexedVisible.length>visibleCount&&<button className="btn secondary full" onClick={()=>setVisibleCount(n=>n+30)}>Show more ({indexedVisible.length-visibleCount} remaining)</button>}
+                  {indexedVisible.length>visibleCount&&<button className="btn secondary full" onClick={()=>setVisibleCount(n=>n+30)}>Show more ({indexedVisible.length-visibleCount} remaining)</button>}</>:
+                    driveIndex.length===0?<IllustratedEmptyState centered scene="empty-drive" title="No backup PDFs yet" detail="Scan your Goodnotes folder to discover PDF files." actionLabel="Scan folder" onAction={()=>void scanBackup()} disabled={busy}/>:
+                    <IllustratedEmptyState centered scene="empty-search" title={indexSearch.trim()?'No matching files':indexFilter==='unlinked'?'No unlinked PDFs':'No PDFs match this filter'}
+                      detail="Search for another filename or show all indexed PDFs." actionLabel="Clear search and filters" onAction={clearDiscoveryFilters}/>}
                 </Card>}
               </div>
               <div className={`resources-link-column${selectedPdf||bulkMode?'':' is-empty'}`} ref={linkPanelRef}><Card className="resources-link-card">
                 <SectionTitle title={bulkMode?"Link multiple documents":"Link document"} icon={Link2}/>
-                {bulkMode?<><p role="status">{bulkFiles.length} / {bulkPdfLimit} selected</p><div className="exam-resource-actions"><button className="btn secondary small" onClick={()=>setBulkFiles([])} disabled={!bulkFiles.length}>Clear</button><button className="btn primary small" disabled={!bulkFiles.length||busy} onClick={()=>setBulkReview(true)}>Review selected</button></div><p className="muted">Choose PDFs in the folder or index and review their destinations.</p></>:!selectedPdf?<div className="resources-no-selection"><AulenoIllustration scene="empty-drive"/><strong>Select a PDF to link</strong><p>Choose a file from Discovered PDFs or the Drive folder browser. You'll review its course and week here before confirming.</p></div>:<>
+                {bulkMode?<div className="resources-link-bulk">
+                  <div className="resources-bulk-summary"><p role="status">{bulkFiles.length} / {bulkPdfLimit} selected</p>
+                    <p className="muted">Choose PDFs in the folder or index and review their destinations.</p>
+                  </div>
+                  {bulkFiles.length>0&&<ul className="resources-bulk-files" aria-label="Selected PDFs">{bulkFiles.map(file=><li key={file.id}><FileText size={16} aria-hidden="true"/><span>{file.name}</span></li>)}</ul>}
+                  <div className="resources-link-actions"><button className="btn secondary small" onClick={()=>setBulkFiles([])} disabled={!bulkFiles.length}>Clear</button><button className="btn primary small" disabled={!bulkFiles.length||busy} onClick={()=>setBulkReview(true)}>Review selected</button></div>
+                </div>:!selectedPdf?<div className="resources-no-selection"><AulenoIllustration scene="empty-drive"/><h3>Select a PDF to link</h3>
+                  <p>{drive.connected?'Choose a discovered PDF or browse your Drive folder. Review its course and week before confirming.':'Connect Google Drive to find PDFs and review where to link them.'}</p>
+                </div>:<>
                   <div className="resources-selected-file"><FileText size={18}/><div><strong title={selectedPdf.name}>{selectedPdf.name}</strong><small>Selected PDF · {selectedIndexed?.path||'Drive folder'}</small></div><button className="icon-btn" aria-label="Clear selected PDF" onClick={()=>setSelectedPdfId(null)}><X size={16}/></button></div>
                     {resourceLinks.has(selectedPdf.id) ? <div className="subtle-notice">This PDF is already linked. Open it from its course resources or Exam Prep, or select another document.</div>:<>
                     {selectedPdfSuggestion&&<div className="resources-match-context"><Sparkles size={16}/><div><strong>Suggested: {selectedPdfSuggestion.course_code} · Week {selectedPdfSuggestion.week_number}</strong><small>{selectedPdfSuggestion.confidence} confidence · Review before linking</small></div></div>}
-                    <ResourceAssignmentFields courses={data.courses} courseId={linkCourse}
+                    <div className="form-grid resources-link-fields"><ResourceAssignmentFields courses={data.courses} courseId={linkCourse}
                       week={linkScope==='week'?linkWeek:0} kind={linkKind}
                       onCourse={id=>{setLinkCourse(id);setLinkWeek(1);setLinkItem('');setLinkPaper('');}}
                       onWeek={week=>{setLinkScope(week?'week':'course');if(week)setLinkWeek(week);setLinkItem('');}}
                       onKind={kind=>{setLinkKind(kind);setLinkPaper('');}}/>
                     {linkScope==='week'&&!isExamResource(linkKind)&&<FormRow label="Attach to study item (optional)"><select value={linkItem} onChange={e=>setLinkItem(e.target.value)}><option value="">Entire week</option>{data.items.filter(i=>i.course_id===linkCourse&&i.week_number===linkWeek).map(i=><option key={i.id} value={i.id}>{i.title}</option>)}</select></FormRow>}
                     {linkKind==='exam_solution'&&<FormRow label="Corresponding question paper"><select value={linkPaper} onChange={e=>setLinkPaper(e.target.value)}><option value="">Link question paper later</option>{unavailableLinkPaper&&<option value={linkPaper} disabled>Selected paper unavailable</option>}{linkPaperOptions.map(r=><option key={r.id} value={r.id}>{r.title}</option>)}</select></FormRow>}
-                    <button className="btn primary full" disabled={!linkCourse||busy||!!linkingFileId||unavailableLinkPaper} aria-busy={linkingFileId===selectedPdf.id} onClick={()=>linkDriveFile(selectedPdf)}>{linkingFileId===selectedPdf.id?<LoaderCircle size={16} className="spin"/>:<Link2 size={16}/>} {linkingFileId===selectedPdf.id?'Linking…':'Confirm link'}</button>
+                    </div>
                     <p className="resources-link-help">Only the selected PDF will be linked. Nothing is linked automatically.</p>
+                    <div className="resources-link-actions">
+                      <button type="button" className="btn secondary small" disabled={!!linkingFileId} onClick={()=>setSelectedPdfId(null)}>Cancel</button>
+                      <button className="btn primary small" disabled={!linkCourse||busy||!!linkingFileId||unavailableLinkPaper} aria-busy={linkingFileId===selectedPdf.id} onClick={()=>linkDriveFile(selectedPdf)}>{linkingFileId===selectedPdf.id?<LoaderCircle size={16} className="spin"/>:<Link2 size={16}/>} {linkingFileId===selectedPdf.id?'Linking…':'Confirm link'}</button>
+                    </div>
                   </>}
                 </>}
               </Card></div>
             </div>
             <ResourceLibrary courses={data.courses} resources={data.resources} selection={resourceCourseFilter}
-              onFilter={setResourceCourseFilter} onOpen={openStudyResource}/>
+              onFilter={setResourceCourseFilter} onOpen={openStudyResource}
+              onAdd={driveStatusState==='ready'&&(drive.connected||drive.configured)?findPdfsToLink:undefined}/>
           </ResourcesView>}
         </>}
       </main>

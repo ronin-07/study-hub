@@ -93,3 +93,15 @@ The approved G03 baseline and integrated Stage C render produced 58 before and 5
 The final source checkpoint `2e5dc79` passed 275 web tests, six isolated backend tests, TypeScript, both frontend builds, both Chromium interaction groups and the focused desktop smoke with the local sidecar. The 58 final captures cover both themes at all desktop release widths. At 1920 × 1080 CSS px, the Tasks metric is 29 px, the first row is 80.6 px against the 78.3 px reference, and the Calendar grid is 907.7 px wide against 909.1 px. The 83 px Calendar cell and 190 px empty-day illustration match the Stage C measurements. Before/after geometry and remaining offsets are in the verification report.
 
 `Auleno-polish-G04-review.zip` contains 170 validated screenshots, the working offline gallery, measured landmarks, screenshots by viewport and theme, and the manual Preview checklist. ZIP integrity passed. Native installers and live services remain unverified. Next action is to wait for Group 04 approval before starting Group 05. All Group 04 commits are local.
+
+## Group 05 · Resources
+
+Starting HEAD `d827456` on `feat/auleno-design-fidelity`, with a clean working tree. G04 passed independent review. The three desktop release viewport sizes, the cumulative non-mobile G10 backlog and the deferred M01 backlog apply.
+
+- [x] Read the Group 05 brief, shared rules, reference index and integrated Stage C Resources V3 notes and states.
+- [x] Capture the approved G04 baseline and Stage C Resources in both themes at the desktop release sizes.
+- [x] Refine Drive, discovery, single and bulk linking, Added PDFs and contextual empty states.
+- [ ] Verify list/grid, keyboard behavior, Drive actions, preview guard, bulk persistence and the desktop picker.
+- [ ] Record measured differences and validate the separate G05 review ZIP.
+
+The approved G04 production build and integrated Stage C render supplied 54 before and 48 reference captures. Standalone Resources V3 was unavailable. The integrated prototype includes all nine authored scenarios. Its bulk review is inline, while the app uses a native dialog. The current folder illustration matches the approved visual, and the Added PDFs placeholder had no illustration. At 1920 × 1080 CSS px the no-selection link panel measured 366 px against the 337 px reference. Next action is to type-check, build the shared desktop export and web bundle sequentially, then capture and verify both themes.
