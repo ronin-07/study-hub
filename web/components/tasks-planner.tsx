@@ -300,9 +300,12 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
         {!calendarOnly&&<div className="segmented">{(['today','upcoming','completed'] as const).map(m=><button key={m} className={mode===m?'selected':''} aria-pressed={mode===m} onClick={()=>setMode(m)}>{m==='today'?'Today':m==='upcoming'?'Upcoming':'Completed'} <span className="task-tab-count" aria-hidden="true">{tabCounts[m]}</span></button>)}</div>}
         {!calendarOnly&&<label className="resources-search task-list-search"><Search size={15} aria-hidden="true"/><input ref={taskSearchRef} type="search" aria-label="Search tasks" placeholder="Search tasks" value={query} onChange={event=>setQuery(event.target.value)}/></label>}
         <label className="planner-v05-filter"><span>Show</span><select value={selectedCourse} onChange={e=>setSelectedCourse(e.target.value)}><option value="all">All tasks</option><option value="personal">Personal only</option>{availableCourses.map(c=><option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}</select></label>
-        {isCalendar&&<div className="calendar-work-legend">
-          <div className="planner-v052-calendar-summary" aria-label="Calendar work summary"><span data-tone="planned"><CalendarDays size={15}/>{summary.plannedToday} planned today</span><span data-tone="missed"><Clock size={15}/>{summary.missed} missed plans</span><span data-tone="deadline"><CalendarPlus size={15}/>{summary.dueThisWeek} deadlines next 7 days</span><span data-tone={summary.overdue?'overdue':undefined}><AlertTriangle size={15}/>{summary.overdue} overdue deadlines</span></div>
-          <div className="calendar-legend" aria-label="Calendar legend">{([['planned','Planned'],['missed','Missed plan'],['deadline','Deadline'],['overdue','Overdue']] as const).map(([tone,label])=><span key={tone} data-tone={tone}><i aria-hidden="true"/>{label}</span>)}{exams.length>0&&<span className="calendar-exam-key"><i aria-hidden="true"/>Exam</span>}</div>
+        {isCalendar&&<div className="planner-v052-calendar-summary calendar-legend" aria-label="Calendar summary and legend">
+          <span data-tone="planned"><i aria-hidden="true"/>{summary.plannedToday} planned today</span>
+          <span data-tone="missed"><i aria-hidden="true"/>{summary.missed} missed plans</span>
+          <span data-tone="deadline"><i aria-hidden="true"/>{summary.dueThisWeek} deadlines next 7 days</span>
+          <span data-tone="overdue" className={summary.overdue?undefined:'calendar-no-overdue'}><i aria-hidden="true"/>{summary.overdue} overdue deadlines</span>
+          {exams.length>0&&<span className="calendar-exam-key"><i aria-hidden="true"/>Exam</span>}
         </div>}
       </div>
       {isCalendar?<div className="planner-v052-calendar-workspace">
@@ -349,7 +352,7 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
           <span className="calendar-inbox-label">{showInbox?'Hide activities':'Show activities'}</span><ChevronDown size={16} aria-hidden="true"/>
         </button>
         {showInbox&&<div id="planner-v052-unscheduled-list" className={`planner-v05-inbox${inbox.length?' calendar-inbox-grid':''}`}>{inbox.length?inbox.map(i=>showRow(i,true,true,undefined,true)):<IllustratedEmptyState compact scene="calendar-unscheduled" title="No unscheduled activities" detail="There are no activities waiting for a planned date."/>}</div>}
-      </section></div>:<div className="planner-v05-list">
+      </section></div>:<div className="planner-v05-list" data-task-mode={mode}>
         <div className="planner-v05-list-heading task-priority-summary auleno-feature">
           <div><span className="eyebrow">{taskContext.kicker}</span><h3>{taskContext.title}</h3><p>{taskContext.detail}</p></div>
           <div className="task-priority-total"><strong>{taskContext.count}</strong><span>{taskContext.label}</span></div>

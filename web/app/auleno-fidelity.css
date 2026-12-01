@@ -407,7 +407,6 @@
 .app-shell .planner-v052-task-row .planner-v052-date-line[data-tone] {color:var(--status-ink)}
 .app-shell .planner-v05-row-actions .planner-focus-action {border:1px solid var(--line); border-radius:50%; width:34px; min-width:34px; height:34px; min-height:34px}
 .app-shell .calendar-workspace-card .planner-v05-toolbar {justify-content:space-between}
-.calendar-work-legend {display:flex; flex-direction:column; gap:7px}
 .app-shell .planner-v052-calendar-summary {gap:clamp(9px,2vw,25px); padding:0; border:0; margin:0}
 .planner-v052-calendar-summary [data-tone] {color:var(--status-ink)}
 .calendar-month-caption {color:var(--muted); font-size:.72rem; margin-top:3px}
@@ -422,6 +421,8 @@
 .calendar-legend span {display:flex; align-items:center; gap:5px; font-size:11px; color:var(--status-ink)}
 .calendar-legend i {width:7px; height:7px; border-radius:50%; background:currentColor}
 .calendar-legend .calendar-exam-key {color:var(--teal)}
+.calendar-legend .calendar-no-overdue {color:var(--muted)}
+.calendar-legend .calendar-no-overdue i {background:var(--overdue-ink)}
 .app-shell .planner-v05-agenda-title {border-inline-start:3px solid color-mix(in srgb,var(--teal) 58%,var(--line))}
 .app-shell .planner-v05-agenda-title h3 {font-size:clamp(16px,1.3vw,23px)}
 .planner-v05-agenda-title small {color:inherit; opacity:.82}
@@ -468,9 +469,10 @@
   .task-priority-summary::before,.planner-v05-agenda-title::before {width:min(35%,330px); opacity:.12}
   .app-shell .planner-v05-list .planner-v052-task-row {
     position:relative; gap:10px; padding:8px 8px; align-items:center;
-    grid-template-columns:20px minmax(0,1fr) clamp(135px,8.6vw,165px) minmax(158px,max-content);
+    grid-template-columns:20px minmax(0,1fr) clamp(135px,8.6vw,165px) var(--task-row-actions-width,168px);
     min-height:clamp(66px,7.2vh,78px);
   }
+  .planner-v05-list[data-task-mode="upcoming"] {--task-row-actions-width:245px}
   .planner-v052-task-row .planner-v05-taskbody {padding-inline-start:49px; overflow-wrap:anywhere}
   .planner-v052-task-row .planner-v05-task-heading .activity-type-icon {
     position:absolute; inset-inline-start:37px; top:50%; transform:translateY(-50%);
@@ -482,13 +484,15 @@
   .planner-v052-task-row .planner-v05-task-reference {line-height:1.4}
   .planner-v052-task-row .planner-v05-task-extra {margin-top:2px}
   .planner-v052-task-row .planner-v05-row-actions {justify-content:flex-end}
-  .app-shell .planner-v052-task-row .planner-task-resource-action {width:auto; padding-inline:8px; gap:5px}
-  .planner-v052-task-row .planner-task-resource-action span {display:inline; font-size:.67rem}
+  .app-shell .planner-v052-task-row .planner-task-resource-action {
+    display:inline-flex; align-items:center; justify-content:center; width:auto; padding-inline:8px; gap:5px;
+  }
+  .planner-v052-task-row .planner-task-resource-action span {display:inline; white-space:nowrap; font-size:.67rem}
   .app-shell .planner-v052-task-row .planner-v05-row-actions .icon-btn {min-width:32px; min-height:32px}
   .app-shell .planner-v052-task-row .planner-v05-row-actions .planner-focus-action {width:32px; height:32px}
   .app-shell .calendar-workspace-card .planner-v05-toolbar {align-items:center}
-  .calendar-work-legend {flex:1 1 540px; align-items:flex-end}
-  .calendar-work-legend :is(.planner-v052-calendar-summary,.calendar-legend) {justify-content:flex-end}
+  .app-shell .calendar-workspace-card .planner-v052-calendar-summary {flex:1 1 540px; justify-content:flex-end}
+  .planner-v052-calendar-summary.calendar-legend span {font-size:12px}
   .app-shell .planner-v05-calendar-heading h3 {font-size:clamp(20px,1.48vw,25px)}
   .app-shell .planner-v05-day {min-height:clamp(62px,7.7vh,83px); padding:8px; gap:4px}
   .app-shell .planner-v05-day.today .planner-v05-day-number {
