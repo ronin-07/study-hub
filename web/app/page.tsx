@@ -1388,7 +1388,7 @@ export default function Page() {
           <button className="topbar-theme" aria-label={theme==='light'?'Switch to dark theme':'Switch to light theme'} title={theme==='light'?'Dark theme':'Light theme'} onClick={toggleTheme}>{theme==='light'?<Moon size={17}/>:<Sun size={17}/>}</button>
         </div></header>
       {snapshotReady&&!immersive&&<WorkspaceEnvironment tab={tab} theme={theme}/>}
-      <main className={'page-content'+(tab==='today'?' dashboard-page':'')}>
+      <main className={'page-content'+(tab==='today'?' dashboard-page':tab==='library'?' resources-page-content':'')}>
         {!online&&snapshotReady&&<div className="workspace-offline" role="status"><NotificationIcon name="offline"/>You’re offline. Showing the last loaded workspace.</div>}
         {error&&<div className="alert" role="alert"><span>{error}</span><button onClick={()=>setError('')} aria-label="Dismiss error"><X size={17}/></button></div>}
         {!currentWorkspaceReady?<Card className="load-error" >
