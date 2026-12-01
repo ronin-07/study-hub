@@ -3,7 +3,7 @@ import { desktopBuild } from '@/lib/desktop';
 
 import {useEffect,useId,useRef,useState,type CSSProperties,type FormEvent} from 'react';
 import type {User} from 'firebase/auth';
-import {ChevronLeft,ChevronRight,Cloud,FileText,History,ListFilter,LoaderCircle,Pencil,Plus,Timer,Trash2,Unlink,X} from 'lucide-react';
+import {ChevronLeft,ChevronRight,Cloud,FileText,History,ListFilter,LoaderCircle,Pencil,Plus,Search,Timer,Trash2,Unlink,X} from 'lucide-react';
 import {Card,FormRow,SectionTitle} from '@/components/common';
 import { IllustratedEmptyState } from '@/components/illustrated-empty-state';
 import {ProgressTrack,ProgressValue} from '@/components/progress-motion';
@@ -30,12 +30,20 @@ export function ExamHero({course,courseDone,courseTotal,revisionDone,revisionTot
     {scope:'coursework',label:'Coursework',done:courseDone,total:courseTotal,empty:'No coursework activities yet',complete:'Coursework complete'},
     {scope:'revision',label:'Exam revision',done:revisionDone,total:revisionTotal,empty:'No revision tasks yet',complete:'Revision checklist complete'},
   ];
+  const examAids=course.exam_aids?.trim();
+  const examDetails=[course.exam_format,formatExamDuration(course.exam_duration_minutes),course.exam_location].filter(Boolean).join(' · ');
   return <div className="planner-hero planner-study-hero planner-exam-hero auleno-feature">
-    <div>
+    <div className="exam-hero-context">
       <span>EXAM PREPARATION</span><h3>{headline}</h3>
       <p>{course.exam_date?formatDate(course.exam_date):'Add the date in course settings'}{course.exam_date&&course.exam_time?` · ${course.exam_time.slice(0,5)}`:''}</p>
-      {course.exam_date&&<p>{[course.exam_format,formatExamDuration(course.exam_duration_minutes),course.exam_location].filter(Boolean).join(' · ')}</p>}
-      {onEdit&&<button className="exam-hero-edit" onClick={onEdit}><Pencil size={14} aria-hidden="true"/> {course.exam_date?'Edit exam details':'Set exam date'}</button>}
+      {examDetails&&<p>{examDetails}</p>}
+      {(onEdit||examAids)&&<div className="exam-hero-actions">
+        {onEdit&&<button type="button" className="exam-hero-edit" onClick={onEdit}><Pencil size={14} aria-hidden="true"/> {course.exam_date?'Edit exam details':'Set exam date'}</button>}
+        <details className="exam-hero-aids">
+          <summary>Exam aids</summary>
+          <p>{examAids||'No exam aids added. Use the exam details to add allowed materials.'}</p>
+        </details>
+      </div>}
     </div>
     <div className="exam-hero-progresses">{progress.map(p=>{
       const percent=checklistPercent(p.done,p.total);
@@ -52,10 +60,6 @@ export function ExamHero({course,courseDone,courseTotal,revisionDone,revisionTot
         <small>This week</small>
       </div>
     </div>
-    {course.exam_aids?.trim()&&<details className="exam-hero-aids">
-      <summary>Exam aids</summary>
-      <p>{course.exam_aids}</p>
-    </details>}
   </div>;
 }
 
@@ -214,13 +218,13 @@ export function ExamPapers({papers,solutions,editResource,removeResource,addSolu
 
   return <div className="planner-exam-collection">
     <Card className="planner-exam-papers">
-      <SectionTitle title="Past exam papers" aside={<div className="exam-papers-heading-actions">
+      <SectionTitle title="Past exam papers" icon={FileText} aside={<div className="exam-papers-heading-actions">
         <small>{papers.length} {papers.length===1?'paper':'papers'} · {solutions.length-unpaired.length} paired {solutions.length-unpaired.length===1?'solution':'solutions'}</small>
         {!readOnly&&papers.length>0&&<button className="btn primary small" disabled={busy} onClick={browseDrive}><Cloud size={15} aria-hidden="true"/> {desktopBuild?'Add a local PDF':'Link through Drive'}</button>}
       </div>}/>
       {papers.length>0&&<>
         <div className="exam-papers-toolbar">
-          <FormRow label="Search exams"><input type="search" value={query} onChange={e=>{setQuery(e.target.value);setRequestedPage(1);}} placeholder="Name, year or filename"/></FormRow>
+          <FormRow label="Search exams"><span className="exam-search-field"><Search size={16} aria-hidden="true"/><input type="search" value={query} onChange={e=>{setQuery(e.target.value);setRequestedPage(1);}} placeholder="Name, year or filename"/></span></FormRow>
           <FormRow label="Sort papers"><select value={sort} onChange={e=>changeSort(e.target.value as ExamSort)}>{examSortOptions.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></FormRow>
           <div className="exam-filter-control"
             onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setFiltersOpen(false);}}

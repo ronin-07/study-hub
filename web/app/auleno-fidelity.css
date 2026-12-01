@@ -173,33 +173,65 @@
 @media(min-width:1120px) {
   .app-shell .planner-study-shell {grid-template-columns:clamp(191px,12.15vw,260px) minmax(0,1fr)}
 }
-.app-shell .planner-study-rail {padding:clamp(12px,1.2vw,20px)}
+.app-shell .planner-study-shell {gap:14px; background:none; border:0; box-shadow:none; overflow:visible}
+.app-shell .planner-study-shell > :is(.planner-study-rail,.planner-workspace) {
+  border:1px solid var(--line); border-radius:var(--au-panel-radius);
+  background:color-mix(in srgb,var(--paper) 96%,transparent);
+}
+.app-shell .planner-study-rail {padding:clamp(11px,.75vw,14px)}
+.app-shell .planner-study-rail .planner-semester-children {padding-inline:0}
 .app-shell .planner-semester-name {white-space:normal; overflow-wrap:anywhere}
-.app-shell .planner-semester-course {align-items:start; gap:9px; min-height:39px; padding:8px 10px}
+.app-shell .planner-semester-course {align-items:center; gap:8px; min-height:39px; padding:8px 9px}
 .app-shell .planner-study-rail .planner-semester-course-name {white-space:normal; overflow-wrap:anywhere; text-overflow:clip; line-height:1.38}
-.app-shell .planner-semester-course.selected {box-shadow:inset 3px 0 var(--teal); background:var(--soft); color:var(--text)}
-.app-shell .planner-study-tabs button {min-height:38px}
+.app-shell .planner-semester-course:hover {background:var(--soft); border-color:var(--line)}
+.app-shell .planner-semester-course.selected {box-shadow:inset 3px 0 var(--teal); background:var(--soft); color:var(--text); border-color:var(--au-accent)}
+.app-shell .planner-study-tabs button {min-height:36px; padding-block:6px}
+.app-shell .planner-study-tabs button.active {box-shadow:inset 0 -2px var(--teal)}
 .app-shell .planner-study-hero {min-height:clamp(106px,12.1vh,135px); border-inline-start:3px solid color-mix(in srgb,var(--teal) 58%,var(--line))}
+.app-shell .planner-week-overview {margin-block:12px 10px; padding:16px clamp(13px,1.5vw,25px)}
+.app-shell .planner-week-overview::before {width:min(35%,340px); opacity:.12}
+.app-shell .planner-week-overview h3 {line-height:1.2; margin-block:5px}
 .app-shell .planner-study-hero .planner-week-context {display:block; margin-top:5px}
+.app-shell .planner-week-overview .planner-week-context {font-size:.72rem}
+.app-shell .planner-week-overview .planner-hero-progress {flex:0 1 245px; min-width:min(100%,165px)}
+.app-shell .planner-week-overview .planner-hero-progress .progress-track {margin-block:5px 4px}
 .app-shell .planner-study-heading {margin-bottom:12px}
 .app-shell .planner-study-course-header {padding-bottom:0}
-.app-shell .planner-study-rail .planner-study-add-semester .btn {background:var(--paper); color:var(--text); border-color:var(--line)}
-.app-shell .planner-study-rail .planner-study-add-semester .btn:hover {background:var(--soft)}
+.app-shell .planner-study-course-header .eyebrow {line-height:1.2; margin-bottom:4px}
+.app-shell .planner-study-course-header h2 {line-height:1.16}
+.app-shell .planner-study-course-header p {line-height:1.35; margin-top:4px}
+.app-shell .planner-study-rail .planner-study-add-semester {padding-inline:0}
+.app-shell .planner-study-rail .planner-study-add-semester .btn {width:100%; min-width:0; justify-content:start; background:var(--soft); color:var(--text); border-color:var(--line)}
+.app-shell .planner-study-rail .planner-study-add-semester .btn:hover {background:var(--paper)}
+.app-shell .planner-study-shell .planner-empty-main .illustrated-empty {flex-direction:column; text-align:center; gap:12px}
+.planner-study-shell .planner-empty-main .illustrated-empty .auleno-illustration {width:clamp(115px,15vw,184px)}
+.planner-study-shell .planner-empty-main .illustrated-empty-actions {justify-content:center}
 .app-shell .planner-study-shell :is(.planner-learning-checklist,.planner-resource-preview-card,.planner-library-panel,.planner-course-tasks-card) {padding:clamp(12px,1vw,18px)}
 .app-shell .planner-study-shell .planner-activity-detail {padding-block:8px}
 .app-shell .planner-study-shell .planner-activity-document {min-height:30px}
-.app-shell .planner-study-shell .planner-exam-hero {margin-block:10px; padding:11px 14px; gap:12px}
-.app-shell .planner-exam-hero .exam-progress-panel {padding:9px 11px; min-height:76px}
-.app-shell .planner-exam-hero .exam-hero-edit {margin-top:5px; padding-block:5px}
+.app-shell .planner-study-overview .planner-activity-document {flex:0 1 auto; width:fit-content}
+.app-shell .planner-study-overview .planner-classic-card-title {margin-bottom:8px}
+.app-shell .planner-study-overview .planner-weekly-progress {margin-bottom:8px}
+.planner-week-complete .illustrated-empty {background:var(--soft); margin-bottom:8px}
+.app-shell .planner-study-shell .planner-exam-hero {margin-block:9px; padding:11px 14px; gap:14px}
+.app-shell .planner-exam-hero .exam-progress-panel {padding:9px 11px; min-height:76px; gap:4px}
+.app-shell .planner-exam-hero .exam-hero-actions {display:flex; align-items:start; flex-wrap:wrap; gap:5px 12px; margin-top:6px}
+.app-shell .planner-exam-hero .exam-hero-edit {margin:0; padding-block:5px}
+.app-shell .planner-exam-hero .exam-hero-aids {flex:0 1 auto; border:0; padding:0}
+.app-shell .planner-exam-hero .exam-hero-aids[open] {flex-basis:100%}
+.app-shell .planner-exam-hero .exam-hero-aids summary {color:var(--au-feature-text); padding:5px 0}
 .app-shell .planner-exam-grid {gap:10px}
 .app-shell .planner-exam-grid :is(.planner-exam-card,.planner-exam-papers) {padding:12px 14px}
-.app-shell .planner-exam-card:has(.exam-checklist-toggle[aria-expanded="false"]) {padding-block:5px}
+.app-shell .planner-exam-card:has(.exam-checklist-toggle[aria-expanded="false"]) {padding-block:2px}
 .app-shell .planner-exam-card .exam-checklist-heading {margin:0}
 .app-shell .planner-exam-papers .section-title {margin-bottom:3px}
 .exam-papers-heading-actions {display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px 12px}
 .exam-papers-heading-actions small {color:var(--muted); font-size:.72rem}
 .app-shell .planner-exam-papers .exam-papers-toolbar {margin-block:6px; gap:6px 9px}
 .app-shell .planner-exam-papers .exam-papers-toolbar :is(input,select) {min-height:36px}
+.exam-search-field {position:relative; display:block; min-width:0}
+.exam-search-field>svg {position:absolute; inset-inline-start:11px; top:50%; transform:translateY(-50%); pointer-events:none; color:var(--muted)}
+.app-shell .exam-search-field input {width:100%; padding-inline-start:35px}
 .app-shell .planner-exam-papers .exam-papers-grid {--exam-row-height:115px; --exam-row-gap:8px}
 .app-shell .planner-exam-papers .exam-paper-group {padding:7px 9px; gap:4px}
 .app-shell .planner-exam-papers .exam-document-line {margin-block:0}
@@ -210,12 +242,22 @@
   .app-shell .planner-workspace:has(.planner-exam-hero) .planner-study-course-header {margin-bottom:0}
   .app-shell .planner-study-shell .planner-exam-hero {min-height:122px; margin-block:8px; padding-block:8px}
   .app-shell .planner-exam-hero > div:first-child :is(h3,p) {margin-block:2px; line-height:1.25}
-  .app-shell .planner-exam-papers .exam-pagination {margin-top:6px}
+  .app-shell .planner-exam-papers .exam-pagination {margin-top:5px}
   .app-shell .planner-exam-papers .exam-pagination :is(button,select) {min-height:34px}
+}
+@media(max-width:650px) {
+  .app-shell .planner-study-shell {gap:11px}
+  .app-shell .planner-study-shell .planner-empty-main {min-height:310px; padding:15px 8px}
+  .app-shell .planner-week-overview {flex-wrap:wrap}
+  .app-shell .planner-week-overview .planner-hero-progress {flex-basis:100%}
+  .app-shell .planner-study-week-toolbar .planner-week-picker :is(.btn,select),
+  .app-shell .planner-exam-papers :is(.exam-papers-toolbar input,.exam-papers-toolbar select,.exam-papers-grid .btn) {min-height:44px}
 }
 .app-shell .planner-study-hero .planner-hero-progress strong {
   font:700 clamp(26px,2.1vw,36px)/1.1 Manrope,Inter,sans-serif; letter-spacing:-.04em;
 }
+.app-shell .planner-week-overview .planner-hero-progress strong {font-size:clamp(25px,1.8vw,32px)}
+.app-shell .planner-week-overview .progress-animated-number {min-width:0; text-align:start}
 .app-shell .planner-study-hero .planner-hero-progress strong span:not(.progress-visually-hidden) {
   font:inherit; color:inherit; letter-spacing:inherit; text-transform:none;
 }

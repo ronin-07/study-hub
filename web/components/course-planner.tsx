@@ -456,7 +456,7 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
       </div>
     </div>
     <div className="planner-shell planner-study-shell">
-      <aside className="planner-rail planner-study-rail">
+      <aside className="planner-rail planner-study-rail" aria-label="Semesters and courses">
         <button type="button" className="planner-rail-title planner-rail-toggle" aria-expanded={semestersExpanded} aria-controls="planner-semester-section" onClick={()=>setSemestersExpanded(value=>!value)}><span>YOUR SEMESTERS</span><ChevronDown size={16} className={semestersExpanded?'':'collapsed'} aria-hidden="true"/></button>
         {semestersExpanded&&<div id="planner-semester-section" className="planner-rail-section">
           <div className="planner-semester-tree">{semesterOptions.map((s,index)=>{
@@ -473,19 +473,19 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
               </button>
               {expanded&&<div id={`planner-semester-children-${index}`} className="planner-semester-children">
                 {listedCourses.map(c=><button type="button" className={'planner-semester-course'+(selectedId===c.id&&isCurrent?' selected':'')}
-                  key={c.id} title={`${c.code} · ${c.title}`} onClick={()=>chooseCourse(c)}>
+                  key={c.id} aria-current={selectedId===c.id&&isCurrent?'true':undefined} title={`${c.code} · ${c.title}`} onClick={()=>chooseCourse(c)}>
                   <strong className="planner-semester-code">{c.code}</strong><span className="planner-semester-course-name">{c.title}</span>
                 </button>)}
                 {!listedCourses.length&&<p className="planner-semester-no-courses">{isCurrent&&showArchived?'No archived courses.':'No active courses.'}</p>}
               </div>}
             </div>;
           })}</div>
-          <button className={'planner-archive-toggle'+(showArchived?' selected':'')} onClick={()=>{
+          <button className={'planner-archive-toggle'+(showArchived?' selected':'')} aria-pressed={showArchived} onClick={()=>{
             const next=!showArchived;setShowArchived(next);
             const replacement=matching.find(c=>Boolean(c.archived)===next);
             selectCourse(replacement?.id||'');setWorkspaceTab('overview');
           }}><Archive size={15}/>{showArchived?'Back to active courses':`Archived courses (${archivedCount})`}</button>
-          <div className="planner-study-add-semester"><button type="button" className="btn primary" disabled={busy} onClick={()=>editSemester()}><Plus size={17}/> Semester</button></div>
+          <div className="planner-study-add-semester"><button type="button" className="btn secondary" disabled={busy} onClick={()=>editSemester()}><Plus size={17}/> Semester</button></div>
         </div>}
       </aside>
       <div className="planner-workspace">
@@ -502,11 +502,11 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
               </>}
             </div>
           </div>
-          {workspaceTab==='exam'?<ExamHero course={selected} courseDone={courseDoneCount} courseTotal={progressCourseItems.length} revisionDone={examDoneCount} revisionTotal={examProgressItems.length} focusSeconds={examFocusSeconds} onEdit={isReadOnly?undefined:()=>openCourseForm(selected)}/>:<><div className="planner-hero planner-study-hero auleno-feature">
-            <div><span>WEEK {weekNumber} · CONTINUE LEARNING</span><h3>{week?.title||`Continue with Week ${weekNumber}`}</h3>{week?.objectives&&<p>{week.objectives}</p>}
+          {workspaceTab==='exam'?<ExamHero course={selected} courseDone={courseDoneCount} courseTotal={progressCourseItems.length} revisionDone={examDoneCount} revisionTotal={examProgressItems.length} focusSeconds={examFocusSeconds} onEdit={isReadOnly?undefined:()=>openCourseForm(selected)}/>:<><div className={`planner-hero planner-study-hero auleno-feature${workspaceTab==='overview'?' planner-week-overview':''}`}>
+            <div><span>WEEK {weekNumber} · CONTINUE LEARNING</span><h3>{week?.title?.trim()||(workspaceTab==='overview'?'Give this week a topic':`Continue with Week ${weekNumber}`)}</h3>{week?.objectives&&<p>{week.objectives}</p>}
               <small className="planner-week-context">{items.length} {items.length===1?'activity':'activities'} · {weekResources.length} {weekResources.length===1?'resource':'resources'}</small>
             </div>
-            <div className="planner-hero-progress"><span className="planner-progress-scope">Course progress</span>{progressCourseItems.length?<><strong><ProgressValue key={selectedId} value={courseCompletion}/></strong><small>{courseDoneCount}/{progressCourseItems.length} course activities</small><ProgressTrack key={selectedId} identity={selectedId} value={courseCompletion} label="Course completion"/></>:<small className="planner-no-learning-activities">No learning activities yet</small>}</div>
+            <div className="planner-hero-progress"><span className="planner-progress-scope">Course progress</span>{progressCourseItems.length?<><strong><ProgressValue key={selectedId} value={courseCompletion}/></strong><ProgressTrack key={selectedId} identity={selectedId} value={courseCompletion} label="Course completion"/><small>{courseDoneCount}/{progressCourseItems.length} course activities</small></>:<small className="planner-no-learning-activities">No learning activities yet</small>}</div>
           </div>
           <div className="planner-week-toolbar planner-study-week-toolbar">{weekPicker}{weekEditButton}</div></>}
           <nav className="planner-tabbar planner-study-tabs" aria-label="Course workspace sections">{([
@@ -516,15 +516,19 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
           ] as const).map(([key,label,Icon])=><button key={key} className={workspaceTab===key?'active':''} aria-current={workspaceTab===key?'page':undefined} onClick={()=>setWorkspaceTab(key)}><Icon size={16}/>{label}</button>)}</nav>
           {workspaceTab==='overview'&&<div className="planner-main-grid planner-study-overview planner-classic-overview">
             <Card className="planner-study-week-card planner-learning-checklist">
-              <div className="planner-classic-card-title"><h3><ListChecks size={17} aria-hidden="true"/> Weekly learning checklist</h3><div className="planner-classic-heading-actions">
+              <div className="planner-classic-card-title"><h3><span className="workspace-section-icon"><ListChecks size={17} aria-hidden="true"/></span> Weekly learning checklist</h3>{items.length>0&&<div className="planner-classic-heading-actions">
                 <button type="button" className="btn secondary small planner-filter-toggle" aria-expanded={filtersOpen} aria-controls="study-activity-filters" title="Filter weekly activities" onClick={()=>setFiltersOpen(value=>!value)}><ListFilter size={15}/>{activityFilter==='all'?'Filter':activityFilter[0].toUpperCase()+activityFilter.slice(1)}</button>
-                {!isReadOnly&&items.length>0&&<button className="btn secondary small" onClick={()=>openActivityForm()}><Plus size={15}/> Add activity</button>}
-              </div></div>
+                {!isReadOnly&&<button className="btn secondary small" onClick={()=>openActivityForm()}><Plus size={15}/> Add activity</button>}
+              </div>}</div>
               {progressWeekItems.length>0&&<div className="planner-weekly-progress">
                 <span>Week {weekNumber} progress · {weekDoneCount}/{progressWeekItems.length} complete · <ProgressValue key={`${selectedId}-${weekNumber}`} value={weekCompletion}/></span>
                 <ProgressTrack key={`${selectedId}-${weekNumber}`} identity={`${selectedId}-${weekNumber}`} value={weekCompletion} label={`Week ${weekNumber} completion`}/>
               </div>}
-              {filtersOpen&&<div id="study-activity-filters" className="planner-study-filters" aria-label="Filter weekly activities">{(['all','planned','due','completed'] as const).map(filter=><button key={filter} type="button" className={activityFilter===filter?'active':''} aria-pressed={activityFilter===filter} onClick={()=>setActivityFilter(filter)}>{filter[0].toUpperCase()+filter.slice(1)}</button>)}</div>}
+              {weekCompletion===100&&progressWeekItems.length>0&&<div className="planner-week-complete">
+                <IllustratedEmptyState compact scene="empty-activities" title="You’ve completed this week" detail={`All ${progressWeekItems.length} learning ${progressWeekItems.length===1?'activity is':'activities are'} complete.`}
+                  actionLabel="Continue to next week" onAction={weekNumber<selected.week_count?()=>selectWeek(weekNumber+1):undefined}/>
+              </div>}
+              {filtersOpen&&items.length>0&&<div id="study-activity-filters" className="planner-study-filters" aria-label="Filter weekly activities">{(['all','planned','due','completed'] as const).map(filter=><button key={filter} type="button" className={activityFilter===filter?'active':''} aria-pressed={activityFilter===filter} onClick={()=>setActivityFilter(filter)}>{filter[0].toUpperCase()+filter.slice(1)}</button>)}</div>}
               {filteredItems.length?filteredItems.map(i=>{
                 const status=activityStatus(i,today);
                 const reference=activityReference(i);
@@ -553,18 +557,19 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
               }):(items.length?<EmptyState icon={<ListFilter size={20}/>} title="No activities in this filter" detail="Show all weekly activities to find the one you need."
                 action={<button type="button" className="btn secondary small" onClick={()=>setActivityFilter('all')}>Show all activities</button>}/>:
                 <IllustratedEmptyState compact scene="empty-activities" title="A fresh week" detail="Add a lecture, reading, question set, or revision activity to begin."
-                  actionLabel={isReadOnly?undefined:'Add activity'} onAction={isReadOnly?undefined:()=>openActivityForm()}/>)}
+                  actionLabel="Generate a plan" onAction={isReadOnly?undefined:()=>setGenerator({course:selected,offerSetup:false})}
+                  secondaryLabel="Add activity" onSecondary={isReadOnly?undefined:()=>openActivityForm()}/>)}
             </Card>
             <div className="stack planner-study-side-cards">
               <Card className="planner-study-week-resources-card planner-resource-preview-card">
-                <div className="planner-classic-card-title"><h3><FolderOpen size={17} aria-hidden="true"/> This week’s files <Badge>{weekResources.length}</Badge></h3><button type="button" className="planner-inline-link" onClick={()=>setWorkspaceTab('week-resources')}>View all <ArrowRight size={15}/></button></div>
+                <div className="planner-classic-card-title"><h3><span className="workspace-section-icon"><FolderOpen size={17} aria-hidden="true"/></span> This week’s files <Badge>{weekResources.length}</Badge></h3><button type="button" className="planner-inline-link" onClick={()=>setWorkspaceTab('week-resources')}>View all <ArrowRight size={15}/></button></div>
                 {weekResources.slice(0,2).map(resourcePreviewRow)}
                 {!weekResources.length&&<p className="planner-study-hint">No files linked to Week {weekNumber} yet.</p>}
                 {weekResources.length>2&&<span className="planner-resource-preview-count">Showing 2 of {weekResources.length} week files</span>}
                 {!isReadOnly&&<button type="button" className="btn secondary full planner-resource-footer" onClick={()=>openResourceForm('week')}><Plus size={15}/> Link week material</button>}
               </Card>
               <Card className="planner-study-shared-library-card planner-resource-preview-card">
-                <div className="planner-classic-card-title"><h3><Library size={17} aria-hidden="true"/> Course library</h3><Badge>{shared.length} {shared.length===1?'file':'files'}</Badge></div>
+                <div className="planner-classic-card-title"><h3><span className="workspace-section-icon"><Library size={17} aria-hidden="true"/></span> Course library</h3><Badge>{shared.length} {shared.length===1?'file':'files'}</Badge></div>
                 {shared.length>0&&<p className="planner-resource-preview-caption">Reference files for all teaching weeks</p>}
                 <div className="planner-resource-preview-list">
                   {sharedPreview.map(resourcePreviewRow)}
