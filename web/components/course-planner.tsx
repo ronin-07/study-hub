@@ -539,7 +539,7 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
                 <span>{courseLibrary?'COURSE-WIDE RESOURCES':studyTasks?'COURSE-WIDE STUDY PLAN':`WEEK ${weekNumber} · LINKED MATERIAL`}</span>
                 <h3>{contextTitle}</h3>
                 <p>{courseLibrary?'Textbooks, notes and reference material':studyTasks
-                  ?`${actionableCourseItems.length} ${actionableCourseItems.length===1?'task':'tasks'} across teaching weeks and exam prep`
+                  ?`${actionableCourseItems.length} ${actionableCourseItems.length===1?'task':'tasks'} across teaching weeks and exam prep · ${actionableCourseItems.filter(item=>item.done).length} completed`
                   :'Materials associated with this teaching week'}</p>
               </div>
               {studyTasks?courseProgress:<div className="planner-hero-progress">
