@@ -629,7 +629,10 @@
 }
 .resources-bulk-files li {display:flex; align-items:center; gap:7px; font-size:12px; overflow-wrap:anywhere}
 .resources-bulk-files svg {flex:none; color:var(--teal)}
-.resources-view :is(.resources-index-card,.resource-library-card) .illustrated-empty {min-height:265px; padding:14px 12px; gap:8px}
+.resources-view :is(.resources-index-card,.resource-library-card) .illustrated-empty.is-centered {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:282px; text-align:center; padding:14px 12px; gap:8px;
+}
 .resources-view :is(.resources-index-card,.resource-library-card) .illustrated-empty .auleno-illustration {width:125px; max-width:100%}
 .resources-view :is(.resources-index-card,.resource-library-card) .illustrated-empty h3 {font-size:16px}
 .resources-view :is(.resources-index-card,.resource-library-card) .illustrated-empty p {margin-inline:auto; max-width:46ch; font-size:13px}
