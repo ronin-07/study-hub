@@ -575,12 +575,18 @@
 }
 .app-shell:not([data-immersive-focus]) .focus-card .focus-settings :is(.form-row,select) {min-width:0}
 .app-shell:not([data-immersive-focus]) .focus-card .focus-settings select {min-height:39px; padding-block:7px}
-.app-shell:not([data-immersive-focus]) .focus-card .timer-dial {width:clamp(260px,17.7vw,340px); max-width:100%; margin:12px auto}
+.app-shell:not([data-immersive-focus]) .focus-card .timer-dial {width:clamp(260px,17.75vw,340px); max-width:100%; margin:12px auto}
+@media(min-width:811px) and (max-width:1400px) {
+  .app-shell:not([data-immersive-focus]) .focus-card .timer-dial {width:270px}
+}
 .app-shell:not([data-immersive-focus]) .focus-card .au-focus-time {
   font:600 clamp(39px,20.6cqw,70px)/1.1 Manrope,Inter,sans-serif; letter-spacing:-.036em;
 }
 .app-shell:not([data-immersive-focus]) .premium-focus .au-focus-dial {
   --focus-track:color-mix(in srgb,var(--au-ring-progress) 23%,var(--au-ring-track));
+}
+.app-shell:not([data-immersive-focus]) .premium-focus .au-focus-dial:not([role="timer"]) {
+  --focus-track:color-mix(in srgb,var(--au-ring-progress) 90%,var(--au-ring-track));
 }
 .premium-focus .au-ring-track {stroke:var(--focus-track,var(--au-ring-track))}
 .app-shell .premium-focus .au-focus-inner .au-focus-label {font-size:13px}
