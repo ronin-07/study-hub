@@ -13,6 +13,7 @@
 - Keep the documented G02 Study/Exam Prep layout differences and the G03 secondary-tab banner, filter and empty-state measurements for combined desktop review.
 - Recheck G04's Tasks first-row offset and Calendar grid offset and agenda row height while retaining the real scope filter, task metadata and keyboard actions.
 - Recheck G05's selected linking form and empty Added PDFs panel height while retaining the real match metadata and destination choices.
+- Recheck G06's weekly goal position and active standard Focus spacing while retaining the app's timer controls and review workflow.
 - Run the cross-page desktop layout and interaction matrix on the three release viewport sizes, including typography, keyboard access, focus and scroll behavior.
 - Consolidate prior verification and remaining release gates, including native installs/upgrades and controlled Firebase and Drive checks.
 
@@ -120,9 +121,13 @@ Starting HEAD `cd50f1a` on `feat/home-dashboard-spacing`, the combined approved 
 - [x] Read the Group 06 brief, shared rules, reference index and integrated Stage C Focus V3 notes and states.
 - [x] Capture the combined baseline and Stage C Focus in light and dark.
 - [x] Refine the standard and immersive compositions, timer and review presentation.
-- [ ] Verify timer continuity, motion, manual session persistence and responsive layout.
-- [ ] Record measured differences and validate the separate G06 review ZIP.
+- [x] Verify timer continuity, motion, manual session persistence and responsive layout.
+- [x] Record measured differences and validate the separate G06 review ZIP.
 
 Captured 40 before and 34 reference screenshots. Standalone Focus V3 was unavailable. The integrated Focus prototype includes all eight authored states and its completion modal. It has no equivalent pre-save time review. The live baseline dial and numerals measured 340 px and 70 px at 1920 × 1080. The Focus card stretched to the right rail and positioned the dial too low. The first implementation aligns the card independently, uses the reference matte ring geometry and separates the stopwatch from timed animation. It uses the native review dialog and moves the completion illustration to successful save feedback. Next action is to build both frontend targets and run focused motion and session checks.
 
 Checkpoints `55fdd67` and `0cbfcae` passed both frontend builds, 275 web tests, 12 isolated backend tests, the Chromium motion and session checks, and desktop export smoke with a real local sidecar and simulated native fullscreen. The first browser fixture needed the compact seconds display and the desktop snapshot check needed the compact query to include persistent statistics. The follow-up places a real save error inside the modal so it remains visible above the overlay and can be retried. Next action is to rebuild, verify that an injected failure preserves the counted time, then package the final captures.
+
+The final source checkpoint `36affb8` passed TypeScript, all 275 web tests, both frontend builds, both Chromium interaction groups and the focused desktop export smoke. The backend suites passed all 12 cases in an isolated SQLite workspace. The final browser run verified that retry preserves the two reviewed seconds and logs exactly one successful session after an injected failure. Both themes confirmed a 6500 ms breathing cycle with 1.025 maximum scale.
+
+`Auleno-polish-G06-review.zip` contains 114 validated screenshots, an offline gallery, measured landmarks, the motion recording, the verification report and the manual Preview checklist. ZIP integrity passed. Native installs and live services remain unverified. Next action is to await G06 approval. All G06 commits are local.

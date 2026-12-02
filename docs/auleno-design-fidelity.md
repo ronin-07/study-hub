@@ -503,3 +503,73 @@ npm --prefix web run build
 ```
 
 The [production configuration matrix](#production-configuration-matrix) applies as written. G05 changes no Firebase, OAuth, Vercel, storage, dependency, signing or app identity configuration. To roll back the G05 implementation, revert `73b4e6a`, `fef8287`, `20eaa61` and `872cf84` in that order. Review G05 before authorizing G06.
+
+## Group 06 · Focus and Immersive Focus
+
+The combined Home and approved G05 checkpoint is `cd50f1a`. G06 source commits are `55fdd67`, `0cbfcae` and `36affb8` on `feat/home-dashboard-spacing`. The [progress checklist](auleno-design-fidelity-progress.md#release-scope-for-groups-0410) retains G01–G05 and the G10 desktop and [M01 mobile](auleno-mobile-backlog.md) backlogs.
+
+### Changes
+
+- The standard timer keeps the 340 px dial and 70 px Manrope numerals at 1920 × 1080. The Focus card follows its content height, the matte ring uses the approved proportions, and the centered controls and stats fit the desktop layout.
+- Immersive Focus uses the same mounted timer and the supplied day and evening scenes. A localized scrim and contrast-safe controls keep the artwork visible. Escape and the exit control return to the standard layout.
+- The timer outline breathes only during an active timed countdown with motion enabled, over 6500 ms and up to 1.025 scale. Paused and stopwatch states use the static outline. The motion control reflects the system preference without overwriting the user's saved setting. A timed target reaching zero keeps its Finish & review action and announces the target without shifting the layout.
+- `web/components/focus-review-dialog.tsx` retains counted-time editing and manual Save or Discard. Save failures appear in the dialog while the chosen time remains available for retry. The supplied medal illustration appears in the existing confirmation after a successful save. Empty history uses the distinct history artwork. Session timing, statistics, backend logging and linked-task completion rules stay in the existing handlers.
+- Presentation changes are confined to the Focus styles and components, Focus rendering in `web/app/page.tsx` and the optional illustration rendering in `web/components/feedback-toasts.tsx`. Six existing test files were updated for the native dialog, the separate target and saved-session cues, and the animation settings.
+
+### Comparison method
+
+Open `index.html` in the extracted `Auleno-polish-G06-review.zip`. It includes 40 before, 40 after and 34 approved-reference PNGs. Screenshots use 1366 × 768, 1920 × 1080 and 2560 × 1440 CSS pixels in both themes with normal zoom and DPR 4/3. Before and after use the same fixed-clock synthetic dataset. The integrated Stage C HTML includes all eight Focus V3 states. The standalone Focus V3 archive was unavailable. The synthetic review flow reaches the app's mandatory pre-save dialog, for which Stage C has no equivalent. The approved completed state uses a prototype modal, and the application uses the existing non-blocking confirmation once the save succeeds.
+
+Representative measurements at 1920 × 1080 in both themes. Values are CSS pixels except where noted.
+
+| Landmark | Approved Stage C | Before | After |
+| --- | ---: | ---: | ---: |
+| Toolbar height | 54 | 54 | 54 |
+| Setup dial diameter | 340 | 339.8 | 340 |
+| Setup timer numeral size | 70 | 70 | 70 |
+| Setup ring stroke thickness | 6.38 | 8.16 | 6.38 |
+| Setup dial top | 435.7 | 510.1 | 438.9 |
+| Immersive dial diameter | 440 | 440 | 440 |
+| Immersive dial top | 312.3 | 372.5 | 314.9 |
+| Immersive timer numeral size | 87 | 83 | 87 |
+| Empty history illustration width | 140 | 72 | 140 |
+| Review dialog width | — | 520 | 440 |
+
+The standard setup card is 708.2 px high against 691.8 px in the reference. The goal card starts 24.8 px earlier in the actual side rail. In standard running and paused mode, the application omits setup controls and places the dial about 34 px above the reference. Immersive retains the app's own controls and mandatory review, including the absence of the prototype's separate Reset action. The remaining desktop spacing differences are recorded for G10.
+
+### Verification
+
+| Check | Actual result |
+| --- | --- |
+| `npm --prefix web run lint` and `npm --prefix web test` | TypeScript passed and all 275 web tests passed. |
+| Web production build and shared desktop frontend export | Both passed sequentially. Web used synthetic Firebase settings. |
+| Isolated SQLite Focus suites | All 12 tests passed with `python -m pytest tests/test_phase_c_focus_performance.py tests/test_zero_duration_focus.py` from `backend`. |
+| Chromium interactions in light and dark | Passed timed and stopwatch readouts, pause and resume, running and paused state across immersive and page navigation, keyboard Escape and focus return, goal editing, reviewed save and discard, and the linked task staying open. An injected save failure kept the exact count in the modal and retry logged one session. At zero, a timed session retained manual Finish & review. |
+| Focus breathing | Measured 6500 ms and 1.025 maximum scale in both themes from the running CSS animation. Manual motion off, system reduced motion, paused, stopwatch and target reached all stopped the breathing outline. The archive includes a 13-frame animated WebP sampled every 500 ms. |
+| Chromium desktop export and local sidecar | Passed with simulated Windows fullscreen and real disposable SQLite storage. Verified a paused countdown survived fullscreen and navigation and exactly one reviewed second was saved and counted. |
+| G06 offline gallery and ZIP | Passed. All 114 comparison PNGs decoded, the manifest matches the archive, and all 236 gallery links and images resolved locally. Chrome switched gallery themes and opened a full-resolution screenshot. ZIP integrity passed. |
+| Native and live release gates | Installed Windows and macOS builds, native fullscreen and live accounts remain manual checks. Mobile-specific verification is deferred to M01. |
+
+During development, the source tests located some labels in the old component and were updated to check the native dialog. Test harness adjustments accounted for the app's compact duration formatting and the compact desktop snapshot endpoint that returns persistent focus statistics. The first strict geometry check caught a fractional dial width and the layout was corrected to reach the exact target at the primary viewport.
+
+### Group 06 manual Preview checklist
+
+- Compare setup, running and paused in both themes at 1366 × 768, 1920 × 1080 and 2560 × 1440 CSS pixels. Check the ring, the 90-minute time readout, selectors, statistics and both background scenes.
+- Start a timed session with a disposable linked task. Switch between standard, immersive and another page. Pause and resume, and verify that the same timer continues. Confirm a stopwatch counts up with a static ring. Confirm timed completion still offers Finish & review.
+- Toggle motion off and use the operating system's reduced-motion preference. Check that the outline remains visible and still when motion is disabled. On Windows, enter and exit immersive mode to check window restoration.
+- Open Finish & review by keyboard. Press Escape and verify the timer stays paused. Review again, adjust the counted time, save and check Recent sessions and the weekly summary. Confirm the linked task is still open. Separately discard a zero-duration entry.
+- Test an interrupted save in a disposable workspace. Verify the dialog retains the counted time and displays the error. Use the existing native installer and upgrade checks for Windows and macOS.
+
+Run these commands from the repository root in PowerShell. Use the [synthetic Firebase settings](#final-iteration-powershell-commands) for an authenticated local web build and the [desktop build instructions](desktop-install.md#build-from-source) for an installer.
+
+```powershell
+git switch feat/home-dashboard-spacing
+git diff --check cd50f1a
+git log --oneline cd50f1a..HEAD
+npm --prefix web run lint
+npm --prefix web test
+npm --prefix web run desktop:export
+npm --prefix web run build
+```
+
+The [production configuration matrix](#production-configuration-matrix) applies as written. G06 changes no Firebase, OAuth, Vercel, storage, dependency, signing or app identity configuration. To roll back the G06 implementation, revert `36affb8`, `0cbfcae` and `55fdd67` in that order. Review G06 before authorizing G07.
