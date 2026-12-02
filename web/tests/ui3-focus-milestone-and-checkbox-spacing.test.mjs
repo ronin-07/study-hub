@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const css = read('app/globals.css');
 const focus = read('components/focus-elapsed.tsx');
+const workspace = read('app/page.tsx');
 const progress = read('components/progress-motion.tsx');
 
 test('weekly checklist task rows have the same comfortable insets before and during completion',()=>{
@@ -41,7 +42,9 @@ test('Focus target shows one short completion message on a timed crossing',()=>{
   assert.match(focus,/!stopwatch && progress >= 1/);
   assert.match(focus,/useRef\(\{sessionId:session\.id, reached:targetReached\}\)/);
   assert.match(focus,/if \(previous\.reached \|\| !targetReached\) return/);
-  assert.match(focus,/<AulenoIllustration scene="session-complete"/);
+  assert.match(focus,/role="status">Focus target reached/);
+  assert.doesNotMatch(focus,/session-complete/);
+  assert.match(workspace,/illustration:'session-complete',title:'Focus session saved'/);
   assert.match(focus,/setTimeout\(\(\) => setShowCompletion\(false\), 2100\)/);
   assert.doesNotMatch(css,/focus-target-(halo|ring-glow)/);
 });
@@ -51,6 +54,9 @@ test('Focus motion is optional and independent of authoritative timing',()=>{
   assert.match(motion,/@media \(prefers-reduced-motion:reduce\)/);
   assert.match(motion,/\[data-running="true"\]\[data-motion="true"\] \.au-focus-pulse/);
   assert.match(focus,/running=\{clock\.status==='running'&&!targetReached\}/);
+  assert.match(focus,/motion=\{motion&&!stopwatch\}/);
+  assert.match(motion,/animation:au-breathe 6500ms ease-in-out infinite/);
+  assert.match(motion,/50%\{transform:scale\(1\.025\)/);
   assert.match(css,/\.progress-motion-track\.progress-celebrating::after\{animation:none!important;display:none\}/);
   assert.match(focus,/focusClockProgress\(clock, session\.mode, wallMs, monoMs\)/);
   assert.match(focus,/focusClockDisplaySeconds\(clock, session\.mode, wallMs, monoMs\)/);

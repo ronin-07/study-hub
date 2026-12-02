@@ -29,7 +29,8 @@ test('review duration fields have a single container-level focus ring with inset
   assert.match(css,/\.focus-duration-fields label:focus-within/);
   assert.match(css,/\.focus-duration-fields input:focus-visible/);
   assert.match(css,/input::-webkit-inner-spin-button/);
-  assert.match(page,/className="focus-review-help"/);
+  const review = readFileSync(new URL('../components/focus-review-dialog.tsx', import.meta.url),'utf8');
+  assert.match(review,/className="focus-review-help"/);
   assert.match(css,/\.focus-review-help\{[^}]*margin:17px 2px 22px/);
 });
 

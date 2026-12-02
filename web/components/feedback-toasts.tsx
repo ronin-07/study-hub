@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
+import { AulenoIllustration, type AulenoScene } from '@/components/auleno-art';
 import { NotificationIcon, type NotificationIconName } from '@/components/notification-icon';
 import { aulenoBrand } from '@/lib/brand';
 import { appendFeedback, feedbackDismissDelay } from '@/lib/feedback-queue';
@@ -12,6 +13,7 @@ export type FeedbackMessage = {
   detail?: string;
   kind?: 'success' | 'error' | 'info';
   icon?: NotificationIconName;
+  illustration?: AulenoScene;
   action?: FeedbackAction;
 };
 type Toast = FeedbackMessage & { id: number };
@@ -52,7 +54,9 @@ export function FeedbackToasts({ messages, dismiss }: { messages: Toast[]; dismi
     {messages.map(message => {
       const kind = message.kind ?? 'info';
       return <div key={message.id} className={`study-feedback-toast au-toast-enter is-${kind}`} role={kind === 'error' ? 'alert' : 'status'}>
-        <span className="study-feedback-icon"><NotificationIcon name={message.icon ?? kind}/></span>
+        {message.illustration
+          ? <AulenoIllustration scene={message.illustration}/>
+          : <span className="study-feedback-icon"><NotificationIcon name={message.icon ?? kind}/></span>}
         <div className="study-feedback-body"><strong>{message.title}</strong>{message.detail && <span>{message.detail}</span>}
           {message.action && <button className="study-feedback-action" type="button" onClick={() => { dismiss(message.id); void message.action?.onClick(); }}>{message.action.label}</button>}
         </div>

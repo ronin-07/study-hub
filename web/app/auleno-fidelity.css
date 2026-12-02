@@ -558,9 +558,15 @@
   .app-shell .planner-v05-summary .workspace-metric-icon svg {width:16px}
 }
 
-/* Focus setup and resources */
+/* Focus */
+.premium-focus .focus-layout {align-items:start; gap:18px}
+.app-shell:not([data-immersive-focus]) .premium-focus .focus-card {
+  display:flex; flex-direction:column; justify-content:flex-start; min-height:0;
+  padding:clamp(18px,2vw,28px) clamp(18px,2vw,34px);
+}
+.premium-focus .focus-layout > .stack {gap:14px}
 .focus-session-heading {display:flex; justify-content:space-between; align-items:center; gap:9px; text-align:start; margin:0 0 13px}
-.focus-session-heading h2 {font-size:clamp(19px,1.5vw,26px); margin:3px 0 0}
+.focus-session-heading h2 {font:700 19px/1.3 Manrope,Inter,sans-serif; margin:3px 0 0}
 .focus-session-heading .semantic-status {padding:4px 8px}
 .focus-session-heading .live-dot {width:6px; height:6px; box-shadow:none}
 .app-shell[data-immersive-focus] .focus-session-heading {display:none}
@@ -570,21 +576,60 @@
 .app-shell:not([data-immersive-focus]) .focus-card .focus-settings :is(.form-row,select) {min-width:0}
 .app-shell:not([data-immersive-focus]) .focus-card .focus-settings select {min-height:39px; padding-block:7px}
 .app-shell:not([data-immersive-focus]) .focus-card .timer-dial {width:clamp(260px,17.7vw,340px); max-width:100%; margin:12px auto}
-.app-shell:not([data-immersive-focus]) .focus-card .au-focus-time {font-size:clamp(39px,20.6cqw,70px); font-weight:700}
-.app-shell:not([data-immersive-focus]) .focus-card .au-focus-dial[data-running="false"] {--au-ring-track:color-mix(in srgb,var(--au-ring-progress) 80%,var(--line))}
-.app-shell .premium-focus .au-focus-dial:not([data-running="true"][data-motion="true"]) .au-focus-pulse {opacity:.13}
+.app-shell:not([data-immersive-focus]) .focus-card .au-focus-time {
+  font:600 clamp(39px,20.6cqw,70px)/1.1 Manrope,Inter,sans-serif; letter-spacing:-.036em;
+}
+.app-shell:not([data-immersive-focus]) .premium-focus .au-focus-dial {
+  --focus-track:color-mix(in srgb,var(--au-ring-progress) 23%,var(--au-ring-track));
+}
+.premium-focus .au-ring-track {stroke:var(--focus-track,var(--au-ring-track))}
+.app-shell .premium-focus .au-focus-inner .au-focus-label {font-size:13px}
+.app-shell .premium-focus .au-focus-inner .au-focus-eyebrow {
+  font-size:11px; font-weight:650; letter-spacing:.15em; text-transform:uppercase; color:var(--teal);
+}
+.premium-focus .au-focus-inner {width:min(86%,360px); min-width:0; padding:0}
 .app-shell:not([data-immersive-focus]) .focus-card .focus-start {width:min(100%,340px); min-width:0; margin-inline:auto}
 .app-shell .focus-card .focus-tip {margin-top:11px}
 .focus-week-stat {flex-direction:column; align-items:start; gap:4px; padding:12px; background:var(--soft); border:0; border-radius:8px}
-.focus-week-stat strong,.focus-goal-progress-copy strong {font:700 clamp(22px,2vw,35px)/1.2 Manrope,Inter,sans-serif; letter-spacing:-.045em}
+.focus-week-stat strong {font:700 29px/1.2 Manrope,Inter,sans-serif; letter-spacing:-.03em}
+.focus-goal-progress-copy strong {font:700 26px/1.2 Manrope,Inter,sans-serif; letter-spacing:-.025em}
 .focus-goal-progress-copy {margin:0 0 8px; font-size:12px}
 .focus-goal-aside {padding:0}
-.app-shell .premium-focus .session-row {padding-block:9px}
+.app-shell .premium-focus .session-row {padding-block:10px}
+.focus-history-empty {display:grid; justify-items:center; text-align:center; gap:7px; padding:8px 10px 10px}
+.focus-history-empty .auleno-illustration {width:140px; height:90px}
+.focus-history-empty .auleno-illustration img {width:100%; height:100%; object-fit:contain}
+.focus-history-empty h4 {margin:0; font:700 15px/1.35 Manrope,Inter,sans-serif}
+.focus-history-empty p {margin:0; font-size:12px}
+.app-shell[data-immersive-focus] .premium-focus {padding-block:70px}
+.app-shell[data-immersive-focus] .immersive-focus-header {inset:24px clamp(16px,3vw,30px) auto}
+.app-shell[data-immersive-focus] .immersive-focus-header strong {font:650 20px/1.3 Manrope,Inter,sans-serif}
+.app-shell[data-immersive-focus] .premium-focus .focus-card {min-height:0}
 .app-shell[data-immersive-focus] .focus-card .timer-dial {width:min(440px,78vw,55vh)}
-.app-shell[data-immersive-focus] .focus-card .au-focus-time {font:650 clamp(48px,7vw,83px)/1 Manrope,Inter,sans-serif}
-.app-shell[data-immersive-focus] .immersive-focus-art::after {background:radial-gradient(ellipse at 50% 49%,#101d16c4 0%,#101d167a 32%,#101d1620 63%,transparent 86%)}
-.app-shell[data-immersive-focus] .focus-card .focus-context .badge {font-size:11px}
-.app-shell[data-immersive-focus] .focus-card .focus-context strong {font-size:14px}
+.app-shell[data-immersive-focus] .focus-card .au-focus-time {
+  font:600 clamp(40px,min(5.1vw,20cqw),87px)/1.1 Manrope,Inter,sans-serif; letter-spacing:-.03em;
+}
+.app-shell[data-immersive-focus] .focus-card .timer-dial::before {
+  content:""; position:absolute; inset:4%; z-index:-1; border-radius:50%;
+  background:radial-gradient(ellipse at center,#16281bba 0%,#16281b53 53%,transparent 75%);
+}
+.app-shell[data-immersive-focus] .focus-card .au-focus-inner .au-focus-eyebrow {color:#e2ebdf}
+.app-shell[data-immersive-focus] .focus-card .focus-context {
+  width:fit-content; max-width:100%; margin:0 auto 6px; padding:6px 12px; border-radius:18px;
+  color:#e4efdf; background:#14231cdd; overflow-wrap:anywhere;
+}
+.app-shell[data-immersive-focus] .focus-card .focus-context strong {font-size:13px; font-weight:600}
+.app-shell[data-immersive-focus] :is(.immersive-focus-header,.focus-buttons) .btn.secondary {
+  background:#202d25ed; color:#f7f6f2; border-color:#c8d6c674;
+}
+.app-shell[data-immersive-focus] .focus-card .btn.primary {background:#c8d6c6; color:#202d25}
+.app-shell .focus-review-dialog {
+  position:fixed; inset:0; margin:auto; width:min(440px,calc(100vw - 28px)); padding:26px;
+  border-color:var(--line); background:var(--paper); color:var(--text); overscroll-behavior:contain;
+}
+.app-shell .focus-review-dialog .dialog-close {width:32px; height:32px; display:grid; place-items:center; border-radius:8px}
+.app-shell .focus-review-dialog .dialog-close:hover {background:var(--soft)}
+.study-feedback-toast > .auleno-illustration {width:44px; flex:none}
 .app-shell.auth-frame .auth-choice-card {display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:11px; min-height:59px; padding:10px 12px}
 .app-shell.auth-frame .auth-choice-card small {line-height:1.35}
 .app-shell.auth-frame .auth-choice-card.primary {background:var(--soft); color:var(--text); border-color:var(--teal)}

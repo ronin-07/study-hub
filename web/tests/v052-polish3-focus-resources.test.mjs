@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const page = readFileSync(new URL('../app/page.tsx', import.meta.url),'utf8');
 const css = readFileSync(new URL('../app/globals.css', import.meta.url),'utf8');
 const review = readFileSync(new URL('../components/focus-duration-fields.tsx', import.meta.url),'utf8');
+const reviewDialog = readFileSync(new URL('../components/focus-review-dialog.tsx', import.meta.url),'utf8');
 const pdf = readFileSync(new URL('../components/pdf-workspace.tsx', import.meta.url),'utf8');
 
 test('Focus paused and running labels differ; presets are replaced while a timer exists',()=>{
@@ -14,7 +15,10 @@ test('Focus paused and running labels differ; presets are replaced while a timer
   assert.match(page,/<FocusDial session=\{active\} anchor=\{focusClock\} motion=\{focusMotion\}\/>/);
 });
 test('Focus review keeps exact backend limit and zero-time discard behavior',()=>{
-  assert.match(page,/<FocusDurationFields seconds=\{finishSeconds\} maximum=\{reviewLimit\} onChange=\{setFinishSeconds\}\/>/);
+  assert.match(page,/<FocusReviewDialog seconds=\{finishSeconds\} maximum=\{reviewLimit\}[\s\S]*?onChange=\{setFinishSeconds\}/);
+  assert.match(reviewDialog,/<FocusDurationFields seconds=\{seconds\} maximum=\{maximum\} onChange=\{onChange\}\/>/);
+  assert.match(reviewDialog,/counted <= maximum/);
+  assert.match(reviewDialog,/element\.showModal\(\)/);
   assert.match(review,/setFocusDurationPart\(total,part,e\.target\.value,maximum\)/);
   assert.match(page,/if\(confirmed===0\)\{void discardEmptyFocus\(active\.id\);return;\}/);
   assert.match(page,/confirmed_seconds:confirmed/);

@@ -21,9 +21,10 @@ test('topbar session badge reveals session controls and global end-session revie
   assert.match(page,/sessionAction\(active\.status==='running'\?'pause':'resume'\)/);
   assert.match(page,/reviewFinish\(\)/);
   assert.doesNotMatch(page,/className="topbar-focus-control"/);
-  const focusSection=page.indexOf("{tab==='focus'&&<>");
-  const dialog=page.indexOf('{finishReview&&active&&<div className="dialog-backdrop"');
-  assert.ok(dialog>focusSection,'shared review dialog appears after the Focus page');
+  const focusSection=page.indexOf("{tab==='focus'&&<section");
+  const workspaceEnd=page.indexOf('</main>',focusSection);
+  const dialog=page.indexOf('{finishReview&&active&&<FocusReviewDialog');
+  assert.ok(focusSection>=0&&workspaceEnd>focusSection&&dialog>workspaceEnd,'shared review dialog appears outside the tab content');
   assert.match(css,/\.active-focus-menu\{/);
 });
 

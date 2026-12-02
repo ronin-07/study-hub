@@ -112,3 +112,15 @@ The first local checkpoint `872cf84` passed the 275 web tests, TypeScript, both 
 The final source checkpoint `73b4e6a` passed TypeScript, 275 web tests, both frontend builds, 19 isolated Drive and filename tests, Chromium interactions in both themes and the local desktop export smoke with a simulated native picker. The 54 after captures cover both themes at all desktop release widths. The empty link panel is 337 px in both themes against 336.9 px in Stage C. The selected panel is 474.9 px against 401.6 px with the app's extra match and destination information.
 
 `Auleno-polish-G05-review.zip` contains 156 validated PNGs, a working offline gallery, comparison boards, measured landmarks, the verification report and the manual Preview checklist. ZIP integrity passed. Native installs and live services remain unverified. Next action is to await G05 approval before starting G06. All G05 commits are local.
+
+## Group 06 · Focus and Immersive Focus
+
+Starting HEAD `cd50f1a` on `feat/home-dashboard-spacing`, the combined approved G05 and Home checkpoint. The cumulative G10 desktop and deferred M01 backlogs apply.
+
+- [x] Read the Group 06 brief, shared rules, reference index and integrated Stage C Focus V3 notes and states.
+- [x] Capture the combined baseline and Stage C Focus in light and dark.
+- [x] Refine the standard and immersive compositions, timer and review presentation.
+- [ ] Verify timer continuity, motion, manual session persistence and responsive layout.
+- [ ] Record measured differences and validate the separate G06 review ZIP.
+
+Captured 40 before and 34 reference screenshots. Standalone Focus V3 was unavailable. The integrated Focus prototype includes all eight authored states and its completion modal. It has no equivalent pre-save time review. The live baseline dial and numerals measured 340 px and 70 px at 1920 × 1080. The Focus card stretched to the right rail and positioned the dial too low. The first implementation aligns the card independently, uses the reference matte ring geometry and separates the stopwatch from timed animation. It uses the native review dialog and moves the completion illustration to successful save feedback. Next action is to build both frontend targets and run focused motion and session checks.

@@ -6,6 +6,7 @@ const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'
 const page = read('app/page.tsx');
 const study = read('components/course-planner.tsx');
 const tasks = read('components/tasks-planner.tsx');
+const focusReview = read('components/focus-review-dialog.tsx');
 const config = read('next.config.ts');
 
 // These checks protect deliberate release-level changes; behavioral browser
@@ -26,7 +27,7 @@ test('non-essential marketing and debug text is removed without hiding safety co
     ]) assert.equal(source.includes(marketing), false, `Unnecessary text: ${marketing}`);
   }
   assert.match(page, /Timed sessions end manually/);
-  assert.match(page, /Adjust for idle time if needed/);
+  assert.match(focusReview, /Adjust for idle time if needed/);
   assert.match(study, /Unfinished tasks won.t appear in Today/);
   assert.match(tasks, /Cannot plan after/);
 });

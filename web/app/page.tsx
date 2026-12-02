@@ -37,7 +37,7 @@ import { CoursePlanner } from '@/components/course-planner';
 import { ProgressTrack, ProgressValue } from '@/components/progress-motion';
 import { visibleCourseDoneCount } from '@/lib/progress-presentation';
 import { FocusElapsed, FocusDial, FocusFace } from '@/components/focus-elapsed';
-import { FocusDurationFields } from '@/components/focus-duration-fields';
+import { FocusReviewDialog } from '@/components/focus-review-dialog';
 import { formatFocusDuration, shortHomeFocusDuration } from '@/lib/focus-display';
 import { driveLinksByFile, filterIndexedPdfs, type IndexedPdfFilter } from '@/lib/resource-view';
 import {
@@ -86,11 +86,19 @@ export default function Page() {
   const [authReady,setAuthReady] = useState(!useFirebase);
   const [online,setOnline] = useState(true);
   const [focusMotion,setFocusMotion] = useState(true);
+  const [reducedFocusMotion,setReducedFocusMotion] = useState(false);
   const [focusImmersive,setFocusImmersive] = useState(false);
   const immersiveButton=useRef<HTMLButtonElement>(null);
   const immersiveExit=useRef<HTMLButtonElement>(null);
   const immersiveWasOpen=useRef(false);
   const fullscreenTransition=useRef(Promise.resolve());
+  useEffect(()=>{
+    const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update=()=>setReducedFocusMotion(preference.matches);
+    update();
+    preference.addEventListener('change',update);
+    return ()=>preference.removeEventListener('change',update);
+  },[]);
   useEffect(()=>{
     if(desktopBuild)return;
     const update=()=>setOnline(navigator.onLine);
@@ -932,7 +940,7 @@ export default function Page() {
     if(!Number.isInteger(confirmed)||confirmed<0||confirmed>reviewLimit)return;
     if(confirmed===0){void discardEmptyFocus(active.id);return;}
     void focusRequest(null,`/api/sessions/${active.id}/finish`,{confirmed_seconds:confirmed},
-      ()=>{setFinishReview(false);setFocusClock(null);notify({kind:'success',icon:'achievement',title:'Focus session saved',detail:`${duration(confirmed)} recorded.`});});
+      saved=>{setFinishReview(false);setFocusClock(null);notify({kind:'success',illustration:'session-complete',title:'Focus session saved',detail:`${duration(saved.focus_seconds??confirmed)} recorded.`});});
   };
   const readDrive=useCallback(async<T,>(key:DriveRead,route:string,commit:(result:T)=>void,fail:(error:unknown)=>void,settled?:()=>void)=>{
     if((useFirebase&&!user)||driveReads.current[key])return;
@@ -1507,21 +1515,25 @@ export default function Page() {
             </header>}
             <div className="page-heading premium-focus-heading">
               <div><span className="eyebrow">A calm space for focused learning</span><h1>Deep Work</h1><p>Set a focus target or track your study time.</p></div>
-              <div className="focus-heading-actions"><button type="button" className="btn secondary small" aria-label="Animate focus timer" aria-pressed={focusMotion}
+              <div className="focus-heading-actions"><button type="button" className="btn secondary small" aria-label="Animate focus timer"
+                aria-pressed={focusMotion&&!reducedFocusMotion} disabled={reducedFocusMotion}
+                title={reducedFocusMotion?'Reduced motion is enabled in your system settings':undefined}
                 onClick={()=>{const enabled=!focusMotion;setFocusMotion(enabled);window.localStorage.setItem('studyhub-focus-motion',enabled?'on':'off');}}>
-                Motion {focusMotion?'on':'off'}
+                Motion {focusMotion&&!reducedFocusMotion?'on':'off'}
               </button><button ref={immersiveButton} type="button" className="btn primary small" onClick={()=>setFocusImmersive(true)}>Immersive focus</button></div>
             </div>
             <div className="focus-layout"><Card className="focus-card">
               <div className="focus-session-heading"><div><span className="eyebrow">YOUR FOCUS SESSION</span><h2>Make time for what matters.</h2></div>
-                {!active&&<span className="semantic-status" data-tone="deadline"><span className="live-dot" aria-hidden="true"/> Ready</span>}
+                <span className="semantic-status" data-tone={active?.status==='paused'?'missed':'deadline'}>
+                  {active?.status!=='paused'&&<span className="live-dot" aria-hidden="true"/>}
+                  {active?(active.status==='paused'?'Paused':'Focusing'):'Ready'}
+                </span>
               </div>
               {!active&&<div className="focus-settings">
                 <FormRow label="Course (optional)"><select value={focusCourse} onChange={e=>{setFocusCourse(e.target.value);setFocusItem('');setPracticeMode(null);}}><option value="">General / personal</option>{data.courses.filter(c=>!c.archived).map(c=><option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}</select></FormRow>
                 <FormRow label="Focus task (optional)"><select value={focusItem} onChange={e=>{setFocusItem(e.target.value);setPracticeMode(null);}}><option value="">No linked task</option>{focusTasksForContext(data.items,focusCourse,focusItem).map(i=><option key={i.id} value={i.id}>{focusTaskLabel(i)}</option>)}</select></FormRow>
               </div>}
               {active&&<div className="focus-context">
-                <Badge tone={active.status==='paused'?'warning':'good'}>{active.status==='paused'?'Paused':'Focusing'}</Badge>
                 <strong>{activeFocusItem?focusTaskLabel(activeFocusItem):data.courses.find(c=>c.id===active.course_id)?.title||'General focus'}</strong>
               </div>}
               {active?<div className="focus-target-summary">{active.mode==='free'?'Stopwatch session':`${active.mode}-minute target`}</div>
@@ -1551,7 +1563,9 @@ export default function Page() {
                 {data.sessions.filter(s=>s.status==='finished'&&(s.focus_seconds||0)>0).sort((a,b)=>(b.ended_at||0)-(a.ended_at||0)).slice(0,5).map(s=><div className="session-row" key={s.id}>
                   <span><Check size={15}/></span><div className="session-main"><strong>{data.items.find(i=>i.id===s.item_id)?.title||'Focus session'}</strong><small>{data.courses.find(c=>c.id===s.course_id)?`${data.courses.find(c=>c.id===s.course_id)?.code} · ${data.courses.find(c=>c.id===s.course_id)?.title} · `:''}{new Date(s.started_at*1000).toLocaleDateString()}</small></div><b className="session-duration">{formatFocusDuration(s.focus_seconds||0)}</b>
                 </div>)}
-                {!data.sessions.some(s=>s.status==='finished'&&(s.focus_seconds||0)>0)&&<div className="focus-history-empty"><AulenoIllustration scene="history-empty"/><p className="muted">Your finished sessions will appear here.</p></div>}
+                {!data.sessions.some(s=>s.status==='finished'&&(s.focus_seconds||0)>0)&&<div className="focus-history-empty">
+                  <AulenoIllustration scene="history-empty"/><h4>No focus sessions yet</h4><p className="muted">Your finished sessions will appear here.</p>
+                </div>}
               </Card>
             </div></div>
           </section>}
@@ -1692,7 +1706,9 @@ export default function Page() {
         </>}
       </main>
       {bulkReview&&tab==='library'&&<BulkResourceLinker key={bulkFiles.map(f=>f.id).join(',')} files={bulkFiles} data={data} initialCourse={linkCourse} user={user} busy={busy} run={act} onClose={()=>setBulkReview(false)} onSaved={clearBulk}/>}
-      {finishReview&&active&&<div className="dialog-backdrop" role="presentation"><div className="dialog focus-review-dialog" role="dialog" aria-modal="true" aria-label="Review focus session"><button className="dialog-close" onClick={()=>setFinishReview(false)} aria-label="Cancel and keep paused"><X size={18}/></button><h2>Review focus session</h2><p>How much of this session was focused study?</p><div className="focus-review-duration"><span>Recorded active time</span><strong>{duration(reviewLimit)}</strong></div><FocusDurationFields seconds={finishSeconds} maximum={reviewLimit} onChange={setFinishSeconds}/><p className="focus-review-help">Adjust for idle time if needed. Maximum: {formatFocusDuration(reviewLimit)}.</p><div className="dialog-actions"><button className="btn secondary" onClick={()=>setFinishReview(false)}>Keep paused</button><button className="btn primary" disabled={focusBusy||active.status!=='paused'||!Number.isInteger(Number(finishSeconds))||Number(finishSeconds)<0||Number(finishSeconds)>reviewLimit} onClick={finish}>{focusBusy?(Number(finishSeconds)===0?'Discarding…':'Saving timer…'):(Number(finishSeconds)===0?'Discard empty session':'Save session')}</button></div></div></div>}
+      {finishReview&&active&&<FocusReviewDialog seconds={finishSeconds} maximum={reviewLimit}
+        paused={active.status==='paused'} busy={focusBusy} onChange={setFinishSeconds}
+        onClose={()=>setFinishReview(false)} onSave={finish}/>}
     </div>
     <nav className="mobile-nav" aria-label="Mobile navigation">{tabs.map(t=><button key={t.id} className={tab===t.id?'current':''} disabled={desktopChanging} onClick={()=>navigate(t.id)}><t.icon size={19}/><span>{t.label}</span></button>)}</nav>
     {pdf&&<pdf.Workspace pdf={pdf} session={pdfSession} opening={!!pdfOpening||pdfPickerOpen} items={presentedItems} pendingItems={pendingItems} completingIds={completingIds}

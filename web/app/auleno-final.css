@@ -159,19 +159,17 @@
 .app-shell .premium-focus .focus-week-goal.auleno-feature {
   background:linear-gradient(112deg,var(--au-feature-start),var(--au-feature-middle) 56%,var(--au-feature-end));
 }
-.focus-history-empty {display:flex; align-items:center; gap:12px}
-.focus-history-empty .auleno-illustration {width:72px}
 .app-shell[data-immersive-focus] :is(.sidebar,.workspace-toolbar,.mobile-nav,.premium-focus-heading,.focus-layout>.stack,.focus-settings,.focus-modes,.focus-tip) {display:none}
 .app-shell[data-immersive-focus] .main-area>.page-content {max-width:none; padding:0}
 .app-shell[data-immersive-focus] .premium-focus {
   position:relative; isolation:isolate; min-height:100svh; overflow:hidden;
   display:grid; align-content:center; justify-items:center; padding:70px 16px 30px; background:#18241d;
   --text:#fffefa; --paper:#222e27; --line:#879c8c; --muted:#e1eade;
-  --au-ring-track:#d3e2cf56; --au-ring-progress:#e0ebda; --au-accent:#d5e6d3;
+  --au-ring-track:#dbe7d576; --au-ring-progress:#c8d6c6; --au-accent:#d5e6d3;
 }
 .immersive-focus-art,.immersive-focus-art::after,.immersive-focus-art img {position:absolute; inset:0; width:100%; height:100%}
 .immersive-focus-art {z-index:-1}
-.immersive-focus-art::after {content:""; background:radial-gradient(ellipse at center,#142019a6 0%,#14201943 54%,#14201946 100%)}
+.immersive-focus-art::after {content:""; background:radial-gradient(ellipse at 50% 49%,#101d16a1 0%,#101d165c 39%,transparent 77%)}
 .immersive-focus-art img {object-fit:cover; object-position:center}
 .immersive-focus-header {
   position:absolute; z-index:1; inset:16px clamp(16px,3vw,44px) auto;
@@ -187,7 +185,7 @@
 .app-shell[data-immersive-focus] .focus-card .timer-dial {width:clamp(220px,42vh,410px); max-width:94%}
 .app-shell[data-immersive-focus] .focus-card .au-focus-label {color:var(--muted)}
 .app-shell[data-immersive-focus] .focus-card .au-focus-time {color:var(--text)}
-.app-shell[data-immersive-focus] .focus-card .focus-target-summary {background:#23342aca; color:var(--text)}
+.app-shell[data-immersive-focus] .focus-card .focus-target-summary {display:none}
 .app-shell[data-immersive-focus] .focus-start {min-width:155px; width:auto; margin-inline:auto}
 .app-shell[data-immersive-focus] .focus-target-note {color:#e4efdf}
 .app-shell[data-immersive-focus] .workspace-offline {position:fixed; z-index:16; bottom:10px; left:12px; padding:6px; background:var(--paper)}

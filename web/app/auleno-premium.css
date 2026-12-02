@@ -132,8 +132,7 @@ html:not([data-study-hub-theme="light"]) .premium-not-found .brand-symbol-plain 
   box-shadow:none; container-type:inline-size; flex:none;
 }
 .premium-focus .timer-dial.au-focus-dial strong {font-size:clamp(1.6rem,15cqw,3.7rem); font-weight:700; letter-spacing:-.045em}
-.premium-focus .au-focus-pulse {inset:2%; z-index:0; opacity:0}
-.premium-focus .au-focus-dial[data-running="true"][data-motion="true"] .au-focus-pulse {opacity:.24}
+.premium-focus .au-focus-pulse {inset:2.2%; z-index:0; opacity:.18}
 .premium-focus .au-focus-inner .au-focus-label {font-size:clamp(.66rem,3.5cqw,.94rem)}
 .premium-focus .au-focus-dial[data-motion="false"] .au-ring-progress {transition:none}
 .premium-focus .focus-tip {margin-top:14px}
@@ -141,11 +140,7 @@ html:not([data-study-hub-theme="light"]) .premium-not-found .brand-symbol-plain 
   display:flex; align-items:center; gap:7px; margin:0 auto 10px; width:fit-content;
   color:var(--au-success); font-size:.78rem; font-weight:700;
 }
-.focus-target-note .auleno-illustration {width:40px}
 @media (max-width:780px) {
   .premium-focus .timer-dial {width:min(245px,90%)}
   .premium-focus .focus-layout {grid-template-columns:1fr}
-}
-@media (prefers-reduced-motion:reduce) {
-  .premium-focus .au-focus-dial[data-running="true"][data-motion="true"] .au-focus-pulse {opacity:0}
 }
