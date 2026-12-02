@@ -635,6 +635,10 @@
 }
 .app-shell .focus-review-dialog .dialog-close {width:32px; height:32px; display:grid; place-items:center; border-radius:8px}
 .app-shell .focus-review-dialog .dialog-close:hover {background:var(--soft)}
+.app-shell .focus-review-dialog .focus-review-error {
+  margin:0 0 14px; padding:9px 11px; border-radius:8px;
+  border:1px solid var(--status-danger-line); background:var(--overdue-fill); color:var(--overdue-ink);
+}
 .study-feedback-toast > .auleno-illustration {width:44px; flex:none}
 .app-shell.auth-frame .auth-choice-card {display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:11px; min-height:59px; padding:10px 12px}
 .app-shell.auth-frame .auth-choice-card small {line-height:1.35}

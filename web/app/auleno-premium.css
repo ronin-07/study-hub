@@ -136,10 +136,6 @@ html:not([data-study-hub-theme="light"]) .premium-not-found .brand-symbol-plain 
 .premium-focus .au-focus-inner .au-focus-label {font-size:clamp(.66rem,3.5cqw,.94rem)}
 .premium-focus .au-focus-dial[data-motion="false"] .au-ring-progress {transition:none}
 .premium-focus .focus-tip {margin-top:14px}
-.premium-focus .focus-target-note {
-  display:flex; align-items:center; gap:7px; margin:0 auto 10px; width:fit-content;
-  color:var(--au-success); font-size:.78rem; font-weight:700;
-}
 @media (max-width:780px) {
   .premium-focus .timer-dial {width:min(245px,90%)}
   .premium-focus .focus-layout {grid-template-columns:1fr}

@@ -187,7 +187,6 @@
 .app-shell[data-immersive-focus] .focus-card .au-focus-time {color:var(--text)}
 .app-shell[data-immersive-focus] .focus-card .focus-target-summary {display:none}
 .app-shell[data-immersive-focus] .focus-start {min-width:155px; width:auto; margin-inline:auto}
-.app-shell[data-immersive-focus] .focus-target-note {color:#e4efdf}
 .app-shell[data-immersive-focus] .workspace-offline {position:fixed; z-index:16; bottom:10px; left:12px; padding:6px; background:var(--paper)}
 
 /* Public entry and sign-in share the same theme, typography and buttons. */

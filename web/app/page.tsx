@@ -239,6 +239,7 @@ export default function Page() {
   const [finishReview,setFinishReview] = useState(false);
   const [finishSeconds,setFinishSeconds] = useState('0');
   const [reviewLimit,setReviewLimit] = useState(0);
+  const [focusReviewIssue,setFocusReviewIssue] = useState('');
   const [weeklyGoal,setWeeklyGoal] = useState(20);
   const [editingFocusGoal,setEditingFocusGoal] = useState(false);
   useEffect(()=>{
@@ -776,7 +777,7 @@ export default function Page() {
   // change immediately, without waiting for a six-collection refresh or blocking other UI.
   const focusRequest=async(
     preview:FocusSession|null,route:string,body?:unknown,
-    onSuccess?:(saved:FocusSession)=>void,onFailure?:()=>void
+    onSuccess?:(saved:FocusSession)=>void,onFailure?:(message:string)=>void
   ):Promise<boolean>=>{
     if(focusBusyRef.current)return false;
     focusBusyRef.current=true;focusRevisionRef.current++;
@@ -800,8 +801,9 @@ export default function Page() {
       return true;
     }catch(e){
       if(sameUser()){
-        notify({kind:'error',title:'Focus action failed',detail:`${e instanceof Error?e.message:'Please retry.'} Refresh if another tab changed the session.`});
-        onFailure?.();
+        const detail=`${e instanceof Error?e.message:'Please retry.'} Refresh if another tab changed the session.`;
+        notify({kind:'error',title:'Focus action failed',detail});
+        onFailure?.(detail);
       }
       return false;
     }finally{
@@ -888,7 +890,7 @@ export default function Page() {
     const stopped=pauseFocusClock(existing,wallMs,monoMs);
     const seconds=Math.min(86400,focusClockSeconds(stopped,wallMs,monoMs));
     setFocusClock(stopped);
-    setReviewLimit(seconds);setFinishSeconds(String(seconds));setFinishReview(true);
+    setReviewLimit(seconds);setFinishSeconds(String(seconds));setFocusReviewIssue('');setFinishReview(true);
     if(active.status==='running'){
       // Freeze at the clicked second even if the network takes several seconds.
       void focusRequest(previewPause(active,Math.floor(wallMs/1000)),`/api/sessions/${active.id}/pause`,
@@ -926,7 +928,11 @@ export default function Page() {
       setFinishReview(false);
       notify({kind:'info',title:'Empty session discarded',detail:'No study time was recorded.'});
     }catch(e){
-      if(sameUser())notify({kind:'error',title:'Could not discard session',detail:e instanceof Error?e.message:'Please try again.'});
+      if(sameUser()){
+        const detail=e instanceof Error?e.message:'Please try again.';
+        setFocusReviewIssue(detail);
+        notify({kind:'error',title:'Could not discard session',detail});
+      }
     }finally{
       if(sameUser()){
         focusBusyRef.current=false;
@@ -938,9 +944,11 @@ export default function Page() {
     if(!active||focusBusyRef.current||active.status!=='paused')return;
     const confirmed=Number(finishSeconds);
     if(!Number.isInteger(confirmed)||confirmed<0||confirmed>reviewLimit)return;
+    setFocusReviewIssue('');
     if(confirmed===0){void discardEmptyFocus(active.id);return;}
     void focusRequest(null,`/api/sessions/${active.id}/finish`,{confirmed_seconds:confirmed},
-      saved=>{setFinishReview(false);setFocusClock(null);notify({kind:'success',illustration:'session-complete',title:'Focus session saved',detail:`${duration(saved.focus_seconds??confirmed)} recorded.`});});
+      saved=>{setFinishReview(false);setFocusClock(null);notify({kind:'success',illustration:'session-complete',title:'Focus session saved',detail:`${formatFocusDuration(saved.focus_seconds??confirmed)} recorded.`});},
+      setFocusReviewIssue);
   };
   const readDrive=useCallback(async<T,>(key:DriveRead,route:string,commit:(result:T)=>void,fail:(error:unknown)=>void,settled?:()=>void)=>{
     if((useFirebase&&!user)||driveReads.current[key])return;
@@ -1707,7 +1715,7 @@ export default function Page() {
       </main>
       {bulkReview&&tab==='library'&&<BulkResourceLinker key={bulkFiles.map(f=>f.id).join(',')} files={bulkFiles} data={data} initialCourse={linkCourse} user={user} busy={busy} run={act} onClose={()=>setBulkReview(false)} onSaved={clearBulk}/>}
       {finishReview&&active&&<FocusReviewDialog seconds={finishSeconds} maximum={reviewLimit}
-        paused={active.status==='paused'} busy={focusBusy} onChange={setFinishSeconds}
+        paused={active.status==='paused'} busy={focusBusy} issue={focusReviewIssue} onChange={setFinishSeconds}
         onClose={()=>setFinishReview(false)} onSave={finish}/>}
     </div>
     <nav className="mobile-nav" aria-label="Mobile navigation">{tabs.map(t=><button key={t.id} className={tab===t.id?'current':''} disabled={desktopChanging} onClick={()=>navigate(t.id)}><t.icon size={19}/><span>{t.label}</span></button>)}</nav>

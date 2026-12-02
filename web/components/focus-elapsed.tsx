@@ -107,6 +107,6 @@ export const FocusDial = memo(function FocusDial({session, anchor, motion}: {
       detail={targetReached ? 'Target reached · Finish when you’re ready' : clock.status === 'paused' ? 'Paused' : stopwatch ? 'Elapsed time' : 'Time remaining'}
       progress={progress} running={clock.status==='running'&&!targetReached} motion={motion&&!stopwatch}
       description={`Focus timer ${clock.status}, ${time} ${stopwatch?'elapsed':'remaining'}`}/>
-    {showCompletion && <div className="focus-target-note" role="status">Focus target reached</div>}
+    {showCompletion && <div className="workspace-sr-only" role="status">Focus target reached</div>}
   </>;
 });

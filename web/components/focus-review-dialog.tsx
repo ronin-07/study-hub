@@ -6,11 +6,12 @@ import { FocusDurationFields } from '@/components/focus-duration-fields';
 import { formatFocusDuration } from '@/lib/focus-display';
 import { duration } from '@/lib/types';
 
-export function FocusReviewDialog({ seconds, maximum, paused, busy, onChange, onClose, onSave }: {
+export function FocusReviewDialog({ seconds, maximum, paused, busy, issue, onChange, onClose, onSave }: {
   seconds: string;
   maximum: number;
   paused: boolean;
   busy: boolean;
+  issue: string;
   onChange: (seconds: string) => void;
   onClose: () => void;
   onSave: () => void;
@@ -38,6 +39,7 @@ export function FocusReviewDialog({ seconds, maximum, paused, busy, onChange, on
     <div className="focus-review-duration"><span>Recorded active time</span><strong>{duration(maximum)}</strong></div>
     <FocusDurationFields seconds={seconds} maximum={maximum} onChange={onChange}/>
     <p className="focus-review-help">Adjust for idle time if needed. Maximum: {formatFocusDuration(maximum)}</p>
+    {issue && <p className="focus-review-error" role="alert">{issue}</p>}
     <div className="dialog-actions">
       <button type="button" className="btn secondary" onClick={dismiss}>Keep paused</button>
       <button type="button" className="btn primary" disabled={!canSave} aria-busy={busy} onClick={onSave}>
