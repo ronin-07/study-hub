@@ -834,23 +834,52 @@
 .resource-library-results[data-view="grid"] .resource-library-file .resource-icon {width:100%; height:65px}
 .resource-library-results[data-view="grid"] .resource-library-file .resource-icon svg {width:30px; height:30px}
 .resource-library-results[data-view="grid"] .resource-library-file-copy {align-content:start}
-.resource-library-results[data-view="grid"] .resource-library-file-actions {justify-content:space-between}
-.app-shell .bulk-resource-dialog {background:var(--paper); border-color:var(--line)}
-.app-shell .bulk-resource-dialog::backdrop {background:#121c16ad}
-.bulk-resource-dialog :is(.bulk-resource-common,.bulk-resource-row) {padding:12px; margin:8px 0; border-radius:10px}
-.bulk-resource-dialog .form-grid {gap:8px 12px; margin:4px 0}
-.bulk-resource-dialog .form-row {gap:5px; margin:0}
-.bulk-resource-dialog .form-actions {
-  position:sticky; bottom:0; margin:8px -1px -1px; padding:10px 0 0; border-top:1px solid var(--line); background:var(--paper);
+.app-shell .bulk-resource-dialog[open] {
+  display:grid; grid-template-rows:auto minmax(0,1fr); overflow:hidden; padding:0;
+  background:var(--paper); border-color:var(--line);
 }
+.app-shell .bulk-resource-dialog::backdrop {background:#121c16ad}
+.bulk-resource-header {padding:16px 54px 12px 20px; border-bottom:1px solid var(--line)}
+.bulk-resource-dialog .bulk-resource-header h2 {margin:0 0 4px}
+.bulk-resource-dialog .bulk-resource-header p {margin:0}
+.bulk-resource-header .dialog-close {width:34px; height:34px; display:grid; place-items:center; border-radius:8px}
+.bulk-resource-header .dialog-close:hover:not(:disabled) {background:var(--soft)}
+.bulk-resource-dialog > form {display:grid; grid-template-rows:minmax(0,1fr) auto; min-height:0}
+.bulk-resource-content {
+  min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable;
+  padding:12px 20px; scroll-padding-block:12px;
+}
+.bulk-resource-content:focus-visible {outline-offset:-2px}
+.bulk-resource-dialog :is(.bulk-resource-common,.bulk-resource-row) {padding:10px; margin:0; border-radius:10px}
+.bulk-resource-rows {display:grid; gap:8px; margin-top:10px}
+.bulk-resource-dialog .bulk-resource-heading {margin-bottom:5px}
+.bulk-resource-dialog .form-grid {gap:7px 10px; margin:0}
+.bulk-resource-dialog .form-row {gap:5px; margin:0}
+.bulk-resource-footer {padding:10px 20px; border-top:1px solid var(--line)}
+.bulk-resource-dialog .bulk-resource-footer .form-actions {margin:0}
+.bulk-resource-footer [role="alert"] {margin:0 0 8px}
 @media(min-width:1200px) {
   .app-shell .main-area > .page-content.resources-page-content {padding-top:0}
   .resources-view > .resources-view-heading {min-height:131px; padding-inline:12px}
   .app-shell .main-area > .page-content .resources-view-heading h1 {font-size:clamp(34px,3vw,54px)}
   .resources-view .resources-layout {gap:16px; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
   .resources-view .resources-link-card:has(.resources-no-selection) {min-height:337px}
+  .resources-link-card .resources-selected-file {margin-bottom:7px}
+  .resources-link-card .resources-match-context {margin-bottom:8px}
+  .resources-link-card .resources-link-fields .form-row:first-child {grid-column:auto}
+  .resources-link-card .resources-link-fields .form-row:last-child:nth-child(odd) {grid-column:1/-1}
+  .resources-view .resource-library-card.is-empty-library .section-title {margin-bottom:0}
+  .resource-library-card.is-empty-library .resource-library-list-heading {margin-bottom:6px}
+  .resources-view .resource-library-file-actions > :is(.btn,.icon-btn) {min-height:34px}
+  .resource-library-results[data-view="grid"] .resource-library-file-copy strong {
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden;
+  }
+  .resource-library-results[data-view="grid"] .resource-library-file-actions {flex-wrap:nowrap; gap:10px}
+  .resource-library-results[data-view="grid"] .resource-library-file-source {margin-inline-end:auto; overflow-wrap:anywhere; min-width:0}
   .bulk-resource-dialog .bulk-resource-common {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
   .bulk-resource-dialog .bulk-resource-common > small {grid-column:1/-1}
+  .bulk-resource-dialog .bulk-resource-row .form-grid {grid-template-columns:none; grid-auto-columns:minmax(0,1fr); grid-auto-flow:column}
+  .bulk-resource-dialog .form-row :is(input,select) {min-height:36px; padding-block:6px}
 }
 @media(min-width:1200px) and (max-width:1450px) {
   .resources-view .resources-layout {grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}

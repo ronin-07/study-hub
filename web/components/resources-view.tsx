@@ -47,7 +47,7 @@ export function ResourceLibrary({ courses, resources, personalId, selection, onF
     searchInput.current?.focus();
   };
 
-  return <Card className="resource-library-card">
+  return <Card className={total === 0 ? 'resource-library-card is-empty-library' : 'resource-library-card'}>
     <div className="resource-library-list-heading">
       <SectionTitle title="Added PDFs" icon={FileText}
         aside={<Badge>{shownFiles.length === total ? total : `${shownFiles.length} of ${total}`} {total === 1 ? 'file' : 'files'}</Badge>}/>
@@ -99,7 +99,7 @@ export function ResourceLibrary({ courses, resources, personalId, selection, onF
       const actionLabel = resourcePdfId(resource) ? 'Preview' : 'Open link';
       return <div key={resource.id} className="resource-library-file">
         <span className="resource-icon"><FileText size={18} aria-hidden="true"/></span>
-        <span className="resource-library-file-copy"><strong>{resource.title}</strong><small>{location}</small></span>
+        <span className="resource-library-file-copy"><strong title={resource.title}>{resource.title}</strong><small>{location}</small></span>
         <div className="resource-library-file-actions">
           <small className="resource-library-file-source">{source}</small>
           <button type="button" className="btn secondary small resource-library-preview" aria-label={`${actionLabel} ${resource.title}`} onClick={() => onOpen(resource)}>

@@ -251,3 +251,13 @@ The A03 source checkpoints are e775530 and 77e3169. At 1920 × 1080 in each them
 All 279 frontend tests and six isolated backend regression tests passed, along with TypeScript, the production Web build and the shared desktop export. Chromium verified both themes at all three release widths. Calendar drag changed only the planned date. Completing or rescheduling the fixture activity updated the affected totals and state in Home, Study, Tasks and Calendar. The 24 shared layout checks covered Home, Study, Focus and Resources.
 
 Auleno-polish-G10-A03-review.zip contains 324 before, after and Stage C screenshots, both comparison PNGs, a standalone review gallery, measured landmarks, a manual checklist and rollback instructions. Installed Windows and macOS visuals and live-account acceptance remain release checks. G10-A03 is ready for approval.
+
+## G10-A04 · Resources audit polish
+
+G10-A03 was approved. The starting checkpoint is `0cf6dcb` on `feat/home-dashboard-spacing`. Verified ancestry for `e775530` and `77e3169`.
+
+- [x] Capture the A03 Resources baseline and Stage C in both themes at all three release widths. At 1920 × 1080 the selected panel is 474.9 vs 401.6 CSS px and the empty-library card is 375.0 vs 362.9 CSS px. In the 1366 px bulk dialog, the sticky footer starts 74.1 px above the bottom of the scrolling dialog. The final keyboard field is reachable at maximum scroll in the baseline, but rows pass behind the footer during scrolling.
+- [x] Separate the bulk review heading, scrolling destination controls and action footer. Compact the desktop fields without removing any linking destinations.
+- [x] Refine the single-link form, document grid and empty-library header spacing while retaining existing artwork and controls.
+- [ ] Verify keyboard and mouse scroll clearance, single and bulk linking, retained selections, failed saves and retry, and desktop local PDF flows.
+- [ ] Validate both comparison boards, measurements, the archive and the individual audit dispositions.
