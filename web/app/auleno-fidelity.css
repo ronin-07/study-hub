@@ -640,9 +640,6 @@
   border:1px solid var(--status-danger-line); background:var(--overdue-fill); color:var(--overdue-ink);
 }
 .study-feedback-toast > .auleno-illustration {width:44px; flex:none}
-.app-shell.auth-frame .auth-choice-card {display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:11px; min-height:59px; padding:10px 12px}
-.app-shell.auth-frame .auth-choice-card small {line-height:1.35}
-.app-shell.auth-frame .auth-choice-card.primary {background:var(--soft); color:var(--text); border-color:var(--teal)}
 @media(max-width:810px) {
   .app-shell .main-area > .page-content {padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   .app-shell .mobile-nav button {min-height:44px}
