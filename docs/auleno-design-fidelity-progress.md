@@ -13,7 +13,7 @@
 - Keep the documented G02 Study/Exam Prep layout differences and the G03 secondary-tab banner, filter and empty-state measurements for combined desktop review.
 - Recheck G04's Tasks first-row offset and Calendar grid offset and agenda row height while retaining the real scope filter, task metadata and keyboard actions.
 - Recheck G05's selected linking form and empty Added PDFs panel height while retaining the real match metadata and destination choices.
-- Recheck G06's weekly goal position and active standard Focus spacing while retaining the app's timer controls and review workflow.
+- Retain six measured G06 Focus differences for the final desktop audit. The setup card is 16.41 px taller and its dial starts 3.27 px lower. The weekly goal starts 24.81 px higher and is 7.91 px taller. Recent session rows are 4.39 px shorter. The immersive dial starts 2.66 px lower. Review active Focus spacing alongside the live timer controls and session review.
 - Run the cross-page desktop layout and interaction matrix on the three release viewport sizes, including typography, keyboard access, focus and scroll behavior.
 - Consolidate prior verification and remaining release gates, including native installs/upgrades and controlled Firebase and Drive checks.
 
@@ -131,3 +131,20 @@ Checkpoints `55fdd67` and `0cbfcae` passed both frontend builds, 275 web tests, 
 The final source checkpoint `36affb8` passed TypeScript, all 275 web tests, both frontend builds, both Chromium interaction groups and the focused desktop export smoke. The backend suites passed all 12 cases in an isolated SQLite workspace. The final browser run verified that retry preserves the two reviewed seconds and logs exactly one successful session after an injected failure. Both themes confirmed a 6500 ms breathing cycle with 1.025 maximum scale.
 
 `Auleno-polish-G06-review.zip` contains 114 validated screenshots, an offline gallery, measured landmarks, the motion recording, the verification report and the manual Preview checklist. ZIP integrity passed. Native installs and live services remain unverified. Next action is to await G06 approval. All G06 commits are local.
+
+## Group 07 · PDF reader
+
+Starting HEAD `8849e9e` on `feat/home-dashboard-spacing`. The branch contains approved Groups 01–06 and the Home spacing checkpoint. Verified ancestry for `c6e6b4d`, `ec63f5e`, `a96075e`, `d827456`, `dcf64f4`, `8849e9e` and `5d2cdcf`.
+
+- [x] Read the G07 brief, shared rules, reference index and Stage C reader.
+- [x] Capture the real PDF baseline in both themes at all three release widths.
+- [x] Retain the six documented G06 differences under G10. Mobile work stays in M01.
+- [x] Resolve the outline failure with PDF destination evidence and regression tests.
+- [x] Correct Fit Page, search and loading/recovery behavior.
+- [x] Run regression tests, compare Stage C, and validate the separate G07 archive.
+
+The textbook’s explicit /Fit destination references object 19, the seventh page in its page tree. An instrumented desktop-size Chromium run reproduced the earlier failure. The app first showed page 7, then moved to page 12 while Fit Page resized the scrollport. Waiting longer did not restore the destination. The six-page Stage C sample also clipped page 3 and showed adjacent pages after search and immersive transitions. The reader now holds the explicit Fit Page target through layout changes and reapplies coordinate destinations when leaving Fit Page changes the viewport. It centers the full sheet after search, rail, Study panel, and immersive changes. Recovery uses Stage C sizing and artwork with real status, cancellation, and retry. The frontend and recovery checkpoints are `da20564` and `35c6ff3`.
+
+TypeScript, the production Web build, the shared desktop frontend export, and all 277 frontend tests passed. Chromium captured 1366 × 768, 1920 × 1080, and 2560 × 1440 CSS px in both themes. The textbook outline passed 20 Web and six isolated Windows desktop-export trials. A real nested PDF verified a named destination, a 130% coordinate destination at +289 CSS px, and an embedded link. Bookmarks, notes, position restoration, split, mini, renderer fallback, and loading cancellation also passed.
+
+`studyhub-desktop-tools/Auleno-polish-G07-review.zip` contains 120 validated gallery screenshots, full before/after/approved-reference comparisons where an equivalent exists, computed landmarks, raw test and outline traces, a real regression fixture, and a manual Preview checklist. The archive passed gallery-link checks, image decoding and ZIP CRC. Native installs and live Firebase and Drive remain pending. Next action is to await G07 approval before opening G08. The G07 commits remain local.

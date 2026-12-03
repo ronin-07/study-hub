@@ -573,3 +573,11 @@ npm --prefix web run build
 ```
 
 The [production configuration matrix](#production-configuration-matrix) applies as written. G06 changes no Firebase, OAuth, Vercel, storage, dependency, signing or app identity configuration. To roll back the G06 implementation, revert `36affb8`, `0cbfcae` and `55fdd67` in that order. Review G06 before authorizing G07.
+
+## Group 07 · PDF reader
+
+G07 continued the approved G01–G06 history on `feat/home-dashboard-spacing` from `8849e9e`. Source checkpoints are `da20564` and `35c6ff3`. Fit Page preserves the requested sheet through viewport changes. The reader keeps complete, centered pages during search and immersive mode, retains the separate Fit Width and custom zoom paths, and presents real retrieval and preparation state with reversible cancellation.
+
+The original textbook's embedded `/Fit` destination points to page 7. A real Chromium trace showed the reader briefly reach page 7, then scroll to page 12 while switching from Fit Width and shrinking the document. Following the fix, 20 Chromium trials and six Windows desktop-export trials landed on page 7. An actual PDF with a named nested bookmark, a grandchild coordinate destination, and an embedded link passed in both themes. The coordinate destination retained 130% zoom and +289 CSS px. The standard frame measures 1395 CSS px against Stage C's 1394 at the reference viewport.
+
+All 277 frontend tests and the TypeScript check passed. The isolated production Web build and shared desktop frontend export passed. The review archive includes desktop comparisons in both themes, the regression fixture, measured landmarks, trace evidence, and a manual checklist. Native installs and live Firebase and Drive verification remain pending. Production configuration is unchanged.
