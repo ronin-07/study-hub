@@ -590,6 +590,7 @@ export default function Page() {
   const workSummary = useMemo(()=>summarizeWork(openTasks,today),[openTasks,today]);
   const upcoming = useMemo(()=>upcomingDeadlines(openTasks,today),[openTasks,today]);
   const studyGroups = useMemo(()=>todayStudyCourses(data.courses,presentedItems,today),[data.courses,presentedItems,today]);
+  const needsStudySetup=!data.semesters.length&&!data.courses.length;
   const completedItemIds = useMemo(()=>new Set(data.items.filter(item=>item.done).map(item=>item.id)),[data.items]);
   useEffect(() => {
     // Keep carousel labels accurate across responsive breakpoints and data changes.
@@ -1446,7 +1447,7 @@ export default function Page() {
               <p>Here’s your study plan and progress for today.</p>
             </div>
             <div className="home-layout">
-              <div className="home-stats-grid" aria-label="Study overview">
+              <div className="home-stats-grid workspace-metrics-over-art" aria-label="Study overview">
                 <WorkspaceMetric className="home-stat" icon={ListTodo} tone="planned" label="Planned today" value={workSummary.plannedToday}/>
                 <WorkspaceMetric className="home-stat" icon={AlertTriangle} tone="missed" label="Missed plans" value={workSummary.missed}/>
                 <WorkspaceMetric className="home-stat" icon={CalendarDays} tone="deadline" label="Upcoming deadlines" value={workSummary.upcoming}/>
@@ -1467,16 +1468,18 @@ export default function Page() {
                         const primaryWeek=group.weekNumbers.length===1?group.weekNumbers[0]:null;
                         const weekTopic=primaryWeek!=null?data.weeks.find(w=>w.course_id===group.course.id&&w.number===primaryWeek)?.title:null;
                         const status = summarizeWork(group.tasks,today);
-                        const catchUpCount=status.missed+status.overdue;
                         return <div key={group.course.id} className="home-course-tile">
                           <div className="home-course-cover"><img alt="" decoding="async" loading="lazy" src={/deep learning/i.test(group.course.title)?"/brand/final/cover-deep-learning.webp":"/brand/final/cover-machine-learning.webp"}/>
-                            {status.overdue>0?<span className="home-cover-status semantic-status" data-tone="overdue">{status.overdue} overdue</span>
-                              :status.missed>0?<span className="home-cover-status semantic-status" data-tone="missed">{status.missed} missed</span>:null}
+                            {(status.overdue>0||status.missed>0)&&<div className="home-cover-statuses">
+                              {status.overdue>0&&<span className="home-cover-status semantic-status" data-tone="overdue">{status.overdue} overdue</span>}
+                              {status.missed>0&&<span className="home-cover-status semantic-status" data-tone="missed">{status.missed} missed</span>}
+                            </div>}
                           </div>
                           <div className="home-course-heading"><div className="home-course-title"><h3>{group.course.code} · {group.course.title}</h3><span>{weekLabel}</span></div></div>
                           <div className="home-course-overview">
                             {weekTopic&&<p className="home-course-topic" title={weekTopic}>{weekTopic}</p>}
-                            <span className="home-course-workload">{doneCount===group.activityCount?'All caught up':todayCount>0?`${todayCount} today`:`${catchUpCount} ${catchUpCount===1?'activity':'activities'} to catch up on`}{todayCount>0&&catchUpCount>0?` · ${catchUpCount} to catch up`:''}</span>
+                            {(doneCount===group.activityCount||todayCount>0)&&
+                              <span className="home-course-workload">{doneCount===group.activityCount?'All caught up':`${todayCount} today`}</span>}
                           </div>
                           <div className="home-course-progress"><span>{todayCount>0?"Today’s progress":"Catch-up progress"} · {doneCount}/{group.activityCount} complete <b><ProgressValue value={progress}/></b></span><ProgressTrack className="home-progress-track" identity={group.course.id} label={`${group.course.title} ${todayCount>0?"today’s":"catch-up"} activity progress`} value={progress}/></div>
                           <div className="home-course-actions"><button className="home-open-course" onClick={()=>openCourse(group.course.id)}>Open course <ArrowRight size={16}/></button><CourseActionsMenu courseId={group.course.id} courseTitle={group.course.title} onViewTasks={()=>openCourse(group.course.id,undefined,undefined,'tasks')} onFocus={()=>focusOnCourse(group.course.id)} onLibrary={()=>openCourse(group.course.id,undefined,undefined,'course-library')}/></div>
@@ -1484,7 +1487,14 @@ export default function Page() {
                       })}
                     </div>
                     {studyGroups.length>3&&<div className="home-course-pagination" aria-label="Browse courses"><span>{Math.min(courseScrollIndex+1,studyGroups.length)}–{Math.min(courseScrollIndex+visibleCourseCards,studyGroups.length)} of {studyGroups.length} courses</span><div><button type="button" aria-label="Previous course cards" onClick={()=>scrollCourses(-1)} disabled={courseScrollIndex===0}><ArrowLeft size={16}/></button><button type="button" aria-label="Next course cards" onClick={()=>scrollCourses(1)} disabled={!canScrollNextCourse}><ArrowRight size={16}/></button></div></div>}
-                  </>:<IllustratedEmptyState compact scene="empty-activities" title="Your day is clear" detail={selectedCourse?'No course work scheduled today. Plan a new activity when you’re ready.':'No study tasks planned for today.'} actionLabel="Add task" onAction={()=>{setTaskForm(true);setTab('tasks');}} secondaryLabel="Open calendar" onSecondary={()=>openCalendarDate(today)}/>}
+                  </>:needsStudySetup?
+                    <IllustratedEmptyState compact scene="empty-courses" title="Set up your study workspace"
+                      detail="Create a semester and add courses to see your study plan here."
+                      actionLabel="Open Study" onAction={()=>navigate('courses')}
+                      secondaryLabel="Add task" onSecondary={()=>{setTaskForm(true);setTab('tasks');}}/>:
+                    <IllustratedEmptyState compact scene="empty-activities" title="Your day is clear"
+                      detail="No course work scheduled today." actionLabel="Add task" onAction={()=>{setTaskForm(true);setTab('tasks');}}
+                      secondaryLabel="Open calendar" onSecondary={()=>openCalendarDate(today)}/>}
                 </section>
                 <section className="home-panel home-priorities" aria-labelledby="home-priorities-title">
                   <div className="home-panel-heading"><div className="home-heading-icon"><CheckCircle2 size={21}/></div><div><h2 id="home-priorities-title">Today’s priorities</h2></div><div className="home-priority-filters" aria-label="Filter priorities">{(['all','course','personal'] as const).map(filter=><button key={filter} onClick={()=>setPriorityFilter(filter)} className={priorityFilter===filter?'active':''} aria-pressed={priorityFilter===filter}>{filter==='all'?'All':filter==='course'?'Course':'Personal'}</button>)}</div></div>

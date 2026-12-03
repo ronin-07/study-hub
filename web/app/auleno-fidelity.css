@@ -85,6 +85,14 @@
   background:linear-gradient(0deg,var(--bg),transparent 77%),linear-gradient(90deg,#102019e0,#13231b77 44%,transparent 86%);
 }
 .environment-home img {object-position:center 46%}
+@media(min-width:811px) {
+  .app-shell .environment-home::after {
+    background:
+      linear-gradient(to bottom,transparent 20%,color-mix(in srgb,var(--bg) 26%,transparent) 46%,
+        color-mix(in srgb,var(--bg) 78%,transparent) 76%,var(--bg) 97%),
+      linear-gradient(90deg,#102019e8 0%,#13231b9c 36%,#13231b26 77%,transparent);
+  }
+}
 .environment-study img {object-position:center 54%}
 .environment-tasks img {object-position:center 31%}
 .environment-calendar img {object-position:center 62%}
@@ -135,7 +143,10 @@
 .app-shell .home-week-strip .home-widget-heading {margin-bottom:8px}
 .app-shell .home-day {min-height:59px}
 .app-shell .home-day-dot.has-work {background:var(--teal); box-shadow:none}
-.home-cover-status {position:absolute; inset:9px 9px auto auto; box-shadow:0 1px 5px #111a1855}
+.home-cover-statuses {
+  position:absolute; inset:9px 9px auto; display:flex; justify-content:flex-end; flex-wrap:wrap; gap:5px;
+}
+.home-cover-status {box-shadow:0 1px 5px #111a1855}
 .app-shell .home-course-title h3 {font:700 clamp(13px,1vw,18px)/1.25 Manrope,Inter,sans-serif}
 .app-shell .home-course-tile .home-course-progress>span {display:flex; align-items:center; justify-content:space-between; gap:5px}
 .app-shell .home-course-tile .home-course-progress {gap:4px}
@@ -157,11 +168,20 @@
 .dashboard-home .task-completion-check[type="checkbox"]:not(:checked) {border-color:var(--au-focus)}
 .home-list-footer {margin:5px 0 0 auto}
 @media(min-width:811px) {
-  .app-shell .home-stat.workspace-metric {
-    background:linear-gradient(120deg,
-      color-mix(in srgb,var(--paper) 88%,transparent),
-      color-mix(in srgb,var(--paper) 78%,transparent));
+  .app-shell .workspace-metrics-over-art .workspace-metric {
+    background:linear-gradient(145deg,
+      color-mix(in srgb,var(--paper) 94%,transparent),
+      color-mix(in srgb,var(--paper) 85%,transparent));
+    box-shadow:inset 0 1px color-mix(in srgb,var(--text) 5%,transparent);
   }
+  .dashboard-home :is(.home-course-panel,.home-priorities) > .illustrated-empty {
+    align-items:center; gap:clamp(14px,1.3vw,24px); padding:14px clamp(14px,1.2vw,22px);
+    background:color-mix(in srgb,var(--soft) 64%,var(--paper));
+  }
+  .dashboard-home :is(.home-course-panel,.home-priorities) > .illustrated-empty .auleno-illustration {
+    width:clamp(64px,5vw,86px);
+  }
+  .dashboard-home .illustrated-empty-actions {margin-top:9px}
   .app-shell :is(.home-course-panel,.home-priorities) {padding:clamp(18px,1.35vw,26px)}
   .app-shell :is(.home-course-panel,.home-priorities) .home-panel-heading {margin-bottom:clamp(13px,1vw,18px)}
   .app-shell .home-course-panel .home-course-tile {

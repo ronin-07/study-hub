@@ -9,15 +9,16 @@ const menu=read('components/task-actions-menu.tsx');
 
 test('Home keeps all four metrics while giving courses/priorities the left column',()=>{
   for(const heading of ['Planned today','Missed plans','Upcoming deadlines','Focus this week','Today’s study courses','Today’s priorities','Next 7 days']) assert.ok(home.includes(heading));
-  assert.match(home,/<div className="home-layout">\s*<div className="home-stats-grid"[\s\S]*?<div className="home-main-column">/);
+  assert.match(home,/<div className="home-layout">\s*<div className="home-stats-grid workspace-metrics-over-art"[\s\S]*?<div className="home-main-column">/);
   assert.match(css,/\.home-stats-grid\{display:grid;grid-column:1\/-1;/);
   assert.match(css,/\.home-course-grid\.course-count-1\{grid-auto-columns:100%\}/);
 });
 test('Home avoids empty deadline repetition and redundant Today badges',()=>{
   assert.match(home,/\{upcoming\.length>0&&<section className="home-panel home-deadlines"/);
   assert.doesNotMatch(home,/No upcoming deadlines\./);
-  assert.match(home,/status\.overdue>0\?<span className="home-cover-status semantic-status" data-tone="overdue"/);
-  assert.match(home,/status\.missed>0\?<span className="home-cover-status semantic-status" data-tone="missed"/);
+  assert.match(home,/status\.overdue>0&&<span className="home-cover-status semantic-status" data-tone="overdue"/);
+  assert.match(home,/status\.missed>0&&<span className="home-cover-status semantic-status" data-tone="missed"/);
+  assert.doesNotMatch(home,/to catch up on/);
   assert.doesNotMatch(home,/home-today-pill">Today/);
   assert.match(home,/const status=activityStatus\(i,today\)/);
   assert.match(home,/status==='overdue'\|\|status==='past-plan'/);

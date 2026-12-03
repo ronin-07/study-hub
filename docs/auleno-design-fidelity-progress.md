@@ -187,4 +187,15 @@ All 279 frontend tests, TypeScript, the production Web build and shared desktop 
 
 Source checkpoints are ea6ecb6, adafb51, 3e9db6a and 633e75d. The separate Auleno-polish-G09-review.zip contains 338 verified screenshots, the HTML gallery, exact geometry, logs, verification scripts, a changed-file list and manual Preview checklist. The approved integrated Stage C Support prototype supplied the references. The full recovery frame and art match 1060 and 440 CSS px at the reference viewport. Compact notices, the PDF retrieval overlay and the root error boundary reflect the actual accessible workspace context. Measurements and remaining differences are in the archive.
 
-G07 outline navigation remains resolved in Chromium and desktop-export testing. Installed Windows and macOS startup and outline verification, live Google sign-in and Drive, and assistive-technology checks remain release acceptance items. M01 retains mobile optimization and the cumulative G10 desktop backlog retains the G08 findings. Await G09 approval. G10 corrections require individual user approval.
+G07 outline navigation remains resolved in Chromium and desktop-export testing. Installed Windows and macOS startup and outline verification, live Google sign-in and Drive, and assistive-technology checks remain release acceptance items. M01 retains mobile optimization and the cumulative G10 desktop backlog retains the G08 findings. G09 is design-approved. G10 corrections require individual user approval.
+
+## G10-A01 · Shared styling and Home
+
+Starts from 6bdf076 on feat/home-dashboard-spacing. G01–G09 and the Home spacing checkpoint are in the branch history. Only G10-A01 is authorized.
+
+- [x] Inspect the clean branch and freeze the G09 Web build for comparison.
+- [x] Refine the Home artwork fade and opt-in overview surface. Preserve the artwork and workspace geometry.
+- [x] Show missed plans and overdue deadlines once per course card. Retain the progress denominator and current actions.
+- [x] Distinguish new setup, a clear day and completed priorities. Keep the approved illustrations and reachable destinations.
+- [ ] Verify desktop states, cross-page count consistency, and unaffected workspace styling.
+- [ ] Package the before/after/reference evidence and update the individual backlog items.
