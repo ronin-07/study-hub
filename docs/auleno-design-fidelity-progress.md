@@ -9,6 +9,11 @@
 
 ### Cumulative Group 10 desktop backlog
 
+- [x] G10-A01.1 Home artwork blends into the workspace canvas with an approved asset and crop.
+- [x] G10-A01.2 Home overview cards use an opt-in translucent surface. Foreground typography and metric geometry are preserved.
+- [x] G10-A01.3 Course covers display the missed and overdue counts once. Planned-today information, progress, and course actions are preserved.
+- [x] G10-A01.4 Blank and established workspaces have distinct empty Home states. Setup, task, and Calendar destinations were verified.
+
 - Recheck the approved G01 Home composition, including the remaining footer spacing and seven-day cell proportions.
 - Keep the documented G02 Study/Exam Prep layout differences and the G03 secondary-tab banner, filter and empty-state measurements for combined desktop review.
 - Recheck G04's Tasks first-row offset and Calendar grid offset and agenda row height while retaining the real scope filter, task metadata and keyboard actions.
@@ -197,5 +202,11 @@ Starts from 6bdf076 on feat/home-dashboard-spacing. G01–G09 and the Home spaci
 - [x] Refine the Home artwork fade and opt-in overview surface. Preserve the artwork and workspace geometry.
 - [x] Show missed plans and overdue deadlines once per course card. Retain the progress denominator and current actions.
 - [x] Distinguish new setup, a clear day and completed priorities. Keep the approved illustrations and reachable destinations.
-- [ ] Verify desktop states, cross-page count consistency, and unaffected workspace styling.
-- [ ] Package the before/after/reference evidence and update the individual backlog items.
+- [x] Verify desktop states, cross-page count consistency, and unaffected workspace styling.
+- [x] Validate the before, after and approved-reference evidence and update the four individual backlog items.
+
+Source checkpoint abe3d1e preserves the original 54 px toolbar, approved sidebar, panoramic crop and desktop spacing. At 1920 × 1080 the Home metric remains 374 × 92 CSS px and the course cover 465 × 110 CSS px. Removing the repeated catch-up line reduced the populated card height from 314 to 292 CSS px. Priority row geometry remains 64 CSS px at that viewport. The lowest sampled overview label contrast was 4.85:1 against the rendered card surface.
+
+All 279 frontend tests passed. TypeScript, the production Web build and shared desktop frontend export passed. Chromium verified all requested Home states, keyboard completion, shared activity counts and Quick Focus continuity at the three desktop widths in both themes. Computed landmarks matched on all 30 Study, Tasks, Calendar, Focus and Resources comparisons.
+
+The separate Auleno-polish-G10-A01-review.zip contains 138 screenshots, light and dark boards, a gallery, measurements, logs, the changed-files list, a manual checklist and rollback instructions. Installed Windows and macOS visuals remain a release acceptance check. Await approval for G10-A01. G10-A02, other individual audit items and M01 remain pending.
