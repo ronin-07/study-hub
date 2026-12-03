@@ -711,9 +711,12 @@
 .focus-week-stat {flex-direction:column; align-items:start; gap:4px; padding:12px; background:var(--soft); border:0; border-radius:8px}
 .focus-week-stat strong {font:700 29px/1.2 Manrope,Inter,sans-serif; letter-spacing:-.03em}
 @media(min-width:1200px) {
+  .premium-focus .focus-week-stat {padding-block:16px}
+  .premium-focus .focus-week-goal .home-progress-track {margin-block:8px}
+}
+@media(min-width:1500px) {
   .premium-focus .focus-stat {padding-block:19px}
   .premium-focus .focus-week-stat {padding-block:18px}
-  .premium-focus .focus-week-goal .home-progress-track {margin-block:8px}
 }
 .focus-goal-progress-copy strong {font:700 26px/1.2 Manrope,Inter,sans-serif; letter-spacing:-.025em}
 .focus-goal-progress-copy {margin:0 0 8px; font-size:12px}
@@ -737,10 +740,10 @@
   content:""; position:absolute; inset:4%; z-index:-1; border-radius:50%;
   background:radial-gradient(ellipse at center,#16281bba 0%,#16281b53 53%,transparent 75%);
 }
-.app-shell.theme-light[data-immersive-focus] .au-focus-dial {
+.app-shell:not(.theme-dark)[data-immersive-focus] .au-focus-dial {
   --focus-track:#a6bba7; --au-ring-progress:#deead8;
 }
-.app-shell.theme-light[data-immersive-focus] .focus-card .timer-dial::before {
+.app-shell:not(.theme-dark)[data-immersive-focus] .focus-card .timer-dial::before {
   inset:-4%;
   background:radial-gradient(circle closest-side,#16281bd6 0%,#16281bae 85%,#16281b40 96%,transparent);
 }
