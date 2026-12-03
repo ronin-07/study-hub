@@ -15,7 +15,12 @@
 - [x] G10-A01.4 Blank and established workspaces have distinct empty Home states. Setup, task, and Calendar destinations were verified.
 
 - Recheck the approved G01 Home composition, including the remaining footer spacing and seven-day cell proportions.
-- Keep the documented G02 Study/Exam Prep layout differences and the G03 secondary-tab banner, filter and empty-state measurements for combined desktop review.
+- [x] G10-A02.1 Refine Study artwork framing and fade using the existing light and dark assets.
+- [x] G10-A02.2 Reduce the height of the Study semester with no courses. Preserve the first-semester welcome and centered past-paper library.
+- [x] G10-A02.3 Compact Course Library and Week Resources filters. Align preview and management controls.
+- [x] G10-A02.4 Align Overview checklist buttons, progress track and attachment controls. Tighten the centered weekly and revision empty panels.
+- [x] G10-A02.5 Refine Exam Prep summary-card internals. Verify separate progress, paper actions, filters, pagination and practice.
+- Keep Exam Prep banner crowding, exam aids expansion, and cross-tab banner height and navigation stability in G10-U. The full runtime toolbar and resource actions explain remaining differences from Stage C.
 - Recheck G04's Tasks first-row offset and Calendar grid offset and agenda row height while retaining the real scope filter, task metadata and keyboard actions.
 - Recheck G05's selected linking form and empty Added PDFs panel height while retaining the real match metadata and destination choices.
 - Retain six measured G06 Focus differences for the final desktop audit. The setup card is 16.41 px taller and its dial starts 3.27 px lower. The weekly goal starts 24.81 px higher and is 7.91 px taller. Recent session rows are 4.39 px shorter. The immersive dial starts 2.66 px lower. Review active Focus spacing alongside the live timer controls and session review.
@@ -218,5 +223,11 @@ Starts from the approved A01 source checkpoint abe3d1e and its documentation com
 - [x] Review G02 and G03 findings, read current Study markup, and freeze the approved Web build.
 - [x] Refine the Study backdrop, no-course panel, resource filters and document actions.
 - [x] Tighten the weekly and revision empty states and the Exam Prep metric internals. Preserve the paper-library artwork, banner geometry rules and all actions.
-- [ ] Verify and capture all five tabs, empty states and functional flows in both themes at three desktop widths.
-- [ ] Check the principal workspace pages, validate the archive and record each resolved audit finding.
+- [x] Verify and capture all five tabs, empty states and functional flows in both themes at three desktop widths.
+- [x] Check the principal workspace pages, validate the archive and record each resolved audit finding.
+
+Source checkpoint 65daedd preserves A01 and its documentation. At 1920 × 1080 in light mode, the no-course panel shrinks from 430 to 320 CSS px, resource filters from 58 to 40 CSS px, and the empty weekly and revision panels from 224 to 203 CSS px. The centered past-paper art remains 160 × 100 CSS px. The Exam Prep banner remains 148 CSS px high and paper pagination ends at y=1049 with the established six-paper fixture.
+
+All 279 frontend tests, TypeScript, the production Web build and shared desktop frontend export passed. Chromium verified all five tabs, empty states and long names, real PDF.js opening, separate academic progress, paper filtering, pagination, attempt recording, solution pairing and practice stopwatch startup. The existing banner and tab geometry and 30 non-Study layout comparisons matched their settled baselines.
+
+The local Auleno-polish-G10-A02-review.zip contains 318 screenshots, two comparison PNGs, a gallery, measurements, logs, the changed-files list, a manual checklist and rollback instructions. Installed Windows and macOS visuals and live-account acceptance remain pending. Await G10-A02 approval. G10-A03, G10-U and M01 remain pending.

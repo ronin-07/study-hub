@@ -599,3 +599,9 @@ All 279 frontend tests, TypeScript, the production Web build and shared desktop 
 The approved G09 baseline is 6bdf076. G10-A01 source checkpoint abe3d1e refines the existing panorama fade, opts Home into a translucent metric surface, consolidates missed and overdue counts on covers, and distinguishes blank and established workspaces. The approved assets, course progress, 54 px toolbar and sidebar were retained.
 
 All 279 frontend tests, TypeScript, the production Web build and shared desktop frontend export passed. Chromium verified both themes at 1366 × 768, 1920 × 1080 and 2560 × 1440. Home, Study, Tasks and Calendar agreed on the controlled activity counts before and after completion. The five other principal workspace pages retained their measured styling. The local G10-A01 review includes measurements, before and after screenshots, the approved Home reference, both comparison boards, and rollback instructions. Native installation visuals remain a release acceptance check.
+
+## G10-A02 · Study and Exam Prep audit polish
+
+The A02 source checkpoint is 65daedd, based on the approved A01 source abe3d1e and its documentation checkpoint 56709d2. Study uses a higher backdrop crop and softer fade. No-course, empty weekly and empty revision layouts are more compact. Resource filters and document actions align, and Exam Prep summary cards use consistent internal spacing. The existing banner layout, exam aids, tab navigation and approved past-paper artwork are preserved.
+
+All 279 frontend tests, TypeScript, the production Web build and shared desktop export passed. Chromium verified the six desktop viewport/theme combinations, PDF rendering, independent academic progress, and paper and Focus workflows. The local G10-A02 archive contains 318 before, after and approved-reference screenshots, light and dark boards, observed test results and rollback instructions. Installed desktop visuals and live services remain release acceptance checks.
