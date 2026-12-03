@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { LoaderCircle, RotateCcw } from 'lucide-react';
+import { FileText, RotateCcw } from 'lucide-react';
 
 import { AulenoIllustration } from '@/components/auleno-art';
 
@@ -8,12 +8,13 @@ type OpeningProps = {
   title: string; status: 'loading'|'error'; error?: string; requestId: number; compact?: boolean;
   onCancel: () => void; onRetry: () => void;
   local?: boolean; onLocate?: () => void; locating?: boolean;
+  offline?: boolean; progress?: number;
 };
 
 /** Shown as soon as Preview is clicked, before the authorized download starts.
  * Chrome's native PDF viewer gives us no accurate byte-level render progress.
  */
-export function PdfOpeningOverlay({ title, status, error, requestId, compact, local, onLocate, locating, onCancel, onRetry }: OpeningProps) {
+export function PdfOpeningOverlay({ title, status, error, requestId, compact, local, offline, progress, onLocate, locating, onCancel, onRetry }: OpeningProps) {
   const [slow,setSlow] = useState(false);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -41,13 +42,14 @@ export function PdfOpeningOverlay({ title, status, error, requestId, compact, lo
   return <div className={`pdf-overlay pdf-opening${compact?' pdf-dock-opening':''}`} role={compact?'region':'dialog'}
     aria-modal={compact?undefined:true} aria-label={`Opening ${title}`}>
     <div ref={cardRef} className="pdf-opening-card" aria-busy={status==='loading'}>
-      {status === 'loading' ? <div className="pdf-opening-icon"><LoaderCircle className="spin" size={27} aria-hidden="true"/></div> :
-        <AulenoIllustration scene={onLocate ? 'resource-unavailable' : 'pdf-unavailable'}/>}
-      <h2>{status==='error'?'Could not open this PDF':'Opening your PDF'}</h2>
+      {status === 'loading' ? <div className="pdf-opening-icon"><FileText size={27} aria-hidden="true"/></div> :
+        <AulenoIllustration scene={offline ? 'offline' : onLocate ? 'resource-unavailable' : 'pdf-unavailable'}/>}
+      <h2>{offline?'Connection interrupted':status==='error'?'Could not open this PDF':'Opening your PDF'}</h2>
       <strong className="pdf-opening-filename" title={title}>{title}</strong>
       {status==='loading'?<>
         <p role="status">{slow?'This document is taking longer than usual. You can cancel safely.':local?'Reading your PDF from this device…':'Retrieving your document from Google Drive…'}</p>
-        <span className="pdf-opening-indicator" aria-hidden="true"/>
+        {progress === undefined ? <span className="pdf-opening-indicator" aria-hidden="true"/> :
+          <progress className="pdf-opening-progress" aria-label="PDF download progress" value={progress} max={1}/>}
       </>:<p role="alert">{error||'Please try again.'}</p>}
       <div className="pdf-opening-actions">
         <button ref={cancelRef} type="button" className="btn secondary" onClick={onCancel}>{status==='loading'?'Cancel':'Close'}</button>

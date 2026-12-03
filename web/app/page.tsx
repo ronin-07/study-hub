@@ -67,7 +67,7 @@ type DriveRead = 'status' | 'index' | 'folder';
 type ReadState = 'idle' | 'loading' | 'ready' | 'error';
 const empty: Snapshot = {courses:[], weeks:[], items:[], resources:[], sessions:[], semesters:[]};
 type PdfOpenContext = { weekNumber?: number; beside?: string; activity?: Item };
-type PdfOpening = {requestId:number;fileId:string;title:string;resourceId?:string;page:number;context:PdfOpenContext;status:'loading'|'error';message?:string;canRelink?:boolean};
+type PdfOpening = {requestId:number;fileId:string;title:string;resourceId?:string;page:number;context:PdfOpenContext;status:'loading'|'error';message?:string;canRelink?:boolean;offline?:boolean;progress?:number};
 type OpenPdf = StudyPdf & {
   Workspace:typeof import('@/components/pdf-workspace').PdfWorkspace;
 };
@@ -206,6 +206,7 @@ export default function Page() {
   const pdf = pdfSession.tabs.find(document=>document.key===pdfSession.active);
   const pdfOwnerVersion = useRef(0);
   const [pdfOpening,setPdfOpening] = useState<PdfOpening|null>(null);
+  const pdfOpeningTrigger = useRef<HTMLElement|null>(null);
   const pdfRequestGateRef = useRef(createPdfRequestGate());
   const [pdfCache] = useState(createPdfSessionCache);
   const pdfPendingRequestRef = useRef<string|null>(null);
@@ -1022,6 +1023,8 @@ export default function Page() {
     // Avoid unnecessary repeated downloads when the identical file is loading.
     const requestKey=JSON.stringify([key,readingWeek,activityId,context.beside]);
     if(pdfPendingRequestRef.current===requestKey)return;
+    const trigger=document.activeElement;
+    if(trigger instanceof HTMLElement&&!trigger.closest('.pdf-opening'))pdfOpeningTrigger.current=trigger;
     pdfPendingRequestRef.current=requestKey;
     const {requestId,controller}=pdfRequestGateRef.current.begin();
     const local = resourceId ? undefined : readLocalPdf(user?.uid ?? 'local', key);
@@ -1035,7 +1038,9 @@ export default function Page() {
         const cached=pdfCache.get(fileId);
         const download=resource?.source==='local'
           ? pdfBlob(`/api/desktop/pdfs/${encodeURIComponent(resource.id)}`,user,controller.signal)
-          : pdfBlob(`/api/drive/files/${encodeURIComponent(fileId)}/pdf`,user,controller.signal,cached);
+          : pdfBlob(`/api/drive/files/${encodeURIComponent(fileId)}/pdf`,user,controller.signal,cached,progress=>{
+            setPdfOpening(current=>current?.requestId===requestId&&current.status==='loading'?{...current,progress}:current);
+          });
         const [body, reader]=await Promise.all([download,import('@/components/pdf-workspace')]);
         if(controller.signal.aborted||!pdfRequestGateRef.current.isCurrent(requestId))return;
         if(pdfSessionRef.current.tabs.reduce((sum,tab)=>sum+tab.bytes,body.blob.size)>maxPdfTabBytes){
@@ -1055,11 +1060,13 @@ export default function Page() {
         if(cancelled)return;
         controller.abort();
         pdfCache.remove(fileId);
+        const offline=!desktopBuild&&!navigator.onLine;
         const canRelink=resource?.source==='local'&&resource.local_mode==='link'&&e instanceof ApiRequestError&&[404,415].includes(e.status);
         const message=canRelink?`The linked file is unavailable. Locate it to keep your ${aulenoBrand.name} link.`:
+          offline?'Reconnect to the internet, then try opening the PDF again.':
           timedOut?(resource?.source==='local'?'The PDF took too long to read. Try again.':'The PDF took too long to download. Try again, or open it from Google Drive.'):
           e instanceof Error?e.message:'Could not open this PDF.';
-        setPdfOpening({requestId,fileId,title,resourceId,page,context,status:'error',message,canRelink});
+        setPdfOpening({requestId,fileId,title,resourceId,page,context,status:'error',message,canRelink,offline});
       }finally{
         window.clearTimeout(timeout);
         if(pdfRequestGateRef.current.isCurrent(requestId))pdfPendingRequestRef.current=null;
@@ -1115,6 +1122,9 @@ export default function Page() {
   const cancelPdfOpening=()=>{
     pdfRequestGateRef.current.cancel();pdfPendingRequestRef.current=null;
     setPdfOpening(null);
+    const trigger=pdfOpeningTrigger.current;
+    pdfOpeningTrigger.current=null;
+    if(trigger?.isConnected)trigger.focus({preventScroll:true});
   };
   const closePdf=()=>{
     cancelPdfOpening();
@@ -1738,6 +1748,7 @@ export default function Page() {
       onClose={()=>setPdfPickerOpen(false)} onChoose={chooseReaderPdf} onAddLocalPdfs={desktopBuild?()=>goToLocalPdfs({courseId:pdf.courseId}):undefined}/>}
     {pdfOpening&&<PdfOpeningOverlay title={pdfOpening.title} status={pdfOpening.status} error={pdfOpening.message}
       requestId={pdfOpening.requestId} compact={!!pdf&&pdfSession.minimized} onCancel={cancelPdfOpening}
+      offline={pdfOpening.offline} progress={pdfOpening.progress}
       local={pdfOpening.fileId.startsWith('local:')} locating={relinking}
       onLocate={pdfOpening.canRelink?()=>void locatePdf(pdfOpening):undefined}
       onRetry={()=>previewPdf(pdfOpening.fileId,pdfOpening.title,pdfOpening.resourceId,pdfOpening.page,pdfOpening.context)}/>}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Bookmark, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ListTree, LoaderCircle, Minus, PanelLeft, Plus, Scan, Search, StretchHorizontal, X } from 'lucide-react';
+import { Bookmark, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, FileText, ListTree, Minus, PanelLeft, Plus, Scan, Search, StretchHorizontal, X } from 'lucide-react';
 import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
 import { createPortal } from 'react-dom';
 import type { EventBus, PDFLinkService, PDFViewer } from 'pdfjs-dist/web/pdf_viewer.mjs';
@@ -28,12 +28,38 @@ type Props = {
   onPage: (page: number) => void;
   onMark: (change: PdfMarkChange) => Promise<void>;
   onFailure: () => void;
+  onCancel: () => void;
 };
 type ViewerRuntime = { events: EventBus; viewer: PDFViewer; links: PDFLinkService };
 type Matches = { current: number; total: number };
+type ViewportJump = { pageNumber: number; destArray?: unknown[] };
 const assets = '/pdfjs/';
 
-export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, compact = false, onZoom, marks, marksStatus, onLoadMarks, autoFocus = true, onPage, onMark, onFailure }: Props) {
+function layoutZoom(viewer: PDFViewer, zoom: string) {
+  viewer.container.toggleAttribute('data-fit-page', zoom === 'page-fit');
+  viewer.currentScaleValue = zoom;
+}
+
+function centerFitPage(viewer: PDFViewer, pageNumber: number) {
+  const scrolling = viewer.container;
+  const paper = viewer.getPageView(pageNumber - 1)?.div;
+  if (!paper || !scrolling.clientHeight || !paper.offsetHeight) return;
+  const margin = Math.max(0, Math.floor((scrolling.clientHeight - paper.offsetHeight) / 2));
+  scrolling.style.setProperty('--pdf-fit-space', `${margin}px`);
+  const top = paper.getBoundingClientRect().top - scrolling.getBoundingClientRect().top;
+  scrolling.scrollTop += top - margin;
+}
+
+function fitPage(viewer: PDFViewer, pageNumber: number) {
+  // Apply the fit viewport before scaling, so PDF.js uses its final dimensions.
+  viewer.container.setAttribute('data-fit-page', '');
+  if (viewer.currentPageNumber !== pageNumber) viewer.currentPageNumber = pageNumber;
+  viewer.currentScaleValue = 'page-fit';
+  if (viewer.currentPageNumber !== pageNumber) viewer.currentPageNumber = pageNumber;
+  centerFitPage(viewer, pageNumber);
+}
+
+export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, compact = false, onZoom, marks, marksStatus, onLoadMarks, autoFocus = true, onPage, onMark, onFailure, onCancel }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const pageSurface = useRef<HTMLDivElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -44,6 +70,8 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
   const fullZoom = useRef(initialZoom);
   const compactRef = useRef(compact);
   const modePage = useRef<number | null>(null);
+  const fitAnchor = useRef<number | null>(null);
+  const pendingViewportJump = useRef<ViewportJump | null>(null);
   const onZoomRef = useRef(onZoom);
   const focusAtOpen = useRef(autoFocus && !compact);
   const lastReportedPage = useRef(initialPage);
@@ -61,6 +89,11 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
   const [matches, setMatches] = useState<Matches>({ current: 0, total: 0 });
   const [firstPaint, setFirstPaint] = useState(false);
   useEffect(() => { onZoomRef.current = onZoom; }, [onZoom]);
+  const anchorFitPage = useCallback((viewer: PDFViewer, pageNumber: number) => {
+    pendingViewportJump.current = null;
+    fitAnchor.current = pageNumber;
+    fitPage(viewer, pageNumber);
+  }, []);
   useLayoutEffect(() => {
     if (searchOpen) searchInput.current?.focus();
   }, [searchOpen]);
@@ -76,10 +109,11 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
     const viewer = runtime.current?.viewer;
     if (target === null || !viewer?.pagesCount) return;
     modePage.current = null;
-    viewer.currentPageNumber = target;
+    if (viewer.currentScaleValue === 'page-fit') anchorFitPage(viewer, target);
+    else viewer.currentPageNumber = target;
     setPage(target);
     setDraft(String(target));
-  }, []);
+  }, [anchorFitPage]);
 
   useLayoutEffect(() => {
     if (compactRef.current === compact) return;
@@ -89,11 +123,15 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
     const target = modePage.current ?? viewer.currentPageNumber;
     modePage.current = target;
     // Fit the mini-reader without overwriting the document's saved full-size zoom.
-    viewer.currentScaleValue = compact ? defaultPdfZoom : fullZoom.current;
-    viewer.currentPageNumber = target;
+    const zoom = compact ? defaultPdfZoom : fullZoom.current;
+    if (zoom === 'page-fit') anchorFitPage(viewer, target);
+    else {
+      layoutZoom(viewer, zoom);
+      viewer.currentPageNumber = target;
+    }
     const settle = window.setTimeout(restoreModePage, 380);
     return () => window.clearTimeout(settle);
-  }, [compact, restoreModePage]);
+  }, [compact, restoreModePage, anchorFitPage]);
 
   useEffect(() => {
     const scrolling = container.current;
@@ -107,21 +145,29 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
     let resizeTimer = 0;
     const resize = new ResizeObserver(() => {
       window.clearTimeout(resizeTimer);
+      if (viewer?.pagesCount && viewer.currentScaleValue === 'page-fit') {
+        anchorFitPage(viewer, modePage.current ?? fitAnchor.current ?? viewer.currentPageNumber);
+        restoreModePage();
+        return;
+      }
       resizeTimer = window.setTimeout(() => {
         if (!viewer?.pagesCount) return;
-        const preset = viewer.currentScaleValue;
-        if (preset === 'page-width' || preset === 'page-fit') {
-          const currentPage = viewer.currentPageNumber;
-          viewer.currentScaleValue = preset;
-          if (preset === 'page-fit' && modePage.current === null) {
-            viewer.scrollPageIntoView({ pageNumber: currentPage });
-          }
-        }
+        const jump = pendingViewportJump.current;
+        pendingViewportJump.current = null;
+        if (viewer.currentScaleValue === 'page-width') viewer.currentScaleValue = 'page-width';
+        if (jump) viewer.scrollPageIntoView({ ...jump, ignoreDestinationZoom: true });
         restoreModePage();
       }, 80);
     });
     resize.observe(scrolling, { box: 'border-box' });
+    const releaseAnchor = () => {
+      fitAnchor.current = null;
+      pendingViewportJump.current = null;
+    };
+    scrolling.addEventListener('pointerdown', releaseAnchor, { signal });
+    scrolling.addEventListener('touchstart', releaseAnchor, { passive: true, signal });
     scrolling.addEventListener('wheel', event => {
+      releaseAnchor();
       if ((!event.ctrlKey && !event.metaKey) || !event.deltaY) return;
       event.preventDefault();
       if (!viewer || !painted || compactRef.current) return;
@@ -130,6 +176,7 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
       const current = viewer.currentScale;
       if ((delta < 0 && current >= maxPdfZoom) || (delta > 0 && current <= minPdfZoom)) return;
       const next = Math.min(maxPdfZoom, Math.max(minPdfZoom, current * Math.exp(-delta / 640)));
+      scrolling.removeAttribute('data-fit-page');
       viewer.updateScale({ scaleFactor: next / current, origin: [event.clientX, event.clientY], drawingDelay: 90 });
     }, { passive: false, signal });
     const fallback = () => { if (!signal.aborted) onFailure(); };
@@ -163,15 +210,63 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
       const activeViewer = new PDFViewer(options);
       viewer = activeViewer;
       links.setViewer(activeViewer);
+      // Outlines and annotation links share this path, after PDF.js resolves named destinations.
+      const scrollToDestination = activeViewer.scrollPageIntoView.bind(activeViewer);
+      activeViewer.scrollPageIntoView = destination => {
+        const type = destination.destArray?.[1]?.name;
+        if (!destination.ignoreDestinationZoom && (type === 'Fit' || type === 'FitB')) {
+          anchorFitPage(activeViewer, destination.pageNumber);
+          return;
+        }
+        const changesZoom = type === 'XYZ' ? !!destination.destArray?.[4] : !!type;
+        if (!destination.ignoreDestinationZoom && changesZoom) scrolling.removeAttribute('data-fit-page');
+        scrollToDestination(destination);
+      };
+      let destinationRequest = 0;
+      links.goToDestination = async dest => {
+        const request = ++destinationRequest;
+        const document: PDFDocumentProxy | null = links.pdfDocument;
+        if (!document) return;
+        const explicit = typeof dest === 'string' ? await document.getDestination(dest).catch(() => null) : await dest;
+        if (signal.aborted || !Array.isArray(explicit)) return;
+        const ref = explicit[0];
+        const pageNumber = Number.isInteger(ref) ? ref + 1 : ref && typeof ref === 'object'
+          ? document.cachedPageNumber(ref) ?? await document.getPageIndex(ref).then(index => index + 1, () => 0) : 0;
+        if (signal.aborted || request !== destinationRequest || pageNumber < 1 || pageNumber > document.numPages) return;
+        // Moving focus to the PDF.js text layer can scroll again after rendering.
+        // Focus the reading surface without undoing the bookmark's destination.
+        releaseAnchor();
+        const beforeFit = activeViewer.currentScaleValue === 'page-fit';
+        activeViewer.scrollPageIntoView({ pageNumber, destArray: explicit });
+        if (beforeFit && activeViewer.currentScaleValue !== 'page-fit') {
+          pendingViewportJump.current = { pageNumber, destArray: explicit };
+        }
+        scrolling.focus({ preventScroll: true });
+      };
+      const scrollToMatch = finder.scrollMatchIntoView.bind(finder);
+      finder.scrollMatchIntoView = match => {
+        const selected = finder.selected;
+        const keepPage = activeViewer.currentScaleValue === 'page-fit' && match.element && selected &&
+          match.pageIndex === selected.pageIdx && match.matchIndex === selected.matchIdx;
+        scrollToMatch(match);
+        // PDF.js aligns the text itself at the top. In Fit Page, keep the full sheet in view.
+        if (keepPage && match.pageIndex !== undefined) anchorFitPage(activeViewer, match.pageIndex + 1);
+      };
       runtime.current = { events, viewer: activeViewer, links };
       events.on('pagechanging', ({ pageNumber }: { pageNumber: number }) => {
-        if (modePage.current !== null) return;
+        if (modePage.current !== null || (fitAnchor.current !== null && fitAnchor.current !== pageNumber)) return;
         setPage(pageNumber);
         if (!editingPage.current) setDraft(String(pageNumber));
+      }, { signal });
+      events.on('updateviewarea', () => {
+        const target = fitAnchor.current;
+        if (target !== null && activeViewer.currentScaleValue === 'page-fit') centerFitPage(activeViewer, target);
       }, { signal });
       events.on('scalechanging', ({ scale, presetValue }: { scale: number; presetValue?: string }) => {
         setScalePercent(Math.round(scale * 100));
         const next = presetValue || String(scale);
+        scrolling.toggleAttribute('data-fit-page', next === 'page-fit');
+        if (next !== 'page-fit') fitAnchor.current = null;
         setScale(next);
         const remembered = normalizePdfZoom(next);
         if (remembered && !compactRef.current) {
@@ -180,9 +275,13 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
         }
       }, { signal });
       events.on('pagesinit', () => {
-        activeViewer.currentScaleValue = compactRef.current ? defaultPdfZoom : fullZoom.current || defaultPdfZoom;
+        const zoom = compactRef.current ? defaultPdfZoom : fullZoom.current || defaultPdfZoom;
         const target = Math.min(activeViewer.pagesCount, Math.max(1, startPage.current));
-        activeViewer.currentPageNumber = target;
+        if (zoom === 'page-fit') anchorFitPage(activeViewer, target);
+        else {
+          layoutZoom(activeViewer, zoom);
+          activeViewer.currentPageNumber = target;
+        }
         setPage(target);
         setDraft(String(target));
       }, { signal });
@@ -230,13 +329,17 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
       window.clearTimeout(resizeTimer);
       resize.disconnect();
       lifetime.abort();
+      scrolling.removeAttribute('data-fit-page');
+      scrolling.style.removeProperty('--pdf-fit-space');
       runtime.current = null;
       modePage.current = null;
+      fitAnchor.current = null;
+      pendingViewportJump.current = null;
       viewer?.setDocument(null);
       void viewer?.l10n?.destroy().catch(() => {});
       if (task) void task.destroy().catch(() => {});
     };
-  }, [url, onFailure, restoreModePage]);
+  }, [url, onFailure, restoreModePage, anchorFitPage]);
 
   useEffect(() => {
     if (firstPaint && page <= maxPdfPage && lastReportedPage.current !== page) {
@@ -250,10 +353,14 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
     if (!viewer?.pagesCount) return;
     const target = Math.max(1, Math.min(viewer.pagesCount, Math.floor(number)));
     modePage.current = null;
-    viewer.currentPageNumber = target;
+    if (viewer.currentScaleValue === 'page-fit') anchorFitPage(viewer, target);
+    else {
+      if (pendingViewportJump.current) pendingViewportJump.current = { pageNumber: target };
+      viewer.currentPageNumber = target;
+    }
     setPage(target);
     setDraft(String(target));
-  }, []);
+  }, [anchorFitPage]);
   const finishThumbnail = useCallback((pageNumber: number) => {
     const active = runtime.current;
     if (!active) return;
@@ -278,8 +385,11 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
     const viewer = runtime.current?.viewer;
     if (!viewer?.pagesCount) return;
     const currentPage = viewer.currentPageNumber;
-    viewer.currentScaleValue = zoom;
-    if (zoom === 'page-fit') viewer.scrollPageIntoView({ pageNumber: currentPage });
+    if (zoom === 'page-fit') anchorFitPage(viewer, currentPage);
+    else {
+      if (viewer.currentScaleValue === 'page-fit') pendingViewportJump.current = { pageNumber: currentPage };
+      layoutZoom(viewer, zoom);
+    }
     setScale(zoom);
     onZoomRef.current(zoom);
   }
@@ -294,6 +404,10 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
   function shortcuts(event: KeyboardEvent<HTMLElement>) {
     const command = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
+    if (event.target === container.current && !command && ['arrowup', 'arrowdown', 'pageup', 'pagedown', 'home', 'end', ' '].includes(key)) {
+      fitAnchor.current = null;
+      pendingViewportJump.current = null;
+    }
     if (!compact && firstPaint && command && key === 'f' && toolbarHost?.getClientRects().length) {
       event.preventDefault();
       if (searchOpen) { searchInput.current?.focus(); searchInput.current?.select(); }
@@ -308,7 +422,7 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
     }
   }
 
-  return <section className="pdfjs-reader" data-zoom={scale} aria-label={autoFocus ? 'PDF.js reader' : `PDF.js reader for ${title}`} onKeyDown={shortcuts}>
+  return <section className="pdfjs-reader" data-zoom={scale} data-search-open={searchOpen||undefined} aria-label={autoFocus ? 'PDF.js reader' : `PDF.js reader for ${title}`} onKeyDown={shortcuts}>
     {toolbarHost && createPortal(<div className="pdfjs-toolbar" role="group" aria-label="PDF controls">
       <div className="pdfjs-panel-tools" role="group" aria-label="Document panels">
       <button ref={pagesButton} type="button" className="btn secondary small" aria-label="Pages" title="Pages" disabled={!firstPaint} aria-expanded={panel === 'pages'} onClick={() => setPanel(value => value === 'pages' ? null : 'pages')}>
@@ -356,7 +470,7 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
           <button type="button" className="btn secondary small" aria-label="Fit width" aria-pressed={scale==='page-width'} title="Fit width" disabled={!firstPaint} onClick={()=>chooseZoom('page-width')}><StretchHorizontal size={16} aria-hidden="true"/></button>
         </div>
       </div>
-      {searchOpen&&<form className="pdfjs-find" role="search" aria-label="Find in PDF" onSubmit={event => { event.preventDefault(); find(); }}
+      {searchOpen&&<div className="pdfjs-search-row"><form className="pdfjs-find" role="search" aria-label="Find in PDF" onSubmit={event => { event.preventDefault(); find(); }}
         onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();closeSearch();}}}>
         <Search className="pdfjs-find-icon" size={15} aria-hidden="true"/>
         <input ref={searchInput} type="search" aria-label="Find in PDF" placeholder="Find in PDF" value={query} disabled={!firstPaint}
@@ -372,7 +486,7 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
         <button type="button" className="btn secondary small" aria-label="Previous match" disabled={!firstPaint || !query.trim()} onClick={() => find(true)}><ChevronUp size={15}/></button>
         <button type="submit" className="btn secondary small" aria-label="Find next match" disabled={!firstPaint || !query.trim()}><ChevronDown size={15}/></button>
         <button type="button" className="btn secondary small" aria-label="Close search" onClick={closeSearch}><X size={15}/></button>
-      </form>}
+      </form></div>}
     </div>, toolbarHost)}
     <div className="pdfjs-stage">
       {pdf && panel === 'pages' && <PdfThumbnails pdf={pdf} current={page} onPage={go} onRendered={finishThumbnail} onClose={()=>{setPanel(null);pagesButton.current?.focus();}}/>}
@@ -386,8 +500,14 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
         </aside>)}
       <div className="pdfjs-document">
         <div className="pdfjs-scroll" aria-label={`${title}, page ${page}`} tabIndex={0} ref={container}><div className="pdfViewer" ref={pageSurface}/></div>
-        {!firstPaint && <div className="pdf-frame-loading pdfjs-loading" role="status">
-          <LoaderCircle size={25} className="spin" aria-hidden="true"/><strong>Preparing the PDF.js reader…</strong>
+        {!firstPaint && <div className="pdf-frame-loading pdfjs-loading">
+          <div className="pdf-opening-card">
+            <div className="pdf-opening-icon"><FileText size={27} aria-hidden="true"/></div>
+            <strong role="status">Preparing your PDF</strong>
+            <span className="pdf-opening-filename" title={title}>{title}</span>
+            <span className="pdf-opening-indicator" aria-hidden="true"/>
+            <button type="button" className="btn secondary small" onClick={onCancel}>Cancel</button>
+          </div>
         </div>}
       </div>
     </div>

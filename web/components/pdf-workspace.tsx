@@ -338,6 +338,7 @@ export function PdfWorkspace({ pdf, session, opening, items, course, resource, r
         {usePdfJs ? <div ref={panesRef} className={split ? 'pdfjs-panes is-split' : 'pdfjs-panes'}>
           {panes.map((tab,index)=><PdfPane key={tab.url} id={split?`${workspaceId}-${index===0?'first':'second'}`:undefined} pdf={tab} primary={tab.key===pdf.key} compact={minimized}
             toolbarHost={tab.key===pdf.key?toolbarHost:null}
+            onCancel={() => onCloseTab(tab.key)}
             onPrimaryFailure={handlePdfJsFailure} onPage={onPage} onZoom={onZoom} onMark={onMark} onLoadMarks={onLoadMarks}/>)}
           {split&&!minimized&&<div className="pdfjs-split-divider" role="separator" tabIndex={0} aria-label="Resize PDF panes"
             aria-orientation={stacked?'horizontal':'vertical'} aria-valuemin={splitMin} aria-valuemax={splitMax} aria-valuenow={splitPercent}
@@ -419,8 +420,9 @@ export function PdfWorkspace({ pdf, session, opening, items, course, resource, r
   </div>;
 }
 
-function PdfPane({ id, pdf, primary, compact, toolbarHost, onPrimaryFailure, onPage, onZoom, onMark, onLoadMarks }: {
+function PdfPane({ id, pdf, primary, compact, toolbarHost, onCancel, onPrimaryFailure, onPage, onZoom, onMark, onLoadMarks }: {
   id?: string; pdf: StudyPdf; primary: boolean; compact: boolean; toolbarHost: HTMLDivElement|null; onPrimaryFailure: () => void;
+  onCancel: () => void;
   onPage: Props['onPage']; onZoom: Props['onZoom']; onMark: Props['onMark']; onLoadMarks: Props['onLoadMarks'];
 }) {
   const [failed,setFailed] = useState(false);
@@ -432,7 +434,7 @@ function PdfPane({ id, pdf, primary, compact, toolbarHost, onPrimaryFailure, onP
       <button type="button" className="btn secondary small" onClick={()=>setFailed(false)}>Retry PDF.js</button>
       {!desktop&&<iframe className="pdfjs-split-fallback" title={pdf.title} src={`${pdf.url}#page=${pdf.page}`}/>}
     </> : <PdfReader toolbarHost={toolbarHost} url={pdf.url} title={pdf.title} initialPage={pdf.page} initialZoom={pdf.zoom} compact={compact}
-      onZoom={zoom=>onZoom(pdf.key,zoom)} marks={pdf.marks} autoFocus={primary}
+      onZoom={zoom=>onZoom(pdf.key,zoom)} marks={pdf.marks} autoFocus={primary} onCancel={onCancel}
       marksStatus={pdf.marksStatus} onLoadMarks={()=>onLoadMarks(pdf.key)}
       onPage={page=>onPage(pdf.key,page)} onMark={change=>onMark(pdf.key,change)} onFailure={fallback}/>}
   </div>;
