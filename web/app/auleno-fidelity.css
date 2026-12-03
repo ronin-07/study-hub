@@ -660,22 +660,36 @@
 .premium-focus .focus-layout {align-items:start; gap:18px}
 .app-shell:not([data-immersive-focus]) .premium-focus .focus-card {
   display:flex; flex-direction:column; justify-content:flex-start; min-height:0;
-  padding:clamp(18px,2vw,28px) clamp(18px,2vw,34px);
+  padding:clamp(18px,2vw,28px) clamp(18px,2vw,34px) 22px;
 }
-.premium-focus .focus-layout > .stack {gap:14px}
-.focus-session-heading {display:flex; justify-content:space-between; align-items:center; gap:9px; text-align:start; margin:0 0 13px}
+.premium-focus .focus-layout > .stack {gap:16px}
+.focus-session-heading {display:flex; justify-content:space-between; align-items:center; gap:9px; text-align:start; margin:0 0 9px}
 .focus-session-heading h2 {font:700 19px/1.3 Manrope,Inter,sans-serif; margin:3px 0 0}
 .focus-session-heading .semantic-status {padding:4px 8px}
 .focus-session-heading .live-dot {width:6px; height:6px; box-shadow:none}
 .app-shell[data-immersive-focus] .focus-session-heading {display:none}
+.focus-session-prelude {display:grid; grid-template-columns:minmax(0,1fr)}
+.focus-session-prelude > * {grid-area:1/1; min-width:0}
+/* Keep the setup height while the session context occupies the same area. */
+.focus-setup-controls[inert] {visibility:hidden}
+.focus-active-summary {display:grid; justify-items:center; align-self:center; gap:6px}
+.focus-active-summary .focus-context {max-width:100%; min-width:0; margin:0}
+.focus-active-summary .focus-context strong {
+  display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.35;
+}
+.focus-active-summary .focus-target-summary {padding:5px 12px}
 .app-shell:not([data-immersive-focus]) .focus-card .focus-settings {
-  grid-template-columns:repeat(2,minmax(0,1fr)); width:min(100%,680px); margin:0 auto 10px; gap:12px;
+  grid-template-columns:repeat(2,minmax(0,1fr)); width:min(100%,680px); max-width:none; margin:0 auto 13px; gap:12px;
 }
 .app-shell:not([data-immersive-focus]) .focus-card .focus-settings :is(.form-row,select) {min-width:0}
-.app-shell:not([data-immersive-focus]) .focus-card .focus-settings select {min-height:39px; padding-block:7px}
-.app-shell:not([data-immersive-focus]) .focus-card .timer-dial {width:clamp(260px,17.75vw,340px); max-width:100%; margin:12px auto}
+.app-shell:not([data-immersive-focus]) .focus-card .focus-settings select {
+  min-height:39px; padding-block:7px; border-radius:8px; background:var(--soft);
+}
+.app-shell .focus-card .focus-modes button {min-height:36px; padding:6px 12px; border-radius:8px; font-size:13px}
+.app-shell .focus-card .focus-modes button.current {background:var(--deadline-fill); color:var(--deadline-ink)}
+.app-shell:not([data-immersive-focus]) .focus-card .timer-dial {width:clamp(260px,17.75vw,340px); max-width:100%; margin:16px auto 10px}
 @media(min-width:811px) and (max-width:1400px) {
-  .app-shell:not([data-immersive-focus]) .focus-card .timer-dial {width:270px}
+  .app-shell:not([data-immersive-focus]) .focus-card .timer-dial {width:270px; margin-block-start:12px}
 }
 .app-shell:not([data-immersive-focus]) .focus-card .au-focus-time {
   font:600 clamp(39px,20.6cqw,70px)/1.1 Manrope,Inter,sans-serif; letter-spacing:-.036em;
@@ -693,9 +707,14 @@
 }
 .premium-focus .au-focus-inner {width:min(86%,360px); min-width:0; padding:0}
 .app-shell:not([data-immersive-focus]) .focus-card .focus-start {width:min(100%,340px); min-width:0; margin-inline:auto}
-.app-shell .focus-card .focus-tip {margin-top:11px}
+.app-shell .focus-card .focus-tip {margin-top:8px}
 .focus-week-stat {flex-direction:column; align-items:start; gap:4px; padding:12px; background:var(--soft); border:0; border-radius:8px}
 .focus-week-stat strong {font:700 29px/1.2 Manrope,Inter,sans-serif; letter-spacing:-.03em}
+@media(min-width:1200px) {
+  .premium-focus .focus-stat {padding-block:19px}
+  .premium-focus .focus-week-stat {padding-block:18px}
+  .premium-focus .focus-week-goal .home-progress-track {margin-block:8px}
+}
 .focus-goal-progress-copy strong {font:700 26px/1.2 Manrope,Inter,sans-serif; letter-spacing:-.025em}
 .focus-goal-progress-copy {margin:0 0 8px; font-size:12px}
 .focus-goal-aside {padding:0}
@@ -709,6 +728,7 @@
 .app-shell[data-immersive-focus] .immersive-focus-header {inset:24px clamp(16px,3vw,30px) auto}
 .app-shell[data-immersive-focus] .immersive-focus-header strong {font:650 20px/1.3 Manrope,Inter,sans-serif}
 .app-shell[data-immersive-focus] .premium-focus .focus-card {min-height:0}
+.app-shell[data-immersive-focus] .focus-setup-controls {display:none}
 .app-shell[data-immersive-focus] .focus-card .timer-dial {width:min(440px,78vw,55vh)}
 .app-shell[data-immersive-focus] .focus-card .au-focus-time {
   font:600 clamp(40px,min(5.1vw,20cqw),87px)/1.1 Manrope,Inter,sans-serif; letter-spacing:-.03em;
@@ -716,6 +736,13 @@
 .app-shell[data-immersive-focus] .focus-card .timer-dial::before {
   content:""; position:absolute; inset:4%; z-index:-1; border-radius:50%;
   background:radial-gradient(ellipse at center,#16281bba 0%,#16281b53 53%,transparent 75%);
+}
+.app-shell.theme-light[data-immersive-focus] .au-focus-dial {
+  --focus-track:#a6bba7; --au-ring-progress:#deead8;
+}
+.app-shell.theme-light[data-immersive-focus] .focus-card .timer-dial::before {
+  inset:-4%;
+  background:radial-gradient(circle closest-side,#16281bd6 0%,#16281bae 85%,#16281b40 96%,transparent);
 }
 .app-shell[data-immersive-focus] .focus-card .au-focus-inner .au-focus-eyebrow {color:#e2ebdf}
 .app-shell[data-immersive-focus] .focus-card .focus-context {
@@ -727,6 +754,7 @@
   background:#202d25ed; color:#f7f6f2; border-color:#c8d6c674;
 }
 .app-shell[data-immersive-focus] .focus-card .btn.primary {background:#c8d6c6; color:#202d25}
+.app-shell[data-immersive-focus] .focus-card :is(.focus-start,.focus-buttons .btn) {height:44px; padding-block:0}
 .app-shell .focus-review-dialog {
   position:fixed; inset:0; margin:auto; width:min(440px,calc(100vw - 28px)); padding:26px;
   border-color:var(--line); background:var(--paper); color:var(--text); overscroll-behavior:contain;
@@ -738,7 +766,14 @@
   border:1px solid var(--status-danger-line); background:var(--overdue-fill); color:var(--overdue-ink);
 }
 .study-feedback-toast > .auleno-illustration {width:38px; flex:none}
+.study-feedback-toast[data-illustration="session-complete"] {
+  grid-template-columns:52px minmax(0,1fr) 28px; align-items:center;
+  background:color-mix(in srgb,var(--paper) 93%,var(--au-success));
+  border-inline-start:3px solid var(--au-success);
+}
+.study-feedback-toast[data-illustration="session-complete"] > .auleno-illustration {width:52px}
 @media(max-width:810px) {
+  .focus-setup-controls[inert] {display:none}
   .app-shell .main-area > .page-content {padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   .app-shell .mobile-nav button {min-height:44px}
   .app-shell .page-heading {flex-wrap:wrap; gap:9px}

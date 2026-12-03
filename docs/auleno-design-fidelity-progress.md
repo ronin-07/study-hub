@@ -271,3 +271,12 @@ The source checkpoints are `3416e50` and `9d1cf7e`. At 1920 × 1080 the selected
 The 279 frontend tests, 42 isolated backend tests, TypeScript, production Web build and shared desktop frontend export passed. Chromium verified persistent selections, single and bulk linking, a 30-file interrupted response and retry, duplicate PDF prevention, keyboard focus restoration and unchanged shared workspace layouts. The desktop export opened a local original and an imported copy with its real local backend and a simulated picker. Live Drive and installed desktop acceptance remain pending.
 
 `Auleno-polish-G10-A04-review.zip` contains 258 Web and Stage C screenshots, three desktop export captures, standalone light and dark boards, a gallery, scroll landmarks, the manual checklist and rollback instructions. All screenshot files decoded and the gallery links and ZIP CRC validated. G10-A04 is ready for approval.
+
+## G10-A05 · Focus and Immersive Focus audit polish
+
+G10-A04 was approved. The starting checkpoint is `7ac606f` on `feat/home-dashboard-spacing`. Verified ancestry for `3416e50` and `9d1cf7e`.
+
+- [x] Measure the A04 baseline and Stage C at the three desktop widths. At 1920 × 1080 the timer center rises from y=608.9 to y=571.9 on Start. The setup panel measures 708.2 vs 691.8 CSS px. The weekly goal begins at y=501.0 vs y=525.9.
+- [x] Retain the setup footprint under the active Focus summary. Refine the standard controls, statistics rail, day immersive ring and completion toast.
+- [ ] Verify standard and immersive timer geometry, motion, Quick Focus and Exam Prep handoff, review retry, and desktop persistence.
+- [ ] Validate both comparison boards, the timer position measurements, the archive and the individual audit dispositions.

@@ -61,7 +61,7 @@ export function FeedbackToasts({ messages, dismiss }: { messages: Toast[]; dismi
   return <section className="study-feedback-stack" aria-label={`${aulenoBrand.name} notifications`}>
     {messages.map(message => {
       const kind = message.kind ?? 'info';
-      return <article key={message.id} data-feedback-id={message.id} className={`study-feedback-toast au-toast-enter is-${kind}`}
+      return <article key={message.id} data-feedback-id={message.id} data-illustration={message.illustration} className={`study-feedback-toast au-toast-enter is-${kind}`}
         onKeyDown={event => {
           if (event.key !== 'Escape') return;
           event.preventDefault();

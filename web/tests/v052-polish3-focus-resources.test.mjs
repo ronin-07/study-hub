@@ -10,7 +10,8 @@ const pdf = readFileSync(new URL('../components/pdf-workspace.tsx', import.meta.
 
 test('Focus paused and running labels differ; presets are replaced while a timer exists',()=>{
   assert.match(page,/active\.status==='paused'\?'Paused':'Focusing'/);
-  assert.match(page,/active\?<div className="focus-target-summary"/);
+  assert.match(page,/active&&<div className="focus-target-summary"/);
+  assert.match(page,/<div className="focus-setup-controls" inert=\{!!active\}>/);
   assert.doesNotMatch(page,/<Badge tone="good">Active session<\/Badge>/);
   assert.match(page,/<FocusDial session=\{active\} anchor=\{focusClock\} motion=\{focusMotion\}\/>/);
 });

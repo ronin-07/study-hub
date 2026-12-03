@@ -2070,7 +2070,6 @@ html[data-study-hub-theme="light"]{color-scheme:light}
 .exam-pagination nav button{min-width:44px;min-height:44px;justify-content:center}
 .exam-pagination nav button[aria-disabled="true"]{opacity:.45;cursor:default}
 .exam-paper-dialog>.btn.full{margin-top:10px}
-.focus-modes .focus-target-summary{flex-basis:100%}
 .exam-solution-choice{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:10px;margin:9px 0;cursor:pointer}
 .exam-solution-choice input{width:auto;flex-shrink:0;accent-color:#91bca0}.exam-solution-choice span{min-width:0;display:grid;gap:4px}.exam-solution-choice strong{overflow-wrap:anywhere}.exam-solution-choice small{color:var(--muted);font-size:.75rem}
 @container (min-width: 540px){

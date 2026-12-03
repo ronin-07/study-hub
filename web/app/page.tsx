@@ -612,6 +612,8 @@ export default function Page() {
   const timeLabel=clockReady?formatLocalClock(now*1000):'--:--';
   const active=focusPreview??data.sessions.find(s=>s.status==='running'||s.status==='paused');
   const activeFocusItem=active?.item_id?data.items.find(i=>i.id===active.item_id):undefined;
+  const activeFocusLabel=activeFocusItem?focusTaskLabel(activeFocusItem):
+    (active&&data.courses.find(c=>c.id===active.course_id)?.title)||'General focus';
   const immersive=tab==='focus'&&focusImmersive;
   useEffect(()=>{
     if(tab!=='focus')setFocusImmersive(false);
@@ -1565,24 +1567,27 @@ export default function Page() {
               </button><button ref={immersiveButton} type="button" className="btn primary small" onClick={()=>setFocusImmersive(true)}>Immersive focus</button></div>
             </div>
             <div className="focus-layout"><Card className="focus-card">
-              <div className="focus-session-heading"><div><span className="eyebrow">YOUR FOCUS SESSION</span><h2>Make time for what matters.</h2></div>
+              <div className="focus-session-heading"><div><span className="eyebrow">{practiceMode&&!active?'Exam practice · '+(practiceMode==='free'?'Stopwatch':practiceMode+' min'):'YOUR FOCUS SESSION'}</span><h2>Make time for what matters.</h2></div>
                 <span className="semantic-status" data-tone={active?.status==='paused'?'missed':'deadline'}>
                   {active?.status!=='paused'&&<span className="live-dot" aria-hidden="true"/>}
                   {active?(active.status==='paused'?'Paused':'Focusing'):'Ready'}
                 </span>
               </div>
-              {!active&&<div className="focus-settings">
-                <FormRow label="Course (optional)"><select value={focusCourse} onChange={e=>{setFocusCourse(e.target.value);setFocusItem('');setPracticeMode(null);}}><option value="">General / personal</option>{data.courses.filter(c=>!c.archived).map(c=><option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}</select></FormRow>
-                <FormRow label="Focus task (optional)"><select value={focusItem} onChange={e=>{setFocusItem(e.target.value);setPracticeMode(null);}}><option value="">No linked task</option>{focusTasksForContext(data.items,focusCourse,focusItem).map(i=><option key={i.id} value={i.id}>{focusTaskLabel(i)}</option>)}</select></FormRow>
-              </div>}
-              {active&&<div className="focus-context">
-                <strong>{activeFocusItem?focusTaskLabel(activeFocusItem):data.courses.find(c=>c.id===active.course_id)?.title||'General focus'}</strong>
-              </div>}
-              {active?<div className="focus-target-summary">{active.mode==='free'?'Stopwatch session':`${active.mode}-minute target`}</div>
-                :<div className="focus-modes">
-                  {practiceMode&&<div className="focus-target-summary">Exam practice · {practiceMode==='free'?'Stopwatch':`${practiceMode} min`}</div>}
-                  {(['25','50','90','free'] as const).map(m=><button key={m} className={preparedFocusMode===m?'current':''} aria-pressed={preparedFocusMode===m} onClick={()=>{setFocusMode(m);setPracticeMode(practiceMode?m:null);}}>{m==='free'?'Stopwatch':`${m} min`}</button>)}
+              <div className="focus-session-prelude">
+                <div className="focus-setup-controls" inert={!!active}>
+                  <div className="focus-settings">
+                    <FormRow label="Course (optional)"><select value={focusCourse} onChange={e=>{setFocusCourse(e.target.value);setFocusItem('');setPracticeMode(null);}}><option value="">General / personal</option>{data.courses.filter(c=>!c.archived).map(c=><option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}</select></FormRow>
+                    <FormRow label="Focus task (optional)"><select value={focusItem} onChange={e=>{setFocusItem(e.target.value);setPracticeMode(null);}}><option value="">No linked task</option>{focusTasksForContext(data.items,focusCourse,focusItem).map(i=><option key={i.id} value={i.id}>{focusTaskLabel(i)}</option>)}</select></FormRow>
+                  </div>
+                  <div className="focus-modes" role="group" aria-label="Focus duration">
+                    {(['25','50','90','free'] as const).map(m=><button key={m} className={preparedFocusMode===m?'current':''} aria-pressed={preparedFocusMode===m} onClick={()=>{setFocusMode(m);setPracticeMode(practiceMode?m:null);}}>{m==='free'?'Stopwatch':`${m} min`}</button>)}
+                  </div>
+                </div>
+                {(active||immersive)&&<div className="focus-active-summary">
+                  <div className="focus-context"><strong title={active?activeFocusLabel:undefined}>{active?activeFocusLabel:'Ready to focus'}</strong></div>
+                  {active&&<div className="focus-target-summary">{active.mode==='free'?'Stopwatch session':`${active.mode}-minute target`}</div>}
                 </div>}
+              </div>
               {active?<FocusDial session={active} anchor={focusClock} motion={focusMotion}/>:<FocusFace
                 label={preparedFocusMode==='free'?'Stopwatch':'Focus target'}
                 time={formatFocusDialTime(preparedFocusMode==='free'?0:Number(preparedFocusMode)*60)} detail="Ready when you are"/>}
