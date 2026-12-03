@@ -14,7 +14,9 @@ test('auth failures do not retry and explain what the user can fix',async()=>{
     let attempts=0;
     await assert.rejects(fetchSnapshotWithRetry(async()=>{attempts++;throw http(status);},async()=>{}));
     assert.equal(attempts,1);
-    assert.match(describeSnapshotFailure(http(status)).diagnostics,new RegExp(`HTTP ${status}`));
+    const issue=describeSnapshotFailure(http(status));
+    assert.equal(issue.kind,status===401?'auth':'access');
+    assert.match(issue.diagnostics,new RegExp(`HTTP ${status}`));
   }
 });
 test('persistent transient errors stop after one bounded retry',async()=>{
@@ -30,9 +32,17 @@ test('network/timeout can retry but schema parsing does not',()=>{
 test('loading errors contain safe, actionable diagnostics without sensitive server text',()=>{
   const error=Object.assign(new Error('Bearer secret-value'),{status:500,requestId:'preview-123'});
   const issue=describeSnapshotFailure(error);
-  assert.match(issue.description,/Preview API/);
+  assert.equal(issue.kind,'service');
+  assert.match(issue.description,/try again/i);
   assert.match(issue.diagnostics,/HTTP 500/);
   assert.doesNotMatch(JSON.stringify(issue),/secret-value/);
+});
+
+test('connection and invalid responses have distinct recovery contexts',()=>{
+  assert.equal(describeSnapshotFailure(new TypeError('Failed to fetch')).kind,'connection');
+  const malformed=describeSnapshotFailure(new SyntaxError('private response body'));
+  assert.equal(malformed.kind,'startup');
+  assert.doesNotMatch(JSON.stringify(malformed),/private response body/);
 });
 
 test('overlapping reads for one account and week make one request',async()=>{

@@ -2,6 +2,7 @@ import type { SnapshotChanges, SnapshotCollection } from './snapshot-cache';
 
 /** Recovery policy for the private workspace read. No user data is cached here. */
 export type SnapshotLoadProblem = {
+  kind: 'startup' | 'auth' | 'access' | 'connection' | 'service';
   title: string;
   description: string;
   diagnostics: string;
@@ -79,6 +80,7 @@ export function describeSnapshotFailure(error: unknown, desktop = false): Snapsh
   const status = responseStatus(error);
   const http = error && typeof error === 'object' ? (error as HttpFailure) : {};
   if (desktop) return {
+    kind: 'startup',
     title: 'Could not open your local Auleno workspace',
     description: 'Choose Retry loading to reconnect to your workspace.',
     diagnostics: typeof http.message === 'string' ? http.message : 'The local backend did not respond.',
@@ -88,13 +90,13 @@ export function describeSnapshotFailure(error: unknown, desktop = false): Snapsh
   const diagnostics = status !== null ? `Snapshot API: HTTP ${status}${requestId}`
     : error instanceof Error ? `Snapshot API: ${error.name === 'AbortError' ? 'Request timed out' : 'Network or response error'}`
       : 'Snapshot API: Unknown error';
-  if (status === 401) return {title: 'Your sign-in needs refreshing', description: 'The API did not accept the current Firebase session. Try signing out and signing in again.', diagnostics};
-  if (status === 403) return {title: 'This account cannot access Auleno', description: 'Check that the Preview deployment allows your signed-in Google account. Production and Preview must remain isolated.', diagnostics};
-  if (status === 404) return {title: 'Auleno API route is missing', description: 'The /api/snapshot endpoint was not found. Check the Vercel Services routing and the deployed backend service.', diagnostics};
-  if (status !== null && status >= 500) return {title: 'Auleno service is temporarily unavailable', description: 'The application could not read your workspace. Check the Preview API deployment logs and Firebase configuration; your data has not been replaced.', diagnostics};
-  if (status === 429) return {title: 'Too many requests', description: 'Auleno is temporarily rate-limited. Retry once the service is ready.', diagnostics};
-  if (status !== null) return {title: 'Auleno could not load your workspace', description: 'The API rejected the request. Please check the diagnostic status before retrying.', diagnostics};
-  if (error instanceof Error && error.name === 'AbortError') return {title: 'Auleno is taking too long to respond', description: 'The API request timed out. Retry or check whether the Preview backend is running.', diagnostics};
-  if (error instanceof TypeError) return {title: 'Could not reach the Auleno API', description: 'Check your connection and the Preview deployment. If the page loads but data does not, the backend service may be unavailable.', diagnostics};
-  return {title: 'Auleno returned an unexpected response', description: 'The app could not interpret the workspace data. Check the browser console and Preview backend logs.', diagnostics};
+  if (status === 401) return {kind:'auth', title:'Your sign-in needs refreshing', description:'Retry loading your workspace. If sign-in is still required, sign out and continue with Google again.', diagnostics};
+  if (status === 403) return {kind:'access', title:'This account cannot access Auleno', description:'You can sign out and try an account with access to this workspace.', diagnostics};
+  if (status === 404) return {kind:'service', title:'Auleno API route is missing', description:'The workspace service could not be found. Try again when the service is available.', diagnostics};
+  if (status !== null && status >= 500) return {kind:'service', title:'Auleno service is temporarily unavailable', description:'Auleno could not read your workspace. Try again in a moment.', diagnostics};
+  if (status === 429) return {kind:'service', title:'Too many requests', description:'Auleno is temporarily rate-limited. Retry once the service is ready.', diagnostics};
+  if (status !== null) return {kind:'startup', title:'Auleno could not load your workspace', description:'Try again. If the problem continues, use the technical details below for troubleshooting.', diagnostics};
+  if (error instanceof Error && error.name === 'AbortError') return {kind:'connection', title:'Auleno is taking too long to respond', description:'Check your connection, then try loading your workspace again.', diagnostics};
+  if (error instanceof TypeError) return {kind:'connection', title:'Could not reach the Auleno API', description:'Check your connection, then try loading your workspace again.', diagnostics};
+  return {kind:'startup', title:'Auleno returned an unexpected response', description:'The app could not read the workspace response. Try loading it again.', diagnostics};
 }

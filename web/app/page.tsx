@@ -29,8 +29,8 @@ import type { PdfPageMark } from '@/lib/types';
 import { ProfileName } from '@/components/profile-name';
 import { AulenoMark } from '@/components/auleno-mark';
 import { WebEntry } from '@/components/auleno-entry';
-import { NotificationIcon } from '@/components/notification-icon';
 import { AulenoIllustration, AulenoStartup, EnvironmentArtwork, WorkspaceEnvironment } from '@/components/auleno-art';
+import { RecoveryNotice, WorkspaceRecovery } from '@/components/workspace-recovery';
 import { aulenoBrand } from '@/lib/brand';
 import { upcomingExams, examCountdown } from '@/lib/exam-prep';
 import { CoursePlanner } from '@/components/course-planner';
@@ -485,8 +485,7 @@ export default function Page() {
         if (signal.aborted) return false;
         const issue=describeSnapshotFailure(e,desktopBuild);
         setSnapshotIssue(issue);
-        if (hadSnapshot) setError(`Refresh failed: ${issue.title}. Your last loaded data is still displayed.`);
-        else setError('');
+        if (!hadSnapshot) setError('');
         return false;
       } finally {
         if (!signal.aborted) {setLoading(false);setRefreshing(false);}
@@ -779,7 +778,7 @@ export default function Page() {
   // change immediately, without waiting for a six-collection refresh or blocking other UI.
   const focusRequest=async(
     preview:FocusSession|null,route:string,body?:unknown,
-    onSuccess?:(saved:FocusSession)=>void,onFailure?:(message:string)=>void
+    onSuccess?:(saved:FocusSession)=>void,onFailure?:(message:string)=>void,interruptsFocus=true
   ):Promise<boolean>=>{
     if(focusBusyRef.current)return false;
     focusBusyRef.current=true;focusRevisionRef.current++;
@@ -804,7 +803,7 @@ export default function Page() {
     }catch(e){
       if(sameUser()){
         const detail=`${e instanceof Error?e.message:'Please retry.'} Refresh if another tab changed the session.`;
-        notify({kind:'error',interruptsFocus:!onFailure,title:'Focus action failed',detail});
+        notify({kind:'error',interruptsFocus,title:'Focus action failed',detail});
         onFailure?.(detail);
       }
       return false;
@@ -950,7 +949,7 @@ export default function Page() {
     if(confirmed===0){void discardEmptyFocus(active.id);return;}
     void focusRequest(null,`/api/sessions/${active.id}/finish`,{confirmed_seconds:confirmed},
       saved=>{setFinishReview(false);setFocusClock(null);notify({kind:'success',illustration:'session-complete',title:'Focus session saved',detail:`${formatFocusDuration(saved.focus_seconds??confirmed)} recorded.`});},
-      setFocusReviewIssue);
+      setFocusReviewIssue,false);
   };
   const readDrive=useCallback(async<T,>(key:DriveRead,route:string,commit:(result:T)=>void,fail:(error:unknown)=>void,settled?:()=>void)=>{
     if((useFirebase&&!user)||driveReads.current[key])return;
@@ -1289,7 +1288,12 @@ export default function Page() {
       setVisibleCount(30);
       notify({kind:'success',icon:'file',title:'Drive scan completed',detail:`${result.count} PDFs indexed.`});
     }catch(e){
-      if(driveGeneration.current===generation)notify({kind:'error',title:'Drive scan failed',detail:e instanceof Error?e.message:'Try again.',action:{label:'Retry scan',onClick:()=>{void scanBackup();}}});
+      if(driveGeneration.current===generation){
+        const rateLimited=e instanceof ApiRequestError&&e.status===429;
+        notify({kind:rateLimited?'warning':'error',title:rateLimited?'Drive scan rate-limited':'Drive scan failed',
+          detail:rateLimited?'Wait a moment before retrying.':e instanceof Error?e.message:'Try again.',
+          action:{label:'Retry scan',onClick:()=>{void scanBackup();}}});
+      }
     }finally{
       if(driveGeneration.current===generation){scanBusyRef.current=false;setScanBusy(false);}
     }
@@ -1343,6 +1347,18 @@ export default function Page() {
   const currentWorkspaceReady=snapshotReady&&loadedUserRef.current===(user?.uid||'local');
   if (!authReady||(!currentWorkspaceReady&&(loading||!snapshotIssue))) {
     return <AulenoStartup theme={theme} status="Loading your workspace…"/>;
+  }
+  if (!currentWorkspaceReady&&snapshotIssue) {
+    const accountIssue=snapshotIssue.kind==='auth'||snapshotIssue.kind==='access';
+    const label=!online||snapshotIssue.kind==='connection'?'Connection interrupted':accountIssue?'Sign-in required':
+      snapshotIssue.kind==='service'?'Service unavailable':'Startup · Initialization';
+    return <WorkspaceRecovery theme={theme} label={label}
+      title={!online?'You’re offline.':snapshotIssue.title}
+      detail={!online?'Reconnect to the internet, then retry loading your workspace.':snapshotIssue.description}
+      scene={!online||snapshotIssue.kind==='connection'?'offline':'resource-unavailable'} diagnostics={snapshotIssue.diagnostics}>
+      <button type="button" className="btn primary" onClick={()=>void load()}><RotateCcw size={16} aria-hidden="true"/> Retry loading</button>
+      {online&&accountIssue&&useFirebase&&<button type="button" className="btn secondary" onClick={()=>void signOutUser()}>Sign out</button>}
+    </WorkspaceRecovery>;
   }
 
   return <><div inert={desktopChanging} data-immersive-focus={immersive||undefined} className={`app-shell workspace-ready ${theme==='dark'?'theme-dark':''}${sidebarResizing?' sidebar-is-resizing':''}`}>
@@ -1416,16 +1432,13 @@ export default function Page() {
         </div></header>
       {snapshotReady&&!immersive&&<WorkspaceEnvironment tab={tab} theme={theme}/>}
       <main className={'page-content'+(tab==='today'?' dashboard-page':tab==='library'?' resources-page-content':'')}>
-        {!online&&snapshotReady&&<div className="workspace-offline" role="status"><NotificationIcon name="offline"/>You’re offline. Showing the last loaded workspace.</div>}
+        {!online&&!immersive&&<RecoveryNotice icon="offline" title="You’re offline." detail="Showing the last loaded workspace. Reconnect to refresh your study data."/>}
+        {online&&snapshotIssue&&!immersive&&<RecoveryNotice icon="error" title={snapshotIssue.title}
+          detail="Your last loaded data is still displayed.">
+          <button type="button" className="text-button" disabled={refreshing} onClick={()=>void load(true)}>{refreshing?'Retrying…':'Retry loading'}</button>
+          <button type="button" className="icon-btn" aria-label="Dismiss workspace refresh message" onClick={()=>setSnapshotIssue(null)}><X size={15} aria-hidden="true"/></button>
+        </RecoveryNotice>}
         {error&&<div className="alert" role="alert"><span>{error}</span><button onClick={()=>setError('')} aria-label="Dismiss error"><X size={17}/></button></div>}
-        {!currentWorkspaceReady?<Card className="load-error" >
-          <AulenoIllustration scene={online ? "resource-unavailable" : "offline"}/>
-          <span className="eyebrow">WORKSPACE UNAVAILABLE</span>
-          <h2>{snapshotIssue?.title||'Could not load your workspace'}</h2>
-          <p className="muted">{!online ? 'Reconnect to the internet, then retry loading your workspace.' : snapshotIssue?.description || 'Try loading your workspace again.'}</p>
-          <div className="load-error-actions"><button className="btn primary" onClick={()=>void load()}><RotateCcw size={16}/> Retry loading</button>{useFirebase&&<button className="btn secondary" onClick={()=>void signOutUser()}>Sign out</button>}</div>
-          {snapshotIssue&&<details className="load-diagnostics"><summary>Technical details for troubleshooting</summary><code>{snapshotIssue.diagnostics}</code></details>}
-        </Card>:<>
           {tab==='today'&&<div className="dashboard-home">
             <div className="dashboard-intro">
               <span className="eyebrow">{dateLabel}</span>
@@ -1608,7 +1621,10 @@ export default function Page() {
                     </span>}/>
                   <p className="resources-source-folder">{sourceFolder?`Goodnotes backup · ${sourceFolder.name}`:'Choose your Goodnotes backup folder'}</p>
                   {(driveStatusState==='idle'||driveStatusState==='loading')&&<p className="muted" role="status"><LoaderCircle size={15} className="spin"/> Checking Drive connection…</p>}
-                  {driveStatusState==='error'&&<div className="workspace-service-issue" role="alert"><AulenoIllustration scene="sync-paused"/><p>Could not check the Drive connection. <button type="button" className="text-button" onClick={loadDriveStatus}>Retry</button></p></div>}
+                  {driveStatusState==='error'&&<RecoveryNotice icon="error" scene="sync-paused"
+                    title="Could not check the Drive connection." detail="Your PDF links remain in the library.">
+                    <button type="button" className="text-button" onClick={loadDriveStatus}>Retry connection</button>
+                  </RecoveryNotice>}
                   {driveStatusState==='ready'&&(drive.connected?<>
                     <div className="resources-source-actions">
                       {sourceFolder&&<span className="resources-index-count"><FileText size={15} aria-hidden="true"/> {driveIndex.length} indexed PDFs · {driveIndex.filter(f=>f.links.length>0).length} linked</span>}
@@ -1722,7 +1738,6 @@ export default function Page() {
               onFilter={setResourceCourseFilter} onOpen={openStudyResource}
               onAdd={driveStatusState==='ready'&&(drive.connected||drive.configured)?findPdfsToLink:undefined}/>
           </ResourcesView>}
-        </>}
       </main>
       {bulkReview&&tab==='library'&&<BulkResourceLinker key={bulkFiles.map(f=>f.id).join(',')} files={bulkFiles} data={data} initialCourse={linkCourse} user={user} busy={busy} run={act} onClose={()=>setBulkReview(false)} onSaved={clearBulk}/>}
       {finishReview&&active&&<FocusReviewDialog seconds={finishSeconds} maximum={reviewLimit}

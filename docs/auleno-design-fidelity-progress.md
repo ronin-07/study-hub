@@ -175,7 +175,12 @@ Starts from `d25a18c` on `feat/home-dashboard-spacing`. Preserve the approved G0
 - [x] Read the G09 brief, shared rules, reference index and integrated Stage C Support prototype. Preserve the existing G08 build for baseline evidence.
 - [x] Keep the shared startup artwork and readiness gate. Add an accessible indeterminate status and a reduced-motion-aware reveal after the workspace is ready.
 - [x] Apply neutral notifications, semantic accents, keyboard dismissal and focus-session-only interruptions. Targeted feedback and startup tests passed.
-- [ ] Verify full-workspace recovery and localized failures, real Retry and Return actions, and data retention.
+- [x] Implement the full-workspace recovery layout, sanitized web diagnostics, and localized refresh and Drive feedback. Keep loaded workspace data visible during a refresh failure.
+- [ ] Verify Web and desktop recovery, notifications and Focus continuity end to end. The first Chromium run reached the 404 and recovery checks. Continue at the real PDF Retry and notification flows.
 - [ ] Complete functional regression checks and then build the separate review archive.
 
 The splash section keeps the private snapshot readiness condition. The CSS reveal runs on the workspace that has already mounted, so the first response controls when the workspace becomes available. The native startup shell is unchanged. Installed Windows and macOS startup remain release acceptance requirements.
+
+The recovery section adds a shared screen for 404, rendering errors and an unavailable first snapshot. Loaded workspaces retain their data and show contextual feedback. Recovery actions use the existing retry, sign out, Drive refresh and local setup paths. An explicit Focus interruption flag keeps clock rollback failures visible in immersive mode. A Drive scan rate limit now uses the warning treatment.
+
+The current tree passed all 279 frontend tests, TypeScript, the production Web build and the shared desktop frontend export using isolated build settings. The evidence suite is in studyhub-desktop-tools/verify-auleno-polish-g09.mjs and verify-auleno-polish-g09-desktop.mjs. Baseline HTML and assets from d25a18c are frozen in studyhub-desktop-tools/auleno-g09-baseline. Capture the final matrix after the functional cases pass. Review artifacts, installed platform acceptance and live-service checks remain pending at this checkpoint.
