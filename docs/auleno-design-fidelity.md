@@ -629,3 +629,11 @@ The source checkpoints `c39d380` and `9c8b8ed` build on the approved A04 checkpo
 At 1920 × 1080, the standard center remains at (806.9, 605.9) CSS px, eliminating the 37 px jump. The dial remains 340 px with 70 px digits. The setup panel shrank from 708.2 to 694.2 CSS px, and the weekly goal now starts at y=527.0 against y=525.9 in Stage C. The lowest tested day ring contrast against adjacent screenshot pixels rose from 2.05:1 to 5.03:1 at that width.
 
 All 279 frontend tests and 26 isolated backend tests passed. TypeScript, the production Web build and shared desktop export passed. Chromium verified geometry and timer continuity in both themes at the three release widths. Quick Focus, Exam Prep, failed-save recovery, reviewed duration, pause and reduced motion were exercised. An isolated desktop export verified SQLite persistence through its local sidecar. The archive includes comparisons, measured landmarks and live timer center positions. Installed fullscreen and live-account acceptance remain release checks.
+
+## G10-A06 · PDF reader audit polish
+
+The source checkpoints `83bdc82`, `83fdab9` and `437c319` build on `baaa872`. Immersive Fit Page uses the available width and height. Additional PDF requests and recovery stay inside the open reader, split failures leave the other pane usable, and search actions align with the result count.
+
+At 2560 × 1440, the landscape PDF grew from 1394 × 783 to 2388 × 1343 CSS px with only the selected page visible. At 1366 × 768 it stays 1193 × 671. Both portrait sizes remain height-limited, and standard Fit Page retains its proportions. The selected page survives the Fit Width and mini-reader transitions.
+
+All 279 frontend and 41 backend tests passed, with TypeScript, the production Web build and the shared Windows/macOS export. In Chromium, ten Web and six desktop-export repetitions reached the original textbook outline's exact page. Nested and named outline destinations, PDF hyperlinks, notes and saved-page restoration also passed. The Web cache test verified conditional responses and permission denial against controlled Drive responses. The review ZIP contains the two comparison boards, landmarks, per-page dimensions, raw traces, a manual checklist and rollback instructions. Live accounts and installed Windows and macOS remain release checks.

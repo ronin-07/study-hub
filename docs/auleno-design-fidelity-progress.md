@@ -36,7 +36,9 @@
 - [x] G10-A05.3 Improve the daytime ring with matte colors and local shading. Preserve both assets, breathing, pause and reduced-motion behavior.
 - [x] G10-A05.4 Refine the non-blocking illustrated completion toast. Verify duration review, retry and single persistence.
 - Retain the small G06 history-row and immersive-position differences in the desktop record. The laptop setup panel retains live controls and guidance, and the app keeps its manual review and completion toast.
-- Retain the G07 reader desktop differences for G10. The standard frame is 1 px wider, search has a compact action group, immersive framing is 2 px narrower, and the live tabs, labeled controls, numbered thumbnails, footer and preparation context differ from Stage C. Preserve real reader actions and page destinations.
+- G07 immersive landscape scaling resolved in G10-A06. Fit Page uses the available width and height at all three release widths. The documented desktop canvas cap and split-pane failure are resolved.
+- G07 search control balance and loading/recovery integration resolved in G10-A06. Real tab names, labeled actions, numbered thumbnails, reader footer, and contextual preparation stay distinct from the static Stage C mock. The G07 standard-reader proportions remain approved.
+- Installed Windows WebView2 and macOS WKWebView outline and scaling checks and live Drive acceptance remain open. No further desktop redesign is required for the retained functional controls.
 - Retain the G08 desktop entry landmarks for final review. The reference-width hero and Login headings sit about 27 and 28 px lower and Welcome about 24 px higher, with working controls and stable status space.
 - Run the cross-page desktop layout and interaction matrix on the three release viewport sizes, including typography, keyboard access, focus and scroll behavior.
 - Consolidate prior verification and remaining release gates, including native installs/upgrades and controlled Firebase and Drive checks.
@@ -297,5 +299,11 @@ G10-A05 was approved. This group starts from `baaa872` on `feat/home-dashboard-s
 
 - [x] Freeze the Web baseline and capture both themes and three desktop sizes against Stage C. At 2560 × 1440 the same landscape slide was 1394 px wide in immersive mode and 2036 px wide in the standard reader. Selecting an unreadable split PDF also reproduced the loss of the healthy pane.
 - [x] Replace the immersive width cap with bounded insets, give the reader a localized opening and recovery surface, isolate split fallback and align search controls.
-- [ ] Recheck PDF scaling, outline destinations, reader interactions, backend and compiled targets.
-- [ ] Validate the review archive and record each G07 audit disposition.
+- [x] Recheck PDF scaling, outline destinations, reader interactions, backend and compiled targets.
+- [x] Validate the review gallery, both comparison boards, and the individual G07 audit dispositions.
+
+The source checkpoints are `83bdc82`, `83fdab9` and `437c319`. At 2560 × 1440, immersive Fit Page grows the landscape sample from 1394 × 783 to 2388 × 1343 CSS px. The 1920 × 1080 result is 1748 × 983. At 1366 × 768 the sample remains 1193 × 671. All measured Fit Page sheets stay fully visible. Standard scaling and the existing PDF.js worker and caching policy stay in place.
+
+The 279 frontend and 41 isolated backend tests passed. TypeScript, the production Web build and shared desktop frontend export passed. Chromium verified both themes and the six viewport combinations, and passed 36 shared-style comparisons. The repeated G07 test landed on page 7 in all ten final Web trials and all six desktop-export trials. The nested coordinates, embedded link, annotation persistence, exact page restoration, local PDF and controlled Drive cache behavior passed. Installed app and live-account acceptance remain pending.
+
+`Auleno-polish-G10-A06-review.zip` contains 398 decoded PNGs including the light and dark boards, the full screenshot gallery, scaling and render timing measurements, outline traces, logs, the manual checklist and rollback instructions. G10-A06 is ready for approval.
