@@ -870,6 +870,7 @@
   .resources-link-card .resources-link-fields .form-row:last-child:nth-child(odd) {grid-column:1/-1}
   .resources-view .resource-library-card.is-empty-library .section-title {margin-bottom:0}
   .resource-library-card.is-empty-library .resource-library-list-heading {margin-bottom:6px}
+  .resource-library-file-actions {display:flex; align-items:center; gap:8px}
   .resources-view .resource-library-file-actions > :is(.btn,.icon-btn) {min-height:34px}
   .resource-library-results[data-view="grid"] .resource-library-file-copy strong {
     display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden;
