@@ -31,7 +31,11 @@
 - [x] G10-A04.3 Align source labels and document actions in the grid. Preserve complete filename access, card widths and artwork.
 - [x] G10-A04.4 Tighten the empty Added PDFs heading gap. Preserve the bookshelf and the existing discovery or upload actions.
 - Retain the difference between the Stage C inline bulk design and the native application dialog. Keep the dialog's real per-file destinations, recovery and keyboard behavior. Native pickers and live Drive remain release checks.
-- Retain six measured G06 Focus differences for the final desktop audit. The setup card is 16.41 px taller and its dial starts 3.27 px lower. The weekly goal starts 24.81 px higher and is 7.91 px taller. Recent session rows are 4.39 px shorter. The immersive dial starts 2.66 px lower. Review active Focus spacing alongside the live timer controls and session review.
+- [x] G10-A05.1 Stabilize the live standard and immersive dial positions, preserving the approved reference-width dial and typography.
+- [x] G10-A05.2 Bring setup padding, selectors, presets and the weekly goal rail closer to the reference.
+- [x] G10-A05.3 Improve the daytime ring with matte colors and local shading. Preserve both assets, breathing, pause and reduced-motion behavior.
+- [x] G10-A05.4 Refine the non-blocking illustrated completion toast. Verify duration review, retry and single persistence.
+- Retain the small G06 history-row and immersive-position differences in the desktop record. The laptop setup panel retains live controls and guidance, and the app keeps its manual review and completion toast.
 - Retain the G07 reader desktop differences for G10. The standard frame is 1 px wider, search has a compact action group, immersive framing is 2 px narrower, and the live tabs, labeled controls, numbered thumbnails, footer and preparation context differ from Stage C. Preserve real reader actions and page destinations.
 - Retain the G08 desktop entry landmarks for final review. The reference-width hero and Login headings sit about 27 and 28 px lower and Welcome about 24 px higher, with working controls and stable status space.
 - Run the cross-page desktop layout and interaction matrix on the three release viewport sizes, including typography, keyboard access, focus and scroll behavior.
@@ -278,5 +282,11 @@ G10-A04 was approved. The starting checkpoint is `7ac606f` on `feat/home-dashboa
 
 - [x] Measure the A04 baseline and Stage C at the three desktop widths. At 1920 × 1080 the timer center rises from y=608.9 to y=571.9 on Start. The setup panel measures 708.2 vs 691.8 CSS px. The weekly goal begins at y=501.0 vs y=525.9.
 - [x] Retain the setup footprint under the active Focus summary. Refine the standard controls, statistics rail, day immersive ring and completion toast.
-- [ ] Verify standard and immersive timer geometry, motion, Quick Focus and Exam Prep handoff, review retry, and desktop persistence.
-- [ ] Validate both comparison boards, the timer position measurements, the archive and the individual audit dispositions.
+- [x] Verify standard and immersive timer geometry, motion, Quick Focus and Exam Prep handoff, review retry, and desktop persistence.
+- [x] Validate both comparison boards, the timer position measurements, the archive and the individual audit dispositions.
+
+The source checkpoints are `c39d380` and `9c8b8ed`. The timer center is stable in all six desktop configurations, including after returning from immersive. At 1920 × 1080 it stays at (806.9, 605.9) CSS px with a 340 px dial and 70 px digits. The setup panel measures 694.2 CSS px against 691.8 in Stage C. The weekly goal starts at y=527.0 against y=525.9. Sampled daytime ring contrast improved in all three desktop sizes.
+
+All 279 frontend tests and 26 isolated backend tests passed. TypeScript, the production Web build and shared desktop frontend export passed. Chromium verified timed and stopwatch workflows, the 6500 ms and 1.025 breathing keyframes, paused and reduced-motion behavior, Quick Focus and Exam Prep handoffs, live theme and page continuity, duration review, failed-save recovery, and a single counted completion. The desktop export saved one reviewed second through its real local backend with a simulated fullscreen bridge. Installed Windows and macOS and live-account acceptance remain release checks.
+
+`Auleno-polish-G10-A05-review.zip` contains 246 Web and Stage C screenshots, two desktop export captures, 13 motion frames, two comparison boards, an offline gallery, measured landmarks, live timer coordinates, the manual checklist and rollback instructions. Screenshot decoding, gallery links and ZIP CRC validated. G10-A05 is ready for approval.
