@@ -197,11 +197,11 @@
   padding-inline:max(var(--entry-gutter),calc((100% - var(--entry-width)) / 2));
   background:var(--bg); border-bottom:1px solid var(--line);
 }
-.public-entry-nav nav,.public-entry-nav>div,.public-entry-footer {display:flex; align-items:center; gap:clamp(8px,2vw,24px)}
+.public-entry-nav nav,.public-entry-nav>div,.public-entry-footer nav {display:flex; align-items:center; gap:clamp(8px,2vw,24px)}
 .public-entry-nav a,.public-entry-footer a {color:var(--muted); text-decoration:none; font-size:13px; font-weight:550}
 .public-entry-nav a:hover,.public-entry-footer a:hover {color:var(--text)}
 .public-entry-nav .entry-home-link {flex:none}
-.app-shell :is(.public-entry-nav,.auth-top) .premium-entry-brand {position:static; display:flex; font-size:25px; letter-spacing:-.05em}
+.app-shell :is(.public-entry-nav,.public-entry-footer,.auth-top) .premium-entry-brand {position:static; display:flex; font-size:25px; letter-spacing:-.05em}
 .entry-theme {width:36px; min-width:36px; height:36px; background:var(--paper); color:var(--text); border-color:var(--line)}
 .public-entry-hero {position:relative; isolation:isolate; overflow:hidden}
 .public-entry-inner {
@@ -218,6 +218,8 @@
 .public-entry-copy p {color:var(--muted); max-width:510px; font-size:18px; line-height:1.65; margin:0}
 .public-entry-actions {display:flex; gap:12px; flex-wrap:wrap; margin-top:30px}
 .public-entry-actions .btn {min-height:48px; padding-inline:20px; font-size:14px; text-decoration:none}
+.public-entry-availability {display:flex; align-items:center; gap:8px; margin-top:26px; color:var(--muted); font-size:12px; line-height:1.6}
+.public-entry-availability svg {flex:none; color:var(--teal)}
 .public-entry-features {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; padding-block:0 32px}
 .public-entry :is(.public-entry-features,.public-feature-stack) article {
   display:flex; align-items:center; gap:14px; background:var(--paper);
@@ -231,6 +233,9 @@
 .public-entry :is(.public-entry-features,.public-feature-stack) p {margin:0; color:var(--muted); font-size:13px; line-height:1.5}
 .public-entry-section {padding-top:80px; scroll-margin-top:var(--au-public-nav-height)}
 .public-entry-section h2 {font-size:clamp(30px,3vw,46px); line-height:1.13; margin:0 0 26px}
+.entry-section-heading {margin-block-end:26px}
+.entry-section-heading h2 {margin-block-end:12px}
+.entry-section-lead {margin:0; color:var(--muted); max-width:65ch; font-size:16px; line-height:1.6}
 .public-feature-layout {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px}
 .public-feature-layout>img {display:block; width:100%; height:100%; max-height:420px; object-fit:cover; border-radius:var(--au-panel-radius)}
 .public-feature-stack {display:grid; gap:10px}
@@ -244,8 +249,14 @@
 .public-platform-list li>svg {flex:none; color:var(--teal)}
 .public-platform-list li>div {flex:1; min-width:0}
 .public-platform-list small {display:block; color:var(--muted); font-size:12px; margin-top:3px}
-.public-entry-footer {min-height:95px; margin-top:72px; border-top:1px solid var(--line); font-size:13px}
-.public-entry-footer span {margin-inline-end:auto; font:650 20px var(--au-font-heading)}
+.public-entry-footer {
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:14px 20px; min-height:95px;
+  margin-top:72px; border-top:1px solid var(--line); padding-block:16px;
+}
+.app-shell .public-entry-footer .premium-entry-brand {font-size:20px; color:var(--text)}
+.public-entry-footer .entry-home-link {justify-self:start}
+.public-entry-footer p {margin:0; color:var(--muted); font-size:12px}
+.public-entry-footer nav {justify-self:end}
 .app-shell.auth-frame {display:grid; grid-template-columns:minmax(0,55fr) minmax(0,45fr); min-height:100svh}
 .auth-scene {position:sticky; top:0; isolation:isolate; height:100svh; background:var(--soft)}
 .auth-scene-picture,.auth-scene-picture img,.auth-scene-picture::after {position:absolute; inset:0; width:100%; height:100%}
@@ -258,7 +269,8 @@
 .auth-top {display:flex; justify-content:space-between; align-items:center}
 .auth-content {
   align-self:center; width:min(100%,530px); justify-self:center; display:grid; justify-items:start;
-  padding-block:44px; animation:au-enter var(--au-transition) ease-out both;
+  --auth-content-padding:clamp(24px,4.1svh,44px);
+  padding-block:var(--auth-content-padding); animation:au-enter var(--au-transition) ease-out both;
 }
 .auth-content .eyebrow {margin:0}
 .auth-content h1 {font-size:clamp(36px,4vw,62px); line-height:1.07; margin:17px 0 18px}
@@ -270,7 +282,8 @@
 }
 .auth-google svg:first-child {width:23px; height:23px; flex:none}
 .auth-google svg:last-child {margin-inline-start:auto; color:#53675a}
-.auth-feedback {min-height:62px; width:100%; padding-top:14px}
+.auth-feedback {block-size:62px; width:100%; min-width:0; padding-top:14px; overflow:auto; overflow-wrap:anywhere}
+.auth-feedback:focus-visible {outline:2px solid var(--control-focus); outline-offset:3px}
 .auth-feedback p {color:var(--muted); font-size:13px; margin:0}
 .auth-feedback .alert {color:var(--au-error); padding:0; background:none; border:0}
 .auth-choices {display:grid; gap:12px; width:100%; margin-top:30px}
@@ -285,6 +298,11 @@
   background:linear-gradient(115deg,var(--au-feature-start),var(--au-feature-end)); color:var(--au-feature-text);
 }
 .app-shell.auth-frame .auth-choice-card.auleno-feature:hover:not(:disabled) {border-color:var(--au-focus)}
+@media(min-width:761px) {
+  .public-entry-copy {padding-block-end:10px}
+  .auth-frame[data-entry-screen="login"] .auth-content {padding-block-end:calc(var(--auth-content-padding) + clamp(0px,50svh - 324px,56px))}
+  .auth-frame[data-entry-screen="welcome"] .auth-content {padding-block-start:calc(var(--auth-content-padding) + clamp(0px,50svh - 324px,49px))}
+}
 @media(min-width:1900px) {
   .app-shell.public-entry {--entry-width:1740px}
   .public-entry-inner {min-height:790px}
@@ -307,7 +325,8 @@
   .public-entry-section {padding-top:56px}
   .public-entry-platforms {padding:20px; gap:20px}
   .public-platform-list li {flex-wrap:wrap; gap:8px}
-  .public-entry-footer {min-height:76px; margin-top:48px}
+  .public-entry-footer {grid-template-columns:1fr auto; min-height:76px; margin-top:48px}
+  .public-entry-footer p {grid-row:2; grid-column:1 / -1}
   .app-shell.auth-frame {grid-template-columns:1fr; grid-template-rows:auto 1fr}
   .auth-pane {grid-row:1; min-height:0; padding:20px}
   .auth-scene {position:relative; grid-row:2; height:clamp(220px,39svh,335px)}

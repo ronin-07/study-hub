@@ -21,7 +21,7 @@ export function DesktopWelcome({ theme, onToggleTheme, onSetup, onSample }: {
     finally { setPending(null); }
   };
 
-  return <AuthFrame theme={theme} onToggleTheme={onToggleTheme}>
+  return <AuthFrame theme={theme} screen="welcome" onToggleTheme={onToggleTheme}>
     <span className="eyebrow">Welcome to Auleno</span>
     <h1>Make room<br className="entry-heading-break"/> for knowledge.</h1>
     <p className="auth-lead">Choose how to begin. Your desktop workspace is available offline.</p>
@@ -41,7 +41,7 @@ export function DesktopWelcome({ theme, onToggleTheme, onSetup, onSample }: {
         <ArrowRight size={16} aria-hidden="true"/>
       </button>}
     </div>
-    <div className="auth-feedback">
+    <div className="auth-feedback" tabIndex={error?0:undefined} role={error?'region':undefined} aria-label={error?'Workspace setup feedback':undefined}>
       {pending&&<p role="status">{pending==='personal'?'Creating your workspace…':'Opening the sample workspace…'}</p>}
       {error&&<p role="alert" className="alert">{error}</p>}
     </div>

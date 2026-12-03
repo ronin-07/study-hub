@@ -307,3 +307,12 @@ The source checkpoints are `83bdc82`, `83fdab9` and `437c319`. At 2560 × 1440, 
 The 279 frontend and 41 isolated backend tests passed. TypeScript, the production Web build and shared desktop frontend export passed. Chromium verified both themes and the six viewport combinations, and passed 36 shared-style comparisons. The repeated G07 test landed on page 7 in all ten final Web trials and all six desktop-export trials. The nested coordinates, embedded link, annotation persistence, exact page restoration, local PDF and controlled Drive cache behavior passed. Installed app and live-account acceptance remain pending.
 
 `Auleno-polish-G10-A06-review.zip` contains 398 decoded PNGs including the light and dark boards, the full screenshot gallery, scaling and render timing measurements, outline traces, logs, the manual checklist and rollback instructions. G10-A06 is ready for approval.
+
+## G10-A07 · Landing, Login and Desktop Welcome audit polish
+
+G10-A06 is approved. The starting checkpoint is `57f1697` on `feat/home-dashboard-spacing`. Verified ancestry for `83bdc82`, `83fdab9` and `437c319`.
+
+- [x] Pin the Web and desktop exports and remeasure the approved Stage C entry prototype. At 1920 × 1080 the headings were 27.3 px below, 28.3 px below and 24.4 px above their respective targets. Existing headings already use approved Manrope weight 650.
+- [x] Refine the public hero, informative section ledes and branded footer. Align Login and Desktop Welcome independently while keeping the artwork, controls and status geometry stable.
+- [ ] Verify desktop onboarding, Google sign-in recovery, short-height layouts, unchanged workspace styling and existing preview assets.
+- [ ] Validate the before, after and approved-reference review archive and record the G08 audit dispositions.

@@ -19,10 +19,10 @@ function EntryTheme({ theme, onToggle }: { theme: Theme; onToggle: () => void })
   </button>;
 }
 
-export function AuthFrame({ theme, onToggleTheme, children }: {
-  theme: Theme; onToggleTheme?: () => void; children: ReactNode;
+export function AuthFrame({ theme, screen, onToggleTheme, children }: {
+  theme: Theme; screen: 'login' | 'welcome'; onToggleTheme?: () => void; children: ReactNode;
 }) {
-  return <main className={'app-shell auth-frame theme-'+theme}>
+  return <main className={'app-shell auth-frame theme-'+theme} data-entry-screen={screen}>
     <div className="auth-scene">
       <EnvironmentArtwork scene="auth" theme={theme} compact className="auth-scene-picture" priority/>
       <div className="auth-scene-caption" aria-hidden="true">
@@ -96,7 +96,7 @@ export function WebEntry({ theme, onToggleTheme, onSignIn }: {
     finally { setPending(false); }
   }
 
-  if(login)return <AuthFrame theme={theme} onToggleTheme={onToggleTheme}>
+  if(login)return <AuthFrame theme={theme} screen="login" onToggleTheme={onToggleTheme}>
     <button type="button" className="text-button auth-back" disabled={pending} onClick={()=>changePage(false)}>
       <ArrowLeft size={15} aria-hidden="true"/> Back to Auleno
     </button>
@@ -130,6 +130,10 @@ export function WebEntry({ theme, onToggleTheme, onSignIn }: {
             <button type="button" className="btn primary" onClick={()=>changePage(true)}>Get started <ArrowRight size={16} aria-hidden="true"/></button>
             <a className="btn secondary" href="#preview">Explore the workspace</a>
           </div>
+          <div className="public-entry-availability">
+            <Laptop size={17} aria-hidden="true"/>
+            <span>Web access · Private preview for Windows and macOS</span>
+          </div>
         </div>
         <figure className="public-product-preview">
           <div className="public-preview-label"><span>Home dashboard</span><span>Workspace preview</span></div>
@@ -144,7 +148,10 @@ export function WebEntry({ theme, onToggleTheme, onSignIn }: {
       </article>)}
     </section>
     <section id="features" className="public-entry-section entry-wrap">
-      <h2>Make room for knowledge.</h2>
+      <header className="entry-section-heading">
+        <h2>Make room for knowledge.</h2>
+        <p className="entry-section-lead">Organize your courses, connect materials to study activities, and plan around deadlines.</p>
+      </header>
       <div className="public-feature-layout">
         <img src="/brand/final/feature-books.webp" alt="" loading="lazy" decoding="async"/>
         <div className="public-feature-stack">
@@ -156,7 +163,10 @@ export function WebEntry({ theme, onToggleTheme, onSignIn }: {
       </div>
     </section>
     <section id="preview" className="public-entry-section entry-wrap">
-      <h2>One workspace, many ways to learn.</h2>
+      <header className="entry-section-heading">
+        <h2>One workspace, many ways to learn.</h2>
+        <p className="entry-section-lead">Switch between six views of the same workspace.</p>
+      </header>
       <div className="product-preview-pages" role="group" aria-label="Preview workspace pages">
         {previewPages.map(page=><button key={page} type="button" className="btn secondary small" aria-pressed={page===previewPage}
           onClick={()=>setPreviewPage(page)}>{page}</button>)}
@@ -180,6 +190,10 @@ export function WebEntry({ theme, onToggleTheme, onSignIn }: {
         <img src="/brand/final/platform-desk.webp" alt="" loading="lazy" decoding="async"/>
       </div>
     </section>
-    <footer className="public-entry-footer entry-wrap"><span>{aulenoBrand.name}</span><a href="#features">Features</a><a href="#platforms">Platforms</a></footer>
+    <footer className="public-entry-footer entry-wrap">
+      <a className="entry-home-link" href="#auleno"><EntryBrand/></a>
+      <p>{aulenoBrand.secondaryTagline}</p>
+      <nav aria-label="Footer"><a href="#features">Features</a><a href="#platforms">Platforms</a></nav>
+    </footer>
   </main>;
 }
