@@ -2210,10 +2210,6 @@ html[data-study-hub-theme="light"]{color-scheme:light}
 .planner-empty-main .illustrated-empty{text-align:start;max-width:520px;margin-inline:auto}
 .desktop-welcome-card .auleno-illustration{width:108px;margin-inline-start:-10px}
 .load-error > .auleno-illustration{width:85px;margin:0 0 12px -6px}
-.workspace-offline{
-  width:fit-content;margin-bottom:12px;padding:7px 12px;border:1px solid var(--line);
-  border-radius:9px;background:var(--soft);color:var(--text);font-size:.78rem;
-}
 .workspace-loading{max-width:760px;margin-block:24px;color:var(--muted);font-size:.85rem}
 .workspace-placeholders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .workspace-placeholders span{height:78px;border:1px solid var(--line);border-radius:13px;background:var(--soft)}

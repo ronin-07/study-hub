@@ -1432,8 +1432,8 @@ export default function Page() {
         </div></header>
       {snapshotReady&&!immersive&&<WorkspaceEnvironment tab={tab} theme={theme}/>}
       <main className={'page-content'+(tab==='today'?' dashboard-page':tab==='library'?' resources-page-content':'')}>
-        {!online&&!immersive&&<RecoveryNotice icon="offline" title="You’re offline." detail="Showing the last loaded workspace. Reconnect to refresh your study data."/>}
-        {online&&snapshotIssue&&!immersive&&<RecoveryNotice icon="error" title={snapshotIssue.title}
+        {!online&&!immersive&&<RecoveryNotice icon="offline" scene="offline" title="You’re offline." detail="Showing the last loaded workspace. Reconnect to refresh your study data."/>}
+        {online&&snapshotIssue&&!immersive&&<RecoveryNotice icon="error" scene="resource-unavailable" title={snapshotIssue.title}
           detail="Your last loaded data is still displayed.">
           <button type="button" className="text-button" disabled={refreshing} onClick={()=>void load(true)}>{refreshing?'Retrying…':'Retry loading'}</button>
           <button type="button" className="icon-btn" aria-label="Dismiss workspace refresh message" onClick={()=>setSnapshotIssue(null)}><X size={15} aria-hidden="true"/></button>

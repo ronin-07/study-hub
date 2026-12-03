@@ -187,7 +187,6 @@
 .app-shell[data-immersive-focus] .focus-card .au-focus-time {color:var(--text)}
 .app-shell[data-immersive-focus] .focus-card .focus-target-summary {display:none}
 .app-shell[data-immersive-focus] .focus-start {min-width:155px; width:auto; margin-inline:auto}
-.app-shell[data-immersive-focus] .workspace-offline {position:fixed; z-index:16; bottom:10px; left:12px; padding:6px; background:var(--paper)}
 
 /* Public entry and desktop onboarding use the shared Auleno surfaces. */
 .app-shell.public-entry {display:block; min-height:100svh; --entry-width:1480px; --entry-gutter:56px}
@@ -344,8 +343,8 @@ html:not([data-study-hub-theme="light"]) .auleno-startup.au-scene::after {
   background:radial-gradient(ellipse at 75% 45%,color-mix(in srgb,var(--au-accent) 9%,transparent),transparent 60%),var(--bg);
 }
 .workspace-recovery-brand {
-  position:absolute; inset:24px auto auto clamp(20px,4vw,72px);
-  display:flex; align-items:center; gap:10px; font:750 1.12rem var(--au-font-heading);
+  position:absolute; inset:28px auto auto clamp(20px,3vw,36px);
+  display:flex; align-items:center; gap:10px; font:700 1.4375rem var(--au-font-heading);
 }
 .auleno-recovery-layout {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:center;
@@ -354,11 +353,11 @@ html:not([data-study-hub-theme="light"]) .auleno-startup.au-scene::after {
 .auleno-recovery-layout > .auleno-illustration {display:grid; place-items:center; width:100%}
 .auleno-recovery-layout > .auleno-illustration img {max-width:440px; max-height:350px}
 .workspace-recovery-copy {min-width:0}
-.workspace-recovery-copy h1 {font-size:clamp(2rem,4vw,3.8rem); margin:0 0 14px; line-height:1.13}
+.workspace-recovery-copy h1 {font-size:clamp(1.8125rem,3vw,2.9375rem); margin:0 0 14px; line-height:1.13; letter-spacing:-.034em}
 .workspace-recovery-copy h1:focus-visible {outline:none!important}
-.workspace-recovery-copy p {color:var(--muted); font-size:clamp(.9rem,1.3vw,1.03rem); margin:0; max-width:42ch}
+.workspace-recovery-copy p {color:var(--muted); font-size:.9375rem; line-height:1.65; margin:0; max-width:420px}
 .workspace-recovery-actions {display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:24px}
-.workspace-recovery-actions .btn {text-decoration:none}
+.workspace-recovery-actions .btn {min-height:42px; text-decoration:none}
 .workspace-recovery-copy .load-diagnostics {margin-top:18px; padding-top:12px}
 .workspace-service-issue {
   display:flex; align-items:center; gap:12px; min-width:0;
