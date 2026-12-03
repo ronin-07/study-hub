@@ -108,7 +108,6 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
     const target = modePage.current;
     const viewer = runtime.current?.viewer;
     if (target === null || !viewer?.pagesCount) return;
-    modePage.current = null;
     if (viewer.currentScaleValue === 'page-fit') anchorFitPage(viewer, target);
     else viewer.currentPageNumber = target;
     setPage(target);
@@ -130,7 +129,10 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
       layoutZoom(viewer, zoom);
       viewer.currentPageNumber = target;
     }
-    const settle = window.setTimeout(restoreModePage, 380);
+    const settle = window.setTimeout(() => {
+      restoreModePage();
+      modePage.current = null;
+    }, 380);
     return () => window.clearTimeout(settle);
   }, [compact, restoreModePage, anchorFitPage]);
 
@@ -162,6 +164,7 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
     });
     resize.observe(scrolling, { box: 'border-box' });
     const releaseAnchor = () => {
+      modePage.current = null;
       fitAnchor.current = null;
       pendingViewportJump.current = null;
     };
@@ -388,8 +391,10 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
     const currentPage = fitAnchor.current ?? viewer.currentPageNumber;
     if (zoom === 'page-fit') anchorFitPage(viewer, currentPage);
     else {
-      if (viewer.currentScaleValue === 'page-fit') pendingViewportJump.current = { pageNumber: currentPage };
+      const leavingFit = viewer.currentScaleValue === 'page-fit';
+      if (leavingFit) pendingViewportJump.current = { pageNumber: currentPage };
       layoutZoom(viewer, zoom);
+      if (leavingFit) viewer.currentPageNumber = currentPage;
     }
     setScale(zoom);
     onZoomRef.current(zoom);
@@ -406,6 +411,7 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
     const command = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
     if (event.target === container.current && !command && ['arrowup', 'arrowdown', 'pageup', 'pagedown', 'home', 'end', ' '].includes(key)) {
+      modePage.current = null;
       fitAnchor.current = null;
       pendingViewportJump.current = null;
     }
