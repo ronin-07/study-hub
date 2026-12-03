@@ -429,6 +429,61 @@
   .planner-study-context-note .btn {min-height:44px}
   .planner-study-secondary-panel :is(.planner-study-row-actions .icon-btn,.planner-course-task-actions .icon-btn) {width:44px}
 }
+
+@media(min-width:1120px) {
+  .app-shell .environment-study {
+    height:clamp(285px,35vh,440px);
+  }
+  .app-shell .environment-study img {object-position:center 44%}
+  .app-shell .environment-study::after {
+    background:
+      linear-gradient(to bottom,transparent 18%,color-mix(in srgb,var(--bg) 26%,transparent) 46%,
+        color-mix(in srgb,var(--bg) 80%,transparent) 79%,var(--bg) 98%),
+      linear-gradient(90deg,#102019df,#13231b87 43%,#13231b19 83%,transparent);
+  }
+  .app-shell .planner-study-shell .planner-no-courses {
+    min-height:clamp(260px,28vh,330px); padding:22px clamp(16px,2vw,32px);
+  }
+
+  .planner-study-resource-panel .planner-study-panel-description:has(+ .planner-study-filterbar) {margin-bottom:8px}
+  .planner-study-resource-panel .planner-study-filterbar {
+    display:grid; grid-template-columns:minmax(180px,380px) max-content minmax(max-content,1fr);
+    gap:10px 14px; align-items:center; margin-block:0 10px;
+  }
+  .planner-study-resource-panel .planner-study-filterbar .form-row {flex-direction:row; align-items:center; gap:7px; white-space:nowrap}
+  .planner-study-resource-panel .planner-study-filterbar select {width:auto; min-width:126px}
+  .planner-study-resource-panel .planner-study-result-count {justify-self:end}
+  .planner-study-resource-panel .planner-file-row {
+    grid-template-columns:36px minmax(0,1fr) clamp(110px,9vw,145px) 57px max-content;
+    align-items:center; gap:clamp(8px,.65vw,12px); padding-block:8px;
+  }
+  .planner-study-resource-panel .planner-study-file-type {justify-self:start}
+  .planner-study-resource-panel .planner-study-row-actions {gap:6px; flex-wrap:nowrap}
+  .planner-study-resource-panel .planner-study-row-actions :is(.btn,.icon-btn) {min-height:36px}
+  .planner-study-resource-panel .planner-study-row-actions .icon-btn {width:36px; height:36px}
+
+  .app-shell .planner-learning-checklist .planner-classic-heading-actions .btn {min-height:34px}
+  .app-shell .planner-learning-checklist .planner-weekly-progress .progress-track {width:100%; margin-top:4px}
+  .planner-learning-checklist .planner-activity-document-row {gap:6px; margin-top:6px}
+  .app-shell .planner-learning-checklist .planner-activity-document {min-height:32px}
+  .planner-learning-checklist .planner-activity-document-row .icon-btn {min-width:32px; height:32px}
+
+  .app-shell .planner-study-shell :is(.planner-learning-checklist,.planner-exam-card) .illustrated-empty.is-compact.is-centered {
+    min-height:0; gap:6px; padding:10px 12px;
+  }
+  .app-shell .planner-study-shell :is(.planner-learning-checklist,.planner-exam-card) .illustrated-empty.is-compact.is-centered .auleno-illustration {width:86px}
+  .app-shell .planner-study-shell :is(.planner-learning-checklist,.planner-exam-card) .illustrated-empty.is-compact .illustrated-empty-actions {margin-top:8px}
+  .app-shell .planner-exam-hero .exam-progress-panel {
+    grid-template-rows:auto auto 5px auto; align-content:start;
+    padding:9px 12px; column-gap:0;
+  }
+  .app-shell .planner-exam-hero .exam-progress-panel > span {color:var(--text); font-weight:700; letter-spacing:0}
+  .app-shell .planner-exam-hero .exam-progress-panel > strong {
+    color:var(--text); font-size:clamp(23px,1.45vw,27px); line-height:1.04;
+  }
+  .app-shell .planner-exam-hero .exam-progress-panel > small {color:var(--muted)}
+}
+
 .app-shell :is(.planner-activity-pill,.planner-v05-context-status).past-plan {color:var(--missed-ink); background:var(--missed-fill)}
 .app-shell :is(.planner-activity-pill,.planner-v05-context-status).overdue {color:var(--overdue-ink); background:var(--overdue-fill)}
 .app-shell :is(.planner-activity-pill,.planner-v05-context-status).planned {color:var(--planned-ink); background:var(--planned-fill)}

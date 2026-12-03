@@ -515,7 +515,7 @@ export function CoursePlanner({ data, progressItems, user, busy, pendingItems, c
       </aside>}
       <div className="planner-workspace">
         {!semester ? <div className="planner-empty-main"><IllustratedEmptyState scene="welcome" title="Your academic journey starts here." detail="Create a semester to organize courses and study materials." actionLabel="Add semester" onAction={()=>editSemester()}/></div>
-        : !selected ? showArchived?<div className="planner-empty-main"><BookOpen size={34}/><h2>No archived courses</h2><p>Courses you archive will appear here.</p></div>:<div className="planner-empty-main"><IllustratedEmptyState scene="empty-courses" title="Add your semester courses" detail="Add a course to organize your weekly studies and resources." actionLabel="Add course" onAction={()=>openCourseForm()}/></div>
+        : !selected ? showArchived?<div className="planner-empty-main"><BookOpen size={34}/><h2>No archived courses</h2><p>Courses you archive will appear here.</p></div>:<div className="planner-empty-main planner-no-courses"><IllustratedEmptyState scene="empty-courses" title="Add your semester courses" detail="Add a course to organize your weekly studies and resources." actionLabel="Add course" onAction={()=>openCourseForm()}/></div>
         : <>
           <div className="planner-course-header planner-study-course-header">
             <div><span className="eyebrow">{selected.code} · COURSE WORKSPACE</span><h2>{selected.title}</h2><p>{semester.name} · {selected.week_count} teaching weeks{selected.exam_date?` · Exam ${formatDate(selected.exam_date)}`:''}</p>{selected.goals&&<p className="planner-goal">{selected.goals}</p>}</div>

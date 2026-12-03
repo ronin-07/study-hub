@@ -46,7 +46,7 @@ export function StudyResourcePanel({ resources, week, sourceLabel, removeDisable
   };
 
   return <>
-    <Card className="planner-study-secondary-panel">
+    <Card className="planner-study-secondary-panel planner-study-resource-panel">
       <SectionTitle title={week === undefined ? 'Course Library' : `Week ${week} resources`} icon={PanelIcon}
         aside={onLink && resources.length > 0 && <button type="button" className="btn primary small" onClick={onLink}><Plus size={14}/>{linkLabel}</button>}/>
       <p className="planner-study-panel-description">{week === undefined

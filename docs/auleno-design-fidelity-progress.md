@@ -209,4 +209,14 @@ Source checkpoint abe3d1e preserves the original 54 px toolbar, approved sidebar
 
 All 279 frontend tests passed. TypeScript, the production Web build and shared desktop frontend export passed. Chromium verified all requested Home states, keyboard completion, shared activity counts and Quick Focus continuity at the three desktop widths in both themes. Computed landmarks matched on all 30 Study, Tasks, Calendar, Focus and Resources comparisons.
 
-The separate Auleno-polish-G10-A01-review.zip contains 138 screenshots, light and dark boards, a gallery, measurements, logs, the changed-files list, a manual checklist and rollback instructions. Installed Windows and macOS visuals remain a release acceptance check. Await approval for G10-A01. G10-A02, other individual audit items and M01 remain pending.
+The separate Auleno-polish-G10-A01-review.zip contains 138 screenshots, light and dark boards, a gallery, measurements, logs, the changed-files list, a manual checklist and rollback instructions. Installed Windows and macOS visuals remain a release acceptance check. G10-A01 is design-approved. Continue with the individually authorized G10-A02.
+
+## G10-A02 · Study and Exam Prep audit polish
+
+Starts from the approved A01 source checkpoint abe3d1e and its documentation commit 56709d2 on feat/home-dashboard-spacing. G01–G09 and the Home spacing remain in ancestry.
+
+- [x] Review G02 and G03 findings, read current Study markup, and freeze the approved Web build.
+- [x] Refine the Study backdrop, no-course panel, resource filters and document actions.
+- [x] Tighten the weekly and revision empty states and the Exam Prep metric internals. Preserve the paper-library artwork, banner geometry rules and all actions.
+- [ ] Verify and capture all five tabs, empty states and functional flows in both themes at three desktop widths.
+- [ ] Check the principal workspace pages, validate the archive and record each resolved audit finding.
