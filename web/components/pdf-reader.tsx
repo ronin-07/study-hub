@@ -120,7 +120,8 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
     compactRef.current = compact;
     const viewer = runtime.current?.viewer;
     if (!viewer?.pagesCount) return;
-    const target = modePage.current ?? viewer.currentPageNumber;
+    // Fit Page keeps its selected sheet through reflow while PDF.js recalculates the visible page.
+    const target = modePage.current ?? fitAnchor.current ?? viewer.currentPageNumber;
     modePage.current = target;
     // Fit the mini-reader without overwriting the document's saved full-size zoom.
     const zoom = compact ? defaultPdfZoom : fullZoom.current;
@@ -384,7 +385,7 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
   function chooseZoom(zoom: string) {
     const viewer = runtime.current?.viewer;
     if (!viewer?.pagesCount) return;
-    const currentPage = viewer.currentPageNumber;
+    const currentPage = fitAnchor.current ?? viewer.currentPageNumber;
     if (zoom === 'page-fit') anchorFitPage(viewer, currentPage);
     else {
       if (viewer.currentScaleValue === 'page-fit') pendingViewportJump.current = { pageNumber: currentPage };
