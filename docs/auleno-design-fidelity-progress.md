@@ -21,7 +21,11 @@
 - [x] G10-A02.4 Align Overview checklist buttons, progress track and attachment controls. Tighten the centered weekly and revision empty panels.
 - [x] G10-A02.5 Refine Exam Prep summary-card internals. Verify separate progress, paper actions, filters, pagination and practice.
 - Keep Exam Prep banner crowding, exam aids expansion, and cross-tab banner height and navigation stability in G10-U. The full runtime toolbar and resource actions explain remaining differences from Stage C.
-- Recheck G04's Tasks first-row offset and Calendar grid offset and agenda row height while retaining the real scope filter, task metadata and keyboard actions.
+- [x] G10-A03.1 Tighten the Tasks toolbar-to-first-row spacing and reuse the A01 overview-card surface. Preserve existing type sizes and semantic statuses.
+- [x] G10-A03.2 Distinguish filtered results from the selected tab’s total. Align icons and controls for unscheduled activities while retaining real filters and actions.
+- [x] G10-A03.3 Tighten wide Calendar grid spacing and preserve the laptop grid position. Keep current and selected dates distinct.
+- [x] G10-A03.4 Simplify the selected-day surface, compact deadline rows and align metadata and actions. Verify the drawer, keyboard interactions, independent planned and due dates, and cross-page updates.
+- Retain the laptop Calendar agenda’s remaining height where date metadata wraps. The app preserves its completion, Focus, details and scheduling controls. Combined filters and mixed-date fixtures have no exact Stage C equivalent.
 - Recheck G05's selected linking form and empty Added PDFs panel height while retaining the real match metadata and destination choices.
 - Retain six measured G06 Focus differences for the final desktop audit. The setup card is 16.41 px taller and its dial starts 3.27 px lower. The weekly goal starts 24.81 px higher and is 7.91 px taller. Recent session rows are 4.39 px shorter. The immersive dial starts 2.66 px lower. Review active Focus spacing alongside the live timer controls and session review.
 - Retain the G07 reader desktop differences for G10. The standard frame is 1 px wider, search has a compact action group, immersive framing is 2 px narrower, and the live tabs, labeled controls, numbered thumbnails, footer and preparation context differ from Stage C. Preserve real reader actions and page destinations.
@@ -239,5 +243,11 @@ Starts from ca998ad on feat/home-dashboard-spacing. All approved groups and prio
 - [x] Recheck the G04 audit against the frozen A02 build and approved Stage C. At 1920 × 1080, the Tasks first row starts at y=581.3 vs 550.9, the Calendar grid at y=427.1 vs 408.1, and the deadline row is 115.2 vs 88.8 CSS px.
 - [x] Tighten desktop Tasks spacing, opt into the A01 overview treatment, label filtered counts and align unscheduled actions.
 - [x] Tighten the wide Calendar grid spacing and simplify the selected-day surface and agenda. Preserve the laptop grid position.
-- [ ] Verify desktop states, independent dates, cross-page activity updates and unaffected workspace styling.
-- [ ] Validate the before, after and approved-reference archive and record the individual backlog outcomes.
+- [x] Verify desktop states, independent dates, cross-page activity updates and unaffected workspace styling.
+- [x] Validate the before, after and approved-reference archive and record the individual backlog outcomes.
+
+The A03 source checkpoints are e775530 and 77e3169. At 1920 × 1080 in each theme, the Tasks first row moved from y=581.3 to y=552.3, the Calendar grid moved from y=427.1 to y=410.1, and the deadline row shrank from 115.2 to 88.2 CSS px. The laptop grid stayed at y=385.8. The 1366 px agenda retains an extra line for the activity metadata.
+
+All 279 frontend tests and six isolated backend regression tests passed, along with TypeScript, the production Web build and the shared desktop export. Chromium verified both themes at all three release widths. Calendar drag changed only the planned date. Completing or rescheduling the fixture activity updated the affected totals and state in Home, Study, Tasks and Calendar. The 24 shared layout checks covered Home, Study, Focus and Resources.
+
+Auleno-polish-G10-A03-review.zip contains 324 before, after and Stage C screenshots, both comparison PNGs, a standalone review gallery, measured landmarks, a manual checklist and rollback instructions. Installed Windows and macOS visuals and live-account acceptance remain release checks. G10-A03 is ready for approval.

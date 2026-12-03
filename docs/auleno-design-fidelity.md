@@ -605,3 +605,11 @@ All 279 frontend tests, TypeScript, the production Web build and shared desktop 
 The A02 source checkpoint is 65daedd, based on the approved A01 source abe3d1e and its documentation checkpoint 56709d2. Study uses a higher backdrop crop and softer fade. No-course, empty weekly and empty revision layouts are more compact. Resource filters and document actions align, and Exam Prep summary cards use consistent internal spacing. The existing banner layout, exam aids, tab navigation and approved past-paper artwork are preserved.
 
 All 279 frontend tests, TypeScript, the production Web build and shared desktop export passed. Chromium verified the six desktop viewport/theme combinations, PDF rendering, independent academic progress, and paper and Focus workflows. The local G10-A02 archive contains 318 before, after and approved-reference screenshots, light and dark boards, observed test results and rollback instructions. Installed desktop visuals and live services remain release acceptance checks.
+
+## G10-A03 · Tasks and Calendar audit polish
+
+The source checkpoints e775530 and 77e3169 build on the approved A02 checkpoint ca998ad. Tasks uses the A01 translucent overview treatment and a tighter path to the first row. The selected tab reports filtered results against its total. Calendar uses a single selected-day surface with compact deadline rows and aligned drawer actions.
+
+At 1920 × 1080 in both themes, the Tasks first row starts at y=552.3 CSS px against y=550.9 in Stage C. The Calendar grid starts at y=410.1 against y=408.1. The deadline row is 88.2 CSS px against 88.8. The laptop grid stays at y=385.8, and longer metadata wraps where necessary.
+
+All 279 frontend and six isolated backend regression tests passed. TypeScript, the production Web build and the shared desktop frontend export passed. Chromium verified both themes at all three desktop release widths, real PDF.js opening, drawer and keyboard actions, missed and overdue classifications, cross-page completion and rescheduling, and independent planned and due dates. The review ZIP contains 324 screenshots, separate comparison boards, measured landmarks, a checklist and rollback instructions. Installed desktop rendering and live-account acceptance remain release checks.
