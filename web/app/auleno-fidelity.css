@@ -618,7 +618,7 @@
   }
   .planner-v05-agenda h4 {margin:14px 0 5px}
   .app-shell .planner-v05-agenda .planner-v05-task {padding:7px 4px; gap:8px}
-  .planner-v05-agenda .planner-v05-task > .task-completion-check {margin:4px 0 0}
+  .planner-v05-agenda .planner-v05-task > .task-completion-check {align-self:flex-start; margin:4px 0 0}
   .planner-v05-agenda .planner-v05-taskbody {display:flex; flex-wrap:wrap; align-items:center; gap:3px 8px}
   .planner-v05-agenda .planner-v05-taskbody > :is(.planner-v05-task-heading,.planner-v05-task-reference,.planner-v05-task-extra) {flex-basis:100%}
   .planner-v05-agenda .planner-v05-task-heading strong {overflow-wrap:anywhere}
@@ -634,7 +634,8 @@
     display:grid; grid-template-columns:14px 18px minmax(0,1fr) max-content; align-items:center;
   }
   .calendar-inbox-grid .planner-v05-task > .task-completion-check {margin:0}
-  .calendar-inbox-grid .planner-v05-task-heading {gap:6px}
+  .calendar-inbox-grid .planner-v05-task-heading {display:grid; grid-template-columns:24px minmax(0,1fr); align-items:start; gap:4px 6px}
+  .calendar-inbox-grid .planner-v05-task-heading .planner-v05-context-status {grid-column:2; justify-self:start}
   .planner-v05-task[data-unscheduled] .planner-v05-row-actions {align-items:center}
   .planner-v05-task[data-unscheduled] .planner-v052-plan {min-height:34px}
 }
