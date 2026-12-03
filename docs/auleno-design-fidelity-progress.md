@@ -26,7 +26,11 @@
 - [x] G10-A03.3 Tighten wide Calendar grid spacing and preserve the laptop grid position. Keep current and selected dates distinct.
 - [x] G10-A03.4 Simplify the selected-day surface, compact deadline rows and align metadata and actions. Verify the drawer, keyboard interactions, independent planned and due dates, and cross-page updates.
 - Retain the laptop Calendar agenda’s remaining height where date metadata wraps. The app preserves its completion, Focus, details and scheduling controls. Combined filters and mixed-date fixtures have no exact Stage C equivalent.
-- Recheck G05's selected linking form and empty Added PDFs panel height while retaining the real match metadata and destination choices.
+- [x] G10-A04.1 Give bulk review a separate destination scroll area and reserved action footer. Verify a 30-file batch, full final-row clearance, keyboard dismissal and focus restoration.
+- [x] G10-A04.2 Compact the single-link form while keeping filename details, match confidence, all destinations and confirmation controls.
+- [x] G10-A04.3 Align source labels and document actions in the grid. Preserve complete filename access, card widths and artwork.
+- [x] G10-A04.4 Tighten the empty Added PDFs heading gap. Preserve the bookshelf and the existing discovery or upload actions.
+- Retain the difference between the Stage C inline bulk design and the native application dialog. Keep the dialog's real per-file destinations, recovery and keyboard behavior. Native pickers and live Drive remain release checks.
 - Retain six measured G06 Focus differences for the final desktop audit. The setup card is 16.41 px taller and its dial starts 3.27 px lower. The weekly goal starts 24.81 px higher and is 7.91 px taller. Recent session rows are 4.39 px shorter. The immersive dial starts 2.66 px lower. Review active Focus spacing alongside the live timer controls and session review.
 - Retain the G07 reader desktop differences for G10. The standard frame is 1 px wider, search has a compact action group, immersive framing is 2 px narrower, and the live tabs, labeled controls, numbered thumbnails, footer and preparation context differ from Stage C. Preserve real reader actions and page destinations.
 - Retain the G08 desktop entry landmarks for final review. The reference-width hero and Login headings sit about 27 and 28 px lower and Welcome about 24 px higher, with working controls and stable status space.
@@ -259,5 +263,11 @@ G10-A03 was approved. The starting checkpoint is `0cf6dcb` on `feat/home-dashboa
 - [x] Capture the A03 Resources baseline and Stage C in both themes at all three release widths. At 1920 × 1080 the selected panel is 474.9 vs 401.6 CSS px and the empty-library card is 375.0 vs 362.9 CSS px. In the 1366 px bulk dialog, the sticky footer starts 74.1 px above the bottom of the scrolling dialog. The final keyboard field is reachable at maximum scroll in the baseline, but rows pass behind the footer during scrolling.
 - [x] Separate the bulk review heading, scrolling destination controls and action footer. Compact the desktop fields without removing any linking destinations.
 - [x] Refine the single-link form, document grid and empty-library header spacing while retaining existing artwork and controls.
-- [ ] Verify keyboard and mouse scroll clearance, single and bulk linking, retained selections, failed saves and retry, and desktop local PDF flows.
-- [ ] Validate both comparison boards, measurements, the archive and the individual audit dispositions.
+- [x] Verify keyboard and mouse scroll clearance, single and bulk linking, retained selections, failed saves and retry, and desktop local PDF flows.
+- [x] Validate both comparison boards, measurements, the archive and the individual audit dispositions.
+
+The source checkpoints are `3416e50` and `9d1cf7e`. At 1920 × 1080 the selected panel shrank from 474.9 to 403.9 CSS px and the empty-library card from 375.0 to 365.0 CSS px. The 366 px grid cards retained their width. At 1366 × 768 the first bulk row went from 205.0 to 116.0 CSS px and the footer no longer occupies the scroll viewport. The last activity field remained reachable in all six configurations and after an interrupted response.
+
+The 279 frontend tests, 42 isolated backend tests, TypeScript, production Web build and shared desktop frontend export passed. Chromium verified persistent selections, single and bulk linking, a 30-file interrupted response and retry, duplicate PDF prevention, keyboard focus restoration and unchanged shared workspace layouts. The desktop export opened a local original and an imported copy with its real local backend and a simulated picker. Live Drive and installed desktop acceptance remain pending.
+
+`Auleno-polish-G10-A04-review.zip` contains 258 Web and Stage C screenshots, three desktop export captures, standalone light and dark boards, a gallery, scroll landmarks, the manual checklist and rollback instructions. All screenshot files decoded and the gallery links and ZIP CRC validated. G10-A04 is ready for approval.
