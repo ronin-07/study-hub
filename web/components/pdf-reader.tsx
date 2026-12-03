@@ -483,9 +483,11 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
           }}
           onKeyDown={event => { if (event.key === 'Enter' && event.shiftKey) { event.preventDefault(); find(true); } }}/>
         <output aria-live="polite">{findStatus || (matches.total ? `${matches.current} / ${matches.total}` : '')}</output>
-        <button type="button" className="btn secondary small" aria-label="Previous match" disabled={!firstPaint || !query.trim()} onClick={() => find(true)}><ChevronUp size={15}/></button>
-        <button type="submit" className="btn secondary small" aria-label="Find next match" disabled={!firstPaint || !query.trim()}><ChevronDown size={15}/></button>
-        <button type="button" className="btn secondary small" aria-label="Close search" onClick={closeSearch}><X size={15}/></button>
+        <div className="pdfjs-find-actions">
+          <button type="button" className="btn secondary small" aria-label="Previous match" disabled={!firstPaint || !query.trim()} onClick={() => find(true)}><ChevronUp size={15}/></button>
+          <button type="submit" className="btn secondary small" aria-label="Find next match" disabled={!firstPaint || !query.trim()}><ChevronDown size={15}/></button>
+          <button type="button" className="btn secondary small" aria-label="Close search" onClick={closeSearch}><X size={15}/></button>
+        </div>
       </form></div>}
     </div>, toolbarHost)}
     <div className="pdfjs-stage">
@@ -502,7 +504,7 @@ export function PdfReader({ toolbarHost, url, title, initialPage, initialZoom, c
         <div className="pdfjs-scroll" aria-label={`${title}, page ${page}`} tabIndex={0} ref={container}><div className="pdfViewer" ref={pageSurface}/></div>
         {!firstPaint && <div className="pdf-frame-loading pdfjs-loading">
           <div className="pdf-opening-card">
-            <div className="pdf-opening-icon"><FileText size={27} aria-hidden="true"/></div>
+            <div className="pdf-opening-icon"><FileText size={23} aria-hidden="true"/></div>
             <strong role="status">Preparing your PDF</strong>
             <span className="pdf-opening-filename" title={title}>{title}</span>
             <span className="pdf-opening-indicator" aria-hidden="true"/>

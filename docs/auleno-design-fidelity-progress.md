@@ -290,3 +290,12 @@ The source checkpoints are `c39d380` and `9c8b8ed`. The timer center is stable i
 All 279 frontend tests and 26 isolated backend tests passed. TypeScript, the production Web build and shared desktop frontend export passed. Chromium verified timed and stopwatch workflows, the 6500 ms and 1.025 breathing keyframes, paused and reduced-motion behavior, Quick Focus and Exam Prep handoffs, live theme and page continuity, duration review, failed-save recovery, and a single counted completion. The desktop export saved one reviewed second through its real local backend with a simulated fullscreen bridge. Installed Windows and macOS and live-account acceptance remain release checks.
 
 `Auleno-polish-G10-A05-review.zip` contains 246 Web and Stage C screenshots, two desktop export captures, 13 motion frames, two comparison boards, an offline gallery, measured landmarks, live timer coordinates, the manual checklist and rollback instructions. Screenshot decoding, gallery links and ZIP CRC validated. G10-A05 is ready for approval.
+
+## G10-A06 · PDF Reader audit polish
+
+G10-A05 was approved. This group starts from `baaa872` on `feat/home-dashboard-spacing`. Verified ancestry for `c39d380` and `9c8b8ed`.
+
+- [x] Freeze the Web baseline and capture both themes and three desktop sizes against Stage C. At 2560 × 1440 the same landscape slide was 1394 px wide in immersive mode and 2036 px wide in the standard reader. Selecting an unreadable split PDF also reproduced the loss of the healthy pane.
+- [x] Replace the immersive width cap with bounded insets, give the reader a localized opening and recovery surface, isolate split fallback and align search controls.
+- [ ] Recheck PDF scaling, outline destinations, reader interactions, backend and compiled targets.
+- [ ] Validate the review archive and record each G07 audit disposition.

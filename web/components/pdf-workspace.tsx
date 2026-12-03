@@ -1,6 +1,6 @@
 'use client';
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Columns2, Download, Ellipsis, ExternalLink, Files, FileText, LoaderCircle, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Plus, RotateCcw, Timer, X } from 'lucide-react';
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Columns2, Download, Ellipsis, ExternalLink, Files, FileText, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Plus, RotateCcw, Timer, X } from 'lucide-react';
 import type { Course, Item, Resource } from '@/lib/types';
 import { activityResources, isExamResource, readerMaterials, resourcePdfId } from '@/lib/resource-links';
 import { examName } from '@/lib/exam-prep';
@@ -10,7 +10,7 @@ import { PdfReader } from './pdf-reader';
 import { type PdfMarkChange, type PdfSession, type StudyPdf } from '@/lib/pdf-study';
 
 type Props = {
-  pdf: StudyPdf; session: PdfSession; opening: boolean;
+  pdf: StudyPdf; session: PdfSession; openingOverlay: ReactNode; pickerOpen: boolean;
   items: Item[]; course?: Course; resource?: Resource; resources: Resource[];
   pendingItems: ReadonlySet<string>; completingIds: ReadonlySet<string>;
   onClose: () => void; onPage: (key: string, page: number) => void;
@@ -43,7 +43,7 @@ function prefersPdfJs() {
 /** Native browser PDF iframe: preserves PDF annotations/links in original PDFs.
  * The saved page is explicit; native PDF scrolling is not accessible across the iframe.
  */
-export function PdfWorkspace({ pdf, session, opening, items, course, resource, resources, pendingItems, completingIds,
+export function PdfWorkspace({ pdf, session, openingOverlay, pickerOpen, items, course, resource, resources, pendingItems, completingIds,
   onClose, onPage, onZoom, onCloseTab, onSelectTab, onSplit, onResizeSplit, onMinimize, onOpenPicker, onExpand,
   onMark, onLoadMarks, onOpenResource, onBrowseCourse, onToggleItem, onFocus }: Props) {
   const [draft,setDraft] = useState(String(pdf.page));
@@ -70,6 +70,7 @@ export function PdfWorkspace({ pdf, session, opening, items, course, resource, r
   const panesRef=useRef<HTMLDivElement>(null);
   const dragRef=useRef<{id:number;offset:number}|null>(null);
   const {splitPercent,minimized}=session;
+  const opening = Boolean(openingOverlay);
   const [stacked,setStacked]=useState(false);
   const sizeSplit=(value:number)=>onResizeSplit(Math.max(splitMin,Math.min(splitMax,Math.round(value))));
   const pdfJsFailed=failedKey===pdf.key;
@@ -149,9 +150,10 @@ export function PdfWorkspace({ pdf, session, opening, items, course, resource, r
   },[]);
   useEffect(()=>{
     const handler=(event:KeyboardEvent)=>{
-      if(opening||event.defaultPrevented)return;
+      if(pickerOpen||event.defaultPrevented)return;
       if(minimized&&(!(event.target instanceof Node)||!dialogRef.current?.contains(event.target)))return;
       if(event.key==='Escape'){
+        if(opening)return;
         const options=[optionsRef.current,splitPickerRef.current,otherTabsRef.current].find(menu=>menu?.open);
         if(options?.open){options.open=false;options.querySelector('summary')?.focus();}
         else if(readingMode)exitReadingMode();
@@ -188,7 +190,7 @@ export function PdfWorkspace({ pdf, session, opening, items, course, resource, r
     document.addEventListener('keydown',handler);
     document.addEventListener('pointerdown',dismiss);
     return ()=>{document.removeEventListener('keydown',handler);document.removeEventListener('pointerdown',dismiss);};
-  },[minimized,onClose,opening,toolbarHost,readingMode,exitReadingMode]);
+  },[minimized,onClose,opening,pickerOpen,toolbarHost,readingMode,exitReadingMode]);
   const savePage=()=>{
     const page=Number(draft);
     if(!draft.trim()||!Number.isFinite(page)){setDraft(String(pdf.page));return;}
@@ -371,11 +373,13 @@ export function PdfWorkspace({ pdf, session, opening, items, course, resource, r
           <div className="pdf-frame-wrap">
             <iframe key={`${pdf.url}-${pdf.page}-${frameRevision}`} title={pdf.title} src={`${pdf.url}#page=${pdf.page}`} className="pdf-frame"
               onLoad={()=>{setFrameReady(true);setFrameError(false);}} onError={()=>{setFrameError(true);setFrameReady(false);}}/>
-            {!frameReady&&<div className="pdf-frame-loading" role="status" aria-live="polite">
-              {frameError?<FileText size={28}/>:<LoaderCircle size={28} className="spin"/>}
-              <strong>{frameError?'Could not display this PDF':'Preparing your PDF viewer'}</strong>
-              <p>{frameError?'You can try loading the document again.':frameSlow?'The browser is still preparing this document. You can retry or close.':'The PDF is downloaded. Starting the browser reader…'}</p>
-              <div className="pdf-frame-loading-actions"><button type="button" className="btn secondary small" onClick={()=>{setFrameReady(false);setFrameSlow(false);setFrameError(false);setFrameRevision(value=>value+1);}}><RotateCcw size={15}/> Retry viewer</button><button type="button" className="btn secondary small" onClick={onClose}>Close</button></div>
+            {!frameReady&&<div className="pdf-frame-loading">
+              <div className="pdf-opening-card">
+                <div className="pdf-opening-icon"><FileText size={23} aria-hidden="true"/></div>
+                <strong role={frameError?'alert':'status'}>{frameError?'Could not display this PDF':'Preparing your PDF viewer'}</strong>
+                <p>{frameError?'You can try loading the document again.':frameSlow?'The browser is still preparing this document. You can retry or close.':'The PDF is downloaded. Starting the browser reader…'}</p>
+                <div className="pdf-opening-actions"><button type="button" className="btn secondary small" onClick={()=>{setFrameReady(false);setFrameSlow(false);setFrameError(false);setFrameRevision(value=>value+1);}}><RotateCcw size={15}/> Retry viewer</button><button type="button" className="btn secondary small" onClick={onClose}>Close</button></div>
+              </div>
             </div>}
           </div>
         </div>}
@@ -417,6 +421,7 @@ export function PdfWorkspace({ pdf, session, opening, items, course, resource, r
     {readingMode&&<button ref={exitReadingModeButton} type="button" className="btn secondary pdfjs-exit-reading-mode" onClick={()=>exitReadingMode()}>
       <Minimize2 size={15} aria-hidden="true"/> Exit reading mode
     </button>}
+    {openingOverlay}
   </div>;
 }
 
@@ -427,11 +432,16 @@ function PdfPane({ id, pdf, primary, compact, toolbarHost, onCancel, onPrimaryFa
 }) {
   const [failed,setFailed] = useState(false);
   const fallback = useCallback(()=>setFailed(true),[]);
-  useEffect(()=>{if(failed&&primary&&!desktop)onPrimaryFailure();},[failed,primary,onPrimaryFailure]);
+  useEffect(()=>{if(failed&&primary&&!id&&!desktop)onPrimaryFailure();},[failed,id,primary,onPrimaryFailure]);
   return <div id={id} className="pdfjs-pane" data-active={primary} data-pdf-title={pdf.title} inert={compact&&!primary}>
     {failed ? <>
-      <p className="pdfjs-fallback" role="status">{desktop?'PDF.js couldn’t display this document.':'PDF.js couldn’t display this document. The browser viewer is open.'}</p>
-      <button type="button" className="btn secondary small" onClick={()=>setFailed(false)}>Retry PDF.js</button>
+      <div className="pdfjs-pane-recovery">
+        <p role="status">{desktop?'Could not display this PDF.':'Could not display this PDF in Auleno. The browser viewer is open below.'}</p>
+        <div className="pdf-opening-actions">
+          <button type="button" className="btn secondary small" onClick={()=>setFailed(false)}>Retry PDF.js</button>
+          <button type="button" className="btn secondary small" onClick={onCancel}>Close tab</button>
+        </div>
+      </div>
       {!desktop&&<iframe className="pdfjs-split-fallback" title={pdf.title} src={`${pdf.url}#page=${pdf.page}`}/>}
     </> : <PdfReader toolbarHost={toolbarHost} url={pdf.url} title={pdf.title} initialPage={pdf.page} initialZoom={pdf.zoom} compact={compact}
       onZoom={zoom=>onZoom(pdf.key,zoom)} marks={pdf.marks} autoFocus={primary} onCancel={onCancel}

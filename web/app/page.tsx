@@ -1364,6 +1364,13 @@ export default function Page() {
     </WorkspaceRecovery>;
   }
 
+  const pdfOpeningOverlay = pdfOpening && <PdfOpeningOverlay title={pdfOpening.title} status={pdfOpening.status} error={pdfOpening.message}
+    requestId={pdfOpening.requestId} placement={pdf?(pdfSession.minimized?'dock':'reader'):'workspace'} onCancel={cancelPdfOpening}
+    offline={pdfOpening.offline} progress={pdfOpening.progress}
+    local={pdfOpening.fileId.startsWith('local:')} locating={relinking}
+    onLocate={pdfOpening.canRelink?()=>void locatePdf(pdfOpening):undefined}
+    onRetry={()=>previewPdf(pdfOpening.fileId,pdfOpening.title,pdfOpening.resourceId,pdfOpening.page,pdfOpening.context)}/>;
+
   return <><div inert={desktopChanging} data-immersive-focus={immersive||undefined} className={`app-shell workspace-ready ${theme==='dark'?'theme-dark':''}${sidebarResizing?' sidebar-is-resizing':''}`}>
     <FeedbackToasts messages={visibleFeedback(feedbackMessages,immersive)} dismiss={dismissFeedback}/>
     <aside className={'sidebar'+(sidebarCollapsed?' is-collapsed':'')} style={sidebarWidth===null?undefined:{'--sidebar-user-width':`${sidebarWidth}px`} as CSSProperties}>
@@ -1760,7 +1767,7 @@ export default function Page() {
         onClose={()=>setFinishReview(false)} onSave={finish}/>}
     </div>
     <nav className="mobile-nav" aria-label="Mobile navigation">{tabs.map(t=><button key={t.id} className={tab===t.id?'current':''} disabled={desktopChanging} onClick={()=>navigate(t.id)}><t.icon size={19}/><span>{t.label}</span></button>)}</nav>
-    {pdf&&<pdf.Workspace pdf={pdf} session={pdfSession} opening={!!pdfOpening||pdfPickerOpen} items={presentedItems} pendingItems={pendingItems} completingIds={completingIds}
+    {pdf&&<pdf.Workspace pdf={pdf} session={pdfSession} openingOverlay={pdfOpeningOverlay} pickerOpen={pdfPickerOpen} items={presentedItems} pendingItems={pendingItems} completingIds={completingIds}
       resource={readerResource} course={readerCourse} resources={data.resources}
       onBrowseCourse={readerCourse&&!readerCourse.archived?()=>{minimizeReading();openCourse(readerCourse.id,pdf.weekNumber,undefined,readerResource&&isExamResource(readerResource.kind)?'exam':'course-library');}:undefined}
       onClose={closePdf} onCloseTab={closePdfTab} onSelectTab={key=>updatePdfSession(state=>selectPdf(state,key))}
@@ -1777,12 +1784,7 @@ export default function Page() {
       driveError={driveStatusState==='error'||driveIndexState==='error'}
       onRetryDrive={driveStatusState==='error'?loadDriveStatus:loadIndex}
       onClose={()=>setPdfPickerOpen(false)} onChoose={chooseReaderPdf} onAddLocalPdfs={desktopBuild?()=>goToLocalPdfs({courseId:pdf.courseId}):undefined}/>}
-    {pdfOpening&&<PdfOpeningOverlay title={pdfOpening.title} status={pdfOpening.status} error={pdfOpening.message}
-      requestId={pdfOpening.requestId} compact={!!pdf&&pdfSession.minimized} onCancel={cancelPdfOpening}
-      offline={pdfOpening.offline} progress={pdfOpening.progress}
-      local={pdfOpening.fileId.startsWith('local:')} locating={relinking}
-      onLocate={pdfOpening.canRelink?()=>void locatePdf(pdfOpening):undefined}
-      onRetry={()=>previewPdf(pdfOpening.fileId,pdfOpening.title,pdfOpening.resourceId,pdfOpening.page,pdfOpening.context)}/>}
+    {!pdf&&pdfOpeningOverlay}
   </div>{desktopChanging&&<div className="desktop-workspace-shield" role="status">
     <LoaderCircle size={18} className="spin" aria-hidden="true"/> Updating workspace…
   </div>}</>;
