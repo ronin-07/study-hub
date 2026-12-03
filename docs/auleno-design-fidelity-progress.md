@@ -166,4 +166,16 @@ The G08 checkpoints are `b87a5e1` for layouts and `f1bd986` for the preview asse
 
 TypeScript, 277 frontend tests, the production Web build and the shared desktop frontend export passed. Desktop Chromium comparisons passed in light and dark at all three release widths. Native browser lazy loading, preview selection, section navigation, platform CTA, login feedback and a 390 px Web preservation smoke passed. Live Google OAuth and installed Windows and macOS verification remain release acceptance checks.
 
-`studyhub-desktop-tools/Auleno-polish-G08-review.zip` contains 142 decoded gallery screenshots, twelve real marketing source captures, measurements, verification logs and the manual Preview checklist. Gallery links and ZIP CRC passed. G08 is ready for independent review. The next action is to wait for G08 approval before starting G09. All commits remain local.
+`studyhub-desktop-tools/Auleno-polish-G08-review.zip` contains 142 decoded gallery screenshots, twelve real marketing source captures, measurements, verification logs and the manual Preview checklist. Gallery links and ZIP CRC passed. G08 was approved following independent visual and verification review. Retain the G08 desktop entry landmarks in G10. All commits remain local.
+
+## Group 09 · Splash, notifications and recovery
+
+Starts from `d25a18c` on `feat/home-dashboard-spacing`. Preserve the approved G01–G08 history and G10 desktop backlog. Mobile optimization remains M01. Work only on G09.
+
+- [x] Read the G09 brief, shared rules, reference index and integrated Stage C Support prototype. Preserve the existing G08 build for baseline evidence.
+- [x] Keep the shared startup artwork and readiness gate. Add an accessible indeterminate status and a reduced-motion-aware reveal after the workspace is ready.
+- [ ] Verify neutral notifications and immersive interruption behavior.
+- [ ] Verify full-workspace recovery and localized failures, real Retry and Return actions, and data retention.
+- [ ] Complete functional regression checks and then build the separate review archive.
+
+The splash section keeps the private snapshot readiness condition. The CSS reveal runs on the workspace that has already mounted, so the first response controls when the workspace becomes available. The native startup shell is unchanged. Installed Windows and macOS startup remain release acceptance requirements.

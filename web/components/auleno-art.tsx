@@ -59,7 +59,7 @@ export function AulenoStartup({ theme, status }: { theme: 'light' | 'dark'; stat
       <AulenoMark size={88} plain/>
       <h1 className="au-wordmark">{aulenoBrand.name}</h1>
       <p className="au-splash-tag">{aulenoBrand.tagline}</p>
-      <div className="au-loader" data-indeterminate="true" aria-hidden="true"><span className="au-loader-fill"/></div>
+      <div className="au-loader" data-indeterminate="true" role="progressbar" aria-label="Workspace loading"><span className="au-loader-fill"/></div>
       <p className="au-status" role="status">{status}</p>
     </div>
   </main>;

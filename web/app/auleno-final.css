@@ -334,6 +334,10 @@ html:not([data-study-hub-theme="light"]) .auleno-startup.au-scene::after {
 .auleno-startup .au-splash-content .au-wordmark {font-size:clamp(2.2rem,5vw,4.45rem); color:var(--text)}
 .auleno-startup .au-loader {margin-top:16px; width:min(150px,52vw); height:3px}
 .auleno-startup .au-status {font-size:.76rem}
+@media(prefers-reduced-motion:no-preference) {
+  .workspace-ready .main-area > .page-content {animation:workspace-reveal var(--au-transition) ease-out}
+}
+@keyframes workspace-reveal {from{opacity:.82}to{opacity:1}}
 .premium-not-found {position:relative; justify-items:center; min-height:100svh; padding:90px clamp(20px,6vw,72px) 30px}
 .premium-not-found .premium-not-found-brand {position:absolute; inset:24px auto auto clamp(20px,4vw,72px)}
 .auleno-recovery-layout {display:grid; grid-template-columns:minmax(165px,1fr) minmax(220px,1fr); align-items:center; gap:clamp(16px,5vw,72px); max-width:760px}
