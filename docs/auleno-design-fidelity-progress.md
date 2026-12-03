@@ -14,12 +14,14 @@
 - Recheck G04's Tasks first-row offset and Calendar grid offset and agenda row height while retaining the real scope filter, task metadata and keyboard actions.
 - Recheck G05's selected linking form and empty Added PDFs panel height while retaining the real match metadata and destination choices.
 - Retain six measured G06 Focus differences for the final desktop audit. The setup card is 16.41 px taller and its dial starts 3.27 px lower. The weekly goal starts 24.81 px higher and is 7.91 px taller. Recent session rows are 4.39 px shorter. The immersive dial starts 2.66 px lower. Review active Focus spacing alongside the live timer controls and session review.
+- Retain the G07 reader desktop differences for G10. The standard frame is 1 px wider, search has a compact action group, immersive framing is 2 px narrower, and the live tabs, labeled controls, numbered thumbnails, footer and preparation context differ from Stage C. Preserve real reader actions and page destinations.
+- Retain the G08 desktop entry landmarks for final review. The reference-width hero and Login headings sit about 27 and 28 px lower and Welcome about 24 px higher, with working controls and stable status space.
 - Run the cross-page desktop layout and interaction matrix on the three release viewport sizes, including typography, keyboard access, focus and scroll behavior.
 - Consolidate prior verification and remaining release gates, including native installs/upgrades and controlled Firebase and Drive checks.
 
-### Group 07 investigation
+### Group 07 outline-navigation status
 
-- The extended desktop smoke sometimes opens the sample PDF correctly, then fails to settle on page 7 after an outline selection. It appeared in G02 and cleared on retry. It recurred in G03 across multiple attempts, where the reader reported page 12 and the 14-second wait expired. Reproduce in G07 and distinguish reader navigation or scroll state from browser-test timing. The focused G03 desktop Study smoke passed.
+- Resolved in browser and desktop-export testing. G07 reproduced the page 7 to page 12 reflow and verified the fix in 20 Web and six isolated Windows desktop-export trials. Installed Windows WebView2 and macOS WKWebView verification remains a release acceptance requirement.
 
 ## Group 01 · Shared design system and Home
 
@@ -147,4 +149,21 @@ The textbook’s explicit /Fit destination references object 19, the seventh pag
 
 TypeScript, the production Web build, the shared desktop frontend export, and all 277 frontend tests passed. Chromium captured 1366 × 768, 1920 × 1080, and 2560 × 1440 CSS px in both themes. The textbook outline passed 20 Web and six isolated Windows desktop-export trials. A real nested PDF verified a named destination, a 130% coordinate destination at +289 CSS px, and an embedded link. Bookmarks, notes, position restoration, split, mini, renderer fallback, and loading cancellation also passed.
 
-`studyhub-desktop-tools/Auleno-polish-G07-review.zip` contains 120 validated gallery screenshots, full before/after/approved-reference comparisons where an equivalent exists, computed landmarks, raw test and outline traces, a real regression fixture, and a manual Preview checklist. The archive passed gallery-link checks, image decoding and ZIP CRC. Native installs and live Firebase and Drive remain pending. Next action is to await G07 approval before opening G08. The G07 commits remain local.
+`studyhub-desktop-tools/Auleno-polish-G07-review.zip` contains 120 validated gallery screenshots, full before/after/approved-reference comparisons where an equivalent exists, computed landmarks, raw test and outline traces, a real regression fixture, and a manual Preview checklist. The archive passed gallery-link checks, image decoding and ZIP CRC. Native installs and live Firebase and Drive remain pending. G07 was approved after independent visual and verification review. Installed Windows and macOS verification remains a release acceptance requirement.
+
+## Group 08 · Landing, Login and Desktop Welcome
+
+Starts from `e8d3a77` on `feat/home-dashboard-spacing`. G01–G07 remain approved. Desktop Web, Windows and macOS remain the release targets.
+
+- [x] Read the G08 brief, shared rules, reference index and integrated Stage C entry prototype.
+- [x] Capture the pre-change Web surfaces and generate the 12 marketing sources from the real G01–G07 build with synthetic study data.
+- [x] Verify desktop baseline, onboarding flows and post-change entry visuals.
+- [x] Verify authentication states and platform actions, run tests and builds, and validate the separate G08 archive.
+
+At the 1920 × 1080 reference width, the baseline Landing headline occupies three lines and the sign-in title occupies two. The Stage C targets are two and one. The repository has no approved public installer endpoints and keeps releases private. The remaining review uses the integrated Stage C prototype and its full-scroll rendering. The separately indexed Entry V3 ZIP and PNGs are unavailable in the supplied paths.
+
+The G08 checkpoints are `b87a5e1` for layouts and `f1bd986` for the preview assets. The 64 px public nav and 54 px workspace toolbar remain separate. The heading line counts are now two, one and two at all three release widths. Login and Welcome keep the artwork and action bounds fixed through synthetic pending and error states. The Windows localhost sidecar verified both actual onboarding paths in isolated workspaces. Landing uses the actual G01–G07 app for its six preview views in each theme and shows private desktop availability without public download actions.
+
+TypeScript, 277 frontend tests, the production Web build and the shared desktop frontend export passed. Desktop Chromium comparisons passed in light and dark at all three release widths. Native browser lazy loading, preview selection, section navigation, platform CTA, login feedback and a 390 px Web preservation smoke passed. Live Google OAuth and installed Windows and macOS verification remain release acceptance checks.
+
+`studyhub-desktop-tools/Auleno-polish-G08-review.zip` contains 142 decoded gallery screenshots, twelve real marketing source captures, measurements, verification logs and the manual Preview checklist. Gallery links and ZIP CRC passed. G08 is ready for independent review. The next action is to wait for G08 approval before starting G09. All commits remain local.
