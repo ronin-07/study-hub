@@ -26,6 +26,14 @@ const cadenceLabel:Record<Repeat,string>={none:'Does not repeat',daily:'Daily',w
 const fullDateFormatter=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const monthFormatter=new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric'});
 
+function countTaskTabs(items: readonly Item[], today: string) {
+  const counts={today:0,upcoming:0,completed:0};
+  for(const item of items) {
+    counts[item.done?'completed':belongsToToday(item,today)?'today':'upcoming']++;
+  }
+  return counts;
+}
+
 function monthDays(year:number,month:number){
   const first=new Date(year,month,1,12);
   first.setDate(first.getDate()-(first.getDay()+6)%7);
@@ -85,8 +93,8 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
   },[open,today]);
   const search=query.trim().toLocaleLowerCase();
   const matches=useMemo(()=>search?filtered.filter(item=>item.title.toLocaleLowerCase().includes(search)):filtered,[filtered,search]);
-  const tabCounts={today:0,upcoming:0,completed:0};
-  for(const item of matches) tabCounts[item.done?'completed':belongsToToday(item,today)?'today':'upcoming']++;
+  const taskFiltersActive=!!search||selectedCourse!=='all';
+  const tabCounts=countTaskTabs(matches,today);
   const listed=useMemo(()=>{
     if(mode==='completed')return matches.filter(i=>i.done).sort((a,b)=>(b.planned_date||'').localeCompare(a.planned_date||''));
     return mode==='today'?todayPriorities(matches,today):[];
@@ -98,7 +106,7 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
     [mode,matches,today],
   );
   const hasTaskResults=mode==='upcoming'?upcomingPlanned.length+upcomingUnscheduled.length>0:listed.length>0;
-  const searchEmpty=(!!search||selectedCourse!=='all')&&!hasTaskResults;
+  const searchEmpty=taskFiltersActive&&!hasTaskResults;
   const caughtUp=mode==='today'&&!hasTaskResults&&!searchEmpty&&filtered.some(item=>
     item.done&&item.completed_at!=null&&dateKey(new Date(item.completed_at*1000))===today&&belongsToToday({...item,done:false},today));
   const clearTaskFilters=()=>{
@@ -234,7 +242,7 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
     const missedCalendarPlan=calendarRole==='planned'&&!i.done&&selectedDay<today;
     const linkedDocuments=activityResources(i,resources);
     const completedDate=i.done&&i.completed_at!=null?dateKey(new Date(i.completed_at*1000)):'';
-    return <div className={'planner-v05-task task-completion-row'+(!calendarOnly?' planner-v052-task-row':'')+(activityStatus(i,today)==='overdue'?' planner-task-overdue':'')+(highlightedTask===i.id?' planner-target-item':'')+(completingIds.has(i.id)?' is-completing':'')+(removeOnComplete&&exitingIds.has(i.id)?' is-exiting':'')} ref={highlightedTask===i.id?highlightedRef:undefined} key={i.id} draggable={drag&&!busy&&!i.done&&!pendingItems.has(i.id)&&!completingIds.has(i.id)} aria-busy={pendingItems.has(i.id)}
+    return <div className={'planner-v05-task task-completion-row'+(!calendarOnly?' planner-v052-task-row':'')+(activityStatus(i,today)==='overdue'?' planner-task-overdue':'')+(highlightedTask===i.id?' planner-target-item':'')+(completingIds.has(i.id)?' is-completing':'')+(removeOnComplete&&exitingIds.has(i.id)?' is-exiting':'')} ref={highlightedTask===i.id?highlightedRef:undefined} key={i.id} data-unscheduled={unscheduled||undefined} draggable={drag&&!busy&&!i.done&&!pendingItems.has(i.id)&&!completingIds.has(i.id)} aria-busy={pendingItems.has(i.id)}
         onDragStart={e=>{if(drag){e.dataTransfer.setData('text/plain',i.id);e.dataTransfer.effectAllowed='move';setDraggedTaskId(i.id);setDragNotice('');}}}
         onDragEnd={()=>{setDraggedTaskId(null);setHoverDay('');}}>
       {drag&&<GripVertical className="planner-v05-drag" size={15} aria-hidden="true"/>}
@@ -281,21 +289,25 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
       </div>
     </div>;
   };
-  const taskContext=mode==='upcoming'?{kicker:'Looking ahead',title:'Plan your next steps',detail:`${upcomingPlanned.length} scheduled · ${upcomingUnscheduled.length} to plan`,count:tabCounts.upcoming,label:'upcoming tasks'}
-    :mode==='completed'?{kicker:'Your learning progress',title:'Every step counts',detail:'Review the work you’ve finished.',count:tabCounts.completed,label:'completed tasks'}
+  const taskContext=mode==='upcoming'?{kicker:'Looking ahead',title:'Plan your next steps',detail:`${upcomingPlanned.length} scheduled · ${upcomingUnscheduled.length} to plan`,count:tabCounts.upcoming}
+    :mode==='completed'?{kicker:'Your learning progress',title:'Every step counts',detail:'Review the work you’ve finished.',count:tabCounts.completed}
     :{kicker:fullDateFormatter.format(asDate(today)),title:"Today's priorities",
       detail:`${summary.plannedToday} planned today · ${summary.missed} missed ${summary.missed===1?'plan':'plans'} · ${summary.overdue} overdue ${summary.overdue===1?'deadline':'deadlines'}`,
-      count:tabCounts.today,label:tabCounts.today===1?'open priority':'open priorities'};
+      count:tabCounts.today};
+  const totalTaskCount=taskFiltersActive&&mode!=='calendar'?countTaskTabs(items,today)[mode]:taskContext.count;
+  const taskCountLabel=mode==='upcoming'?(totalTaskCount===1?'upcoming task':'upcoming tasks'):
+    mode==='completed'?(totalTaskCount===1?'completed task':'completed tasks'):totalTaskCount===1?'open priority':'open priorities';
+  const overviewScope=selectedCourse==='all'?'All tasks':selectedCourse==='personal'?'Personal tasks':availableCourses.find(c=>c.id===selectedCourse)?.title;
   return <>
     <div className={`page-heading work-page-heading ${calendarOnly?'calendar-page-heading':'tasks-page-heading'}`}><div><span className="eyebrow"><CalendarDays size={13}/> {calendarOnly?'YOUR STUDY CALENDAR':'YOUR TASKS & PLANS'}</span><h1>{calendarOnly?'Calendar':'Tasks'}</h1><p>{calendarOnly?'Plan study around your deadlines.':'Keep plans and deadlines in view.'}</p></div>
       {!calendarOnly&&<button className="btn primary" onClick={()=>startCreate(today)}><Plus size={16}/> New task</button>}</div>
-    {!calendarOnly&&<div className="planner-v05-summary">
+    {!calendarOnly&&<div className="planner-v05-summary workspace-metrics-over-art" role="group" aria-label={overviewScope?overviewScope+' overview':'Task overview'}>
       <WorkspaceMetric label="Planned today" value={summary.plannedToday} icon={CalendarDays} tone="planned"/>
       <WorkspaceMetric label="Missed plans" value={summary.missed} icon={Clock} tone="missed"/>
       <WorkspaceMetric label="Upcoming deadlines" value={summary.upcoming} icon={CalendarPlus} tone="deadline"/>
       <WorkspaceMetric label="Overdue deadlines" value={summary.overdue} icon={AlertTriangle} tone={summary.overdue?'overdue':undefined}/>
     </div>}
-    <Card className={'planner-v05-shell'+(calendarOnly?' calendar-workspace-card':'')}>
+    <Card className={'planner-v05-shell'+(calendarOnly?' calendar-workspace-card':' planner-tasks-workspace')}>
       <div className="planner-v05-toolbar">
         {!calendarOnly&&<div className="segmented">{(['today','upcoming','completed'] as const).map(m=><button key={m} className={mode===m?'selected':''} aria-pressed={mode===m} onClick={()=>setMode(m)}>{m==='today'?'Today':m==='upcoming'?'Upcoming':'Completed'} <span className="task-tab-count" aria-hidden="true">{tabCounts[m]}</span></button>)}</div>}
         {!calendarOnly&&<label className="resources-search task-list-search"><Search size={15} aria-hidden="true"/><input ref={taskSearchRef} type="search" aria-label="Search tasks" placeholder="Search tasks" value={query} onChange={event=>setQuery(event.target.value)}/></label>}
@@ -355,7 +367,9 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
       </section></div>:<div className="planner-v05-list" data-task-mode={mode}>
         <div className="planner-v05-list-heading task-priority-summary auleno-feature">
           <div><span className="eyebrow">{taskContext.kicker}</span><h3>{taskContext.title}</h3><p>{taskContext.detail}</p></div>
-          <div className="task-priority-total"><strong>{taskContext.count}</strong><span>{taskContext.label}</span></div>
+          <div className="task-priority-total" role="status" aria-atomic="true">
+            <strong>{taskContext.count}</strong><span>{taskFiltersActive&&'of '+totalTaskCount+' '}{taskCountLabel}</span>
+          </div>
         </div>
         {searchEmpty
       ?<IllustratedEmptyState centered scene="empty-search" title="No matching tasks" detail="Try a different title or clear your filters." actionLabel="Clear filters" onAction={clearTaskFilters}/>

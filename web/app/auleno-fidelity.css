@@ -563,11 +563,13 @@
   .app-shell .tasks-page-heading {padding-top:2px; margin-bottom:11px}
   .app-shell .planner-v05-summary .workspace-metric strong {font-size:clamp(24px,1.65vw,29px)}
   .app-shell .planner-v05-summary .workspace-metric-icon {width:clamp(36px,2.4vw,46px); height:clamp(36px,2.4vw,46px)}
+  .app-shell .planner-tasks-workspace .planner-v05-toolbar {padding-bottom:10px; margin-bottom:9px}
   .app-shell .planner-v05-toolbar .segmented {gap:4px}
   .app-shell .planner-v05-toolbar .segmented button {padding-inline:11px}
   .app-shell .planner-v05-list-heading.task-priority-summary {
-    min-height:clamp(96px,10.2vh,110px); padding:12px 16px; margin-top:0;
+    min-height:clamp(92px,9.5vh,104px); padding:9px 16px; margin-top:0;
   }
+  .planner-tasks-workspace .task-missed-heading {margin-top:8px}
   .app-shell .planner-v05-list-heading.task-priority-summary h3 {font-size:clamp(20px,1.45vw,24px)}
   .task-priority-summary::before,.planner-v05-agenda-title::before {width:min(35%,330px); opacity:.12}
   .app-shell .planner-v05-list .planner-v052-task-row {
@@ -611,17 +613,37 @@
   .app-shell .planner-v05-agenda-title {min-height:106px; padding:13px 15px}
   .app-shell .planner-v05-agenda .illustrated-empty {min-height:clamp(221px,27vh,293px)}
   .app-shell .planner-v05-agenda .illustrated-empty .auleno-illustration {width:clamp(125px,10vw,190px)}
-  .app-shell .planner-v05-agenda .planner-v05-task {padding:8px 7px; gap:8px}
+  .app-shell .planner-v05-agenda {
+    padding:0 0 0 14px; border:0; border-inline-start:1px solid var(--line); border-radius:0; background:transparent;
+  }
+  .planner-v05-agenda h4 {margin:14px 0 5px}
+  .app-shell .planner-v05-agenda .planner-v05-task {padding:7px 4px; gap:8px}
+  .planner-v05-agenda .planner-v05-task > .task-completion-check {margin:4px 0 0}
+  .planner-v05-agenda .planner-v05-taskbody {display:flex; flex-wrap:wrap; align-items:center; gap:3px 8px}
+  .planner-v05-agenda .planner-v05-taskbody > :is(.planner-v05-task-heading,.planner-v05-task-reference,.planner-v05-task-extra) {flex-basis:100%}
   .planner-v05-agenda .planner-v05-task-heading strong {overflow-wrap:anywhere}
+  .planner-v05-agenda .planner-v05-taskbody > :is(.planner-v05-task-context,.planner-calendar-row-metadata,.planner-v05-task-extra) {margin:0}
+  .planner-v05-agenda .planner-calendar-row-metadata {flex:0 1 auto; gap:3px 7px}
+  .planner-v05-agenda .planner-v05-row-actions {max-width:none; flex-wrap:nowrap}
+  .app-shell .planner-v05-agenda .planner-v05-row-actions .icon-btn {min-width:32px; min-height:34px}
   .app-shell .planner-v052-unscheduled .planner-v05-inbox-toggle {padding:7px 10px; min-height:51px}
   .planner-v05-inbox.calendar-inbox-grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
   .app-shell .planner-v05-inbox.calendar-inbox-grid .planner-v05-task {margin:0; min-height:70px; padding:8px; gap:8px}
   .calendar-inbox-grid .planner-v05-taskbody {overflow-wrap:anywhere}
+  .app-shell .calendar-inbox-grid .planner-v05-task[data-unscheduled] {
+    display:grid; grid-template-columns:14px 18px minmax(0,1fr) max-content; align-items:center;
+  }
+  .calendar-inbox-grid .planner-v05-task > .task-completion-check {margin:0}
+  .calendar-inbox-grid .planner-v05-task-heading {gap:6px}
+  .planner-v05-task[data-unscheduled] .planner-v05-row-actions {align-items:center}
+  .planner-v05-task[data-unscheduled] .planner-v052-plan {min-height:34px}
 }
 @media(min-width:1201px) {
   .app-shell .planner-v05-calendar-layout {grid-template-columns:minmax(0,1.62fr) minmax(300px,1fr); gap:22px}
 }
 @media(min-width:1600px) {
+  .app-shell .calendar-workspace-card .planner-v05-toolbar {padding-bottom:12px; margin-bottom:12px}
+  .app-shell .calendar-workspace-card .planner-v05-calendar-heading {margin-bottom:13px}
   .planner-v05-inbox.calendar-inbox-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:620px) {

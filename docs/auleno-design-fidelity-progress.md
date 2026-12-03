@@ -230,4 +230,14 @@ Source checkpoint 65daedd preserves A01 and its documentation. At 1920 × 1080 i
 
 All 279 frontend tests, TypeScript, the production Web build and shared desktop frontend export passed. Chromium verified all five tabs, empty states and long names, real PDF.js opening, separate academic progress, paper filtering, pagination, attempt recording, solution pairing and practice stopwatch startup. The existing banner and tab geometry and 30 non-Study layout comparisons matched their settled baselines.
 
-The local Auleno-polish-G10-A02-review.zip contains 318 screenshots, two comparison PNGs, a gallery, measurements, logs, the changed-files list, a manual checklist and rollback instructions. Installed Windows and macOS visuals and live-account acceptance remain pending. Await G10-A02 approval. G10-A03, G10-U and M01 remain pending.
+The local Auleno-polish-G10-A02-review.zip contains 318 screenshots, two comparison PNGs, a gallery, measurements, logs, the changed-files list, a manual checklist and rollback instructions. Installed Windows and macOS visuals and live-account acceptance remain pending. G10-A02 is design-approved. Continue with the individually authorized G10-A03.
+
+## G10-A03 · Tasks and Calendar audit polish
+
+Starts from ca998ad on feat/home-dashboard-spacing. All approved groups and prior local documentation checkpoints are in ancestry.
+
+- [x] Recheck the G04 audit against the frozen A02 build and approved Stage C. At 1920 × 1080, the Tasks first row starts at y=581.3 vs 550.9, the Calendar grid at y=427.1 vs 408.1, and the deadline row is 115.2 vs 88.8 CSS px.
+- [x] Tighten desktop Tasks spacing, opt into the A01 overview treatment, label filtered counts and align unscheduled actions.
+- [x] Tighten the wide Calendar grid spacing and simplify the selected-day surface and agenda. Preserve the laptop grid position.
+- [ ] Verify desktop states, independent dates, cross-page activity updates and unaffected workspace styling.
+- [ ] Validate the before, after and approved-reference archive and record the individual backlog outcomes.
