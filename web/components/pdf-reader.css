@@ -108,7 +108,6 @@
   .pdfjs-scroll .textLayer .highlight.selected { outline: 1px solid #935510; }
 }
 .pdfjs-loading { background: color-mix(in srgb,var(--soft) 96%,transparent); }
-.pdfjs-loading .pdf-opening-card { width: min(100%,500px); }
 .pdfjs-loading .pdf-opening-card > strong { font-size: 1.32rem; }
 .pdf-opening-progress { width: min(100%,280px); height: 7px; accent-color: var(--teal); }
 

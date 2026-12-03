@@ -1772,13 +1772,16 @@ html[data-study-hub-theme="light"]{color-scheme:light}
   outline:0!important;outline-offset:0!important;box-shadow:none!important;
 }
 /* Loading starts in the same click that requests a PDF; never fake a % indicator. */
-.pdf-opening{background:color-mix(in srgb,var(--bg) 96%,transparent);display:grid;place-items:center;padding:24px;z-index:110}
+.pdf-opening{background:color-mix(in srgb,var(--bg) 96%,transparent);display:grid;place-items:center;padding:20px;z-index:110}
+.pdf-opening:not(.pdf-dock-opening){background:#0b1410b8;backdrop-filter:blur(5px)}
 .pdf-opening-card{
-  background:var(--paper);border:1px solid var(--line);border-radius:21px;
+  background:var(--paper);border:1px solid var(--line);border-radius:19px;
   display:flex;flex-direction:column;align-items:center;text-align:center;
-  gap:13px;padding:clamp(24px,4vw,42px);width:min(96vw,500px);
-  box-shadow:0 25px 70px rgba(5,3,8,.35);
+  gap:13px;padding:clamp(24px,4vw,32px);width:min(100%,460px);
+  box-shadow:0 20px 70px #0004;
 }
+.pdf-opening:not(.pdf-dock-opening) .pdf-opening-card>.auleno-illustration{width:min(230px,100%);height:145px}
+.pdf-opening:not(.pdf-dock-opening) .pdf-opening-card>.auleno-illustration img{width:100%;height:100%;object-fit:contain}
 .pdf-opening-icon{width:60px;height:60px;border-radius:18px;display:grid;place-items:center;background:var(--soft);color:var(--teal)}
 .pdf-opening-card h2{font-size:1.32rem;color:var(--text);margin:4px 0 0}
 .pdf-opening-filename{display:block;max-width:100%;font-size:.9rem;color:var(--text);overflow-wrap:anywhere}
