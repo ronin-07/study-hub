@@ -39,7 +39,8 @@
 - G07 immersive landscape scaling resolved in G10-A06. Fit Page uses the available width and height at all three release widths. The documented desktop canvas cap and split-pane failure are resolved.
 - G07 search control balance and loading/recovery integration resolved in G10-A06. Real tab names, labeled actions, numbered thumbnails, reader footer, and contextual preparation stay distinct from the static Stage C mock. The G07 standard-reader proportions remain approved.
 - Installed Windows WebView2 and macOS WKWebView outline and scaling checks and live Drive acceptance remain open. No further desktop redesign is required for the retained functional controls.
-- Retain the G08 desktop entry landmarks for final review. The reference-width hero and Login headings sit about 27 and 28 px lower and Welcome about 24 px higher, with working controls and stable status space.
+- G08 heading position, feature copy and footer branding resolved in G10-A07. Landing, Login and Welcome headings align within 1 CSS px of Stage C at the three release sizes. The shorter desktop layout keeps the Welcome controls usable and the setup feedback scrollable.
+- Retain the existing twelve marketing screenshots and responsive variants for the G10-F final refresh. Real public links, desktop private-preview messaging and direct sample entry remain deliberate product differences from Stage C.
 - Run the cross-page desktop layout and interaction matrix on the three release viewport sizes, including typography, keyboard access, focus and scroll behavior.
 - Consolidate prior verification and remaining release gates, including native installs/upgrades and controlled Firebase and Drive checks.
 
@@ -314,5 +315,11 @@ G10-A06 is approved. The starting checkpoint is `57f1697` on `feat/home-dashboar
 
 - [x] Pin the Web and desktop exports and remeasure the approved Stage C entry prototype. At 1920 × 1080 the headings were 27.3 px below, 28.3 px below and 24.4 px above their respective targets. Existing headings already use approved Manrope weight 650.
 - [x] Refine the public hero, informative section ledes and branded footer. Align Login and Desktop Welcome independently while keeping the artwork, controls and status geometry stable.
-- [ ] Verify desktop onboarding, Google sign-in recovery, short-height layouts, unchanged workspace styling and existing preview assets.
-- [ ] Validate the before, after and approved-reference review archive and record the G08 audit dispositions.
+- [x] Verify desktop onboarding, Google sign-in recovery, short-height layouts, unchanged workspace styling and existing preview assets.
+- [x] Record the G08 audit dispositions and validate the before, after and approved-reference review evidence.
+
+The source checkpoint is `0c0cc7f`. At 1920 × 1080 the Landing, Login and Desktop Welcome headings sit at y=298.91, 432.27 and 367.13 CSS px. The corresponding Stage C measurements are 299.20, 431.98 and 367.02. The one-line and two-line layouts, approved Manrope 650 weight, preview geometry and existing form widths are preserved. Setup error text scrolls within the status area without moving either action.
+
+The 279 frontend and 14 isolated backend tests passed. TypeScript, the production Web build and shared desktop export passed. Chromium verified all three desktop resolutions and an additional 1366 × 640 viewport in both themes. The desktop export opened a real blank personal workspace and a separate sample workspace through the local sidecar. All 24 marketing asset files are byte-identical to the pinned checkpoint, and all 36 paired checks of the six workspace pages matched.
+
+`Auleno-polish-G10-A07-review.zip` contains 380 decoded PNGs including both comparison boards, the full screenshot gallery, CSS-pixel measurements, raw logs, the manual checklist and rollback instructions. Live Google sign-in, installed desktop WebViews and upgrades remain pending acceptance. G10-A07 is ready for approval.

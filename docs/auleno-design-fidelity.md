@@ -637,3 +637,11 @@ The source checkpoints `83bdc82`, `83fdab9` and `437c319` build on `baaa872`. Im
 At 2560 × 1440, the landscape PDF grew from 1394 × 783 to 2388 × 1343 CSS px with only the selected page visible. At 1366 × 768 it stays 1193 × 671. Both portrait sizes remain height-limited, and standard Fit Page retains its proportions. The selected page survives the Fit Width and mini-reader transitions.
 
 All 279 frontend and 41 backend tests passed, with TypeScript, the production Web build and the shared Windows/macOS export. In Chromium, ten Web and six desktop-export repetitions reached the original textbook outline's exact page. Nested and named outline destinations, PDF hyperlinks, notes and saved-page restoration also passed. The Web cache test verified conditional responses and permission denial against controlled Drive responses. The review ZIP contains the two comparison boards, landmarks, per-page dimensions, raw traces, a manual checklist and rollback instructions. Live accounts and installed Windows and macOS remain release checks.
+
+## G10-A07 · Landing, Login and Desktop Welcome audit polish
+
+Source checkpoint `0c0cc7f` builds on `57f1697`. Landing uses the existing hero preview with clearer platform availability, feature ledes and a branded footer. The Login and Welcome layouts align independently. The 62 px feedback area keeps the forms and artwork fixed during pending and error states and lets keyboard users scroll long setup errors.
+
+The headings match the Stage C vertical landmarks within 1 CSS px at all three release widths. At 1920 × 1080 their y positions are 298.91, 432.27 and 367.13 CSS px. The app preserves the approved Manrope weight of 650, headline line counts and control dimensions. All twelve marketing images and their responsive variants are retained for G10-F.
+
+All 279 frontend and 14 isolated backend tests passed, along with TypeScript, the production Web build and shared desktop export. Chromium verified both themes at the release widths and at 1366 × 640, including Login failure and recovery, initial personal and sample workspaces, and 36 paired shared-style checks. The review archive includes three-way comparisons, landmarks, logs, the manual Preview checklist and rollback instructions. Installed Windows and macOS, live Google sign-in and screen-reader acceptance remain release checks.
