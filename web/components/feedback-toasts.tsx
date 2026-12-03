@@ -5,13 +5,14 @@ import { X } from 'lucide-react';
 import { AulenoIllustration, type AulenoScene } from '@/components/auleno-art';
 import { NotificationIcon, type NotificationIconName } from '@/components/notification-icon';
 import { aulenoBrand } from '@/lib/brand';
-import { appendFeedback, feedbackDismissDelay } from '@/lib/feedback-queue';
+import { appendFeedback, feedbackDismissDelay, type FeedbackKind } from '@/lib/feedback-queue';
 
 export type FeedbackAction = { label: string; onClick: () => void | Promise<void> };
 export type FeedbackMessage = {
   title: string;
   detail?: string;
-  kind?: 'success' | 'error' | 'info';
+  kind?: FeedbackKind;
+  interruptsFocus?: boolean;
   icon?: NotificationIconName;
   illustration?: AulenoScene;
   action?: FeedbackAction;
@@ -33,7 +34,14 @@ export function useFeedbackToasts() {
     const id = ++sequence.current;
     setMessages(previous => appendFeedback(previous, { ...message, id }));
     const delay = feedbackDismissDelay(message.kind, !!message.action);
-    if (delay !== null) timers.current.set(id, window.setTimeout(() => dismiss(id), delay));
+    if (delay !== null) {
+      const expire = () => {
+        if (document.activeElement?.closest(`[data-feedback-id="${id}"]`)) {
+          timers.current.set(id, window.setTimeout(expire, 1000));
+        } else dismiss(id);
+      };
+      timers.current.set(id, window.setTimeout(expire, delay));
+    }
     return id;
   }, [dismiss]);
   useEffect(() => () => {
@@ -50,18 +58,27 @@ export function useFeedbackToasts() {
 
 export function FeedbackToasts({ messages, dismiss }: { messages: Toast[]; dismiss: (id: number) => void }) {
   if (!messages.length) return null;
-  return <div className="study-feedback-stack" aria-label={`${aulenoBrand.name} notifications`}>
+  return <section className="study-feedback-stack" aria-label={`${aulenoBrand.name} notifications`}>
     {messages.map(message => {
       const kind = message.kind ?? 'info';
-      return <div key={message.id} className={`study-feedback-toast au-toast-enter is-${kind}`} role={kind === 'error' ? 'alert' : 'status'}>
+      return <article key={message.id} data-feedback-id={message.id} className={`study-feedback-toast au-toast-enter is-${kind}`}
+        onKeyDown={event => {
+          if (event.key !== 'Escape') return;
+          event.preventDefault();
+          event.stopPropagation();
+          dismiss(message.id);
+        }}>
         {message.illustration
           ? <AulenoIllustration scene={message.illustration}/>
           : <span className="study-feedback-icon"><NotificationIcon name={message.icon ?? kind}/></span>}
-        <div className="study-feedback-body"><strong>{message.title}</strong>{message.detail && <span>{message.detail}</span>}
+        <div className="study-feedback-body">
+          <div className="study-feedback-copy" role={kind === 'error' ? 'alert' : 'status'}>
+            <strong>{message.title}</strong>{message.detail && <span>{message.detail}</span>}
+          </div>
           {message.action && <button className="study-feedback-action" type="button" onClick={() => { dismiss(message.id); void message.action?.onClick(); }}>{message.action.label}</button>}
         </div>
-        <button type="button" className="study-feedback-dismiss" aria-label={`Dismiss ${message.title}`} onClick={() => dismiss(message.id)}><X size={16}/></button>
-      </div>;
+        <button type="button" className="study-feedback-dismiss" aria-label={`Dismiss ${message.title}`} onClick={() => dismiss(message.id)}><X size={16} aria-hidden="true"/></button>
+      </article>;
     })}
-  </div>;
+  </section>;
 }

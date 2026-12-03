@@ -1,11 +1,18 @@
-export type FeedbackKind = 'success' | 'error' | 'info';
+export type FeedbackKind = 'success' | 'error' | 'info' | 'warning';
+
+type FeedbackPriority = { kind?: FeedbackKind; interruptsFocus?: boolean };
+
+export function visibleFeedback<T extends FeedbackPriority>(messages: T[], immersive: boolean): T[] {
+  return immersive ? messages.filter(message => message.kind === 'error' && message.interruptsFocus) : messages;
+}
 
 /** Preserve errors when the notification stack is full, and suppress duplicate titles. */
-export function appendFeedback<T extends { title: string; kind?: FeedbackKind }>(previous: readonly T[], incoming: T): T[] {
+export function appendFeedback<T extends FeedbackPriority & { title: string }>(previous: readonly T[], incoming: T): T[] {
   const next = [...previous.filter(message => message.title !== incoming.title || message.kind !== incoming.kind), incoming];
   if (next.length <= 3) return next;
   const firstNonError = next.findIndex(message => (message.kind ?? 'info') !== 'error');
-  next.splice(firstNonError < 0 ? 0 : firstNonError, 1);
+  const firstNonCritical = next.findIndex(message => !message.interruptsFocus);
+  next.splice(firstNonError >= 0 ? firstNonError : Math.max(0, firstNonCritical), 1);
   return next;
 }
 

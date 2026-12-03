@@ -174,7 +174,7 @@ Starts from `d25a18c` on `feat/home-dashboard-spacing`. Preserve the approved G0
 
 - [x] Read the G09 brief, shared rules, reference index and integrated Stage C Support prototype. Preserve the existing G08 build for baseline evidence.
 - [x] Keep the shared startup artwork and readiness gate. Add an accessible indeterminate status and a reduced-motion-aware reveal after the workspace is ready.
-- [ ] Verify neutral notifications and immersive interruption behavior.
+- [x] Apply neutral notifications, semantic accents, keyboard dismissal and focus-session-only interruptions. Targeted feedback and startup tests passed.
 - [ ] Verify full-workspace recovery and localized failures, real Retry and Return actions, and data retention.
 - [ ] Complete functional regression checks and then build the separate review archive.
 

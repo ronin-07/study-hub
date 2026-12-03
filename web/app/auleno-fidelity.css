@@ -639,7 +639,7 @@
   margin:0 0 14px; padding:9px 11px; border-radius:8px;
   border:1px solid var(--status-danger-line); background:var(--overdue-fill); color:var(--overdue-ink);
 }
-.study-feedback-toast > .auleno-illustration {width:44px; flex:none}
+.study-feedback-toast > .auleno-illustration {width:38px; flex:none}
 @media(max-width:810px) {
   .app-shell .main-area > .page-content {padding-bottom:calc(96px + env(safe-area-inset-bottom))}
   .app-shell .mobile-nav button {min-height:44px}

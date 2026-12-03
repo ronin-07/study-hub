@@ -48,6 +48,7 @@ import { TasksPlanner } from '@/components/tasks-planner';
 import { IllustratedEmptyState } from '@/components/illustrated-empty-state';
 import { CourseActionsMenu } from '@/components/course-actions-menu';
 import { FeedbackToasts, useFeedbackToasts, type FeedbackMessage } from '@/components/feedback-toasts';
+import { visibleFeedback } from '@/lib/feedback-queue';
 import { COMPLETION_HOLD_MS, COMPLETION_EXIT_MS, presentCompletingItems, type CompletionPhase } from '@/lib/task-completion-presentation';
 import { isActionable, isOverdue, todayPriorities, upcomingDeadlines, summarizeWork, focusTasksForContext, focusTaskLabel } from '@/lib/task-view';
 import { bulkPdfLimit, selectListedPdfs } from '@/lib/bulk-resources';
@@ -510,7 +511,7 @@ export default function Page() {
     // An immediate ref guard prevents double submits before React commits busy=true.
     if (mutationBusyRef.current) return false;
     const removingResource=mutation?.collection==='resources'&&(mutation.removeWithLinks===true||mutation.detachLinks===true);
-    if(removingResource&&pendingItemsRef.current.size){notify({kind:'error',title:'Wait for activity saves',detail:'Try removing the resource once the activity updates finish.'});return false;}
+    if(removingResource&&pendingItemsRef.current.size){notify({kind:'warning',title:'Wait for activity saves',detail:'Try removing the resource once the activity updates finish.'});return false;}
     mutationBusyRef.current=true;
     resourceRemovalBusyRef.current=removingResource;
     setBusy(true);setError('');
@@ -803,7 +804,7 @@ export default function Page() {
     }catch(e){
       if(sameUser()){
         const detail=`${e instanceof Error?e.message:'Please retry.'} Refresh if another tab changed the session.`;
-        notify({kind:'error',title:'Focus action failed',detail});
+        notify({kind:'error',interruptsFocus:!onFailure,title:'Focus action failed',detail});
         onFailure?.(detail);
       }
       return false;
@@ -1345,7 +1346,7 @@ export default function Page() {
   }
 
   return <><div inert={desktopChanging} data-immersive-focus={immersive||undefined} className={`app-shell workspace-ready ${theme==='dark'?'theme-dark':''}${sidebarResizing?' sidebar-is-resizing':''}`}>
-    <FeedbackToasts messages={immersive?feedbackMessages.filter(message=>message.kind==='error'):feedbackMessages} dismiss={dismissFeedback}/>
+    <FeedbackToasts messages={visibleFeedback(feedbackMessages,immersive)} dismiss={dismissFeedback}/>
     <aside className={'sidebar'+(sidebarCollapsed?' is-collapsed':'')} style={sidebarWidth===null?undefined:{'--sidebar-user-width':`${sidebarWidth}px`} as CSSProperties}>
       <div className="sidebar-header">
         <div className="brand"><AulenoMark/><div className="sidebar-brand-copy"><strong>{aulenoBrand.name}</strong></div></div>

@@ -80,21 +80,6 @@ html:not([data-study-hub-theme="light"]) .premium-not-found .brand-symbol-plain 
 .premium-not-found .btn:hover {background:color-mix(in srgb,var(--au-primary) 93%,var(--paper))}
 .premium-not-found .btn:focus-visible {outline-color:var(--au-focus)!important}
 
-.app-shell .study-feedback-toast {
-  --feedback-accent:var(--au-info); background:var(--paper); color:var(--text); border-color:var(--line);
-  border-left:2px solid var(--feedback-accent); border-radius:var(--au-radius); box-shadow:var(--shadow);
-}
-.app-shell .study-feedback-toast.is-success {--feedback-accent:var(--au-success)}
-.app-shell .study-feedback-toast.is-error {--feedback-accent:var(--au-error)}
-.app-shell .study-feedback-icon {
-  display:grid; place-items:center; width:32px; height:32px; flex:none; margin:0;
-  color:var(--feedback-accent); background:color-mix(in srgb,var(--feedback-accent) 12%,var(--paper)); border-radius:8px;
-}
-.app-shell .study-feedback-body span {color:var(--muted)}
-.app-shell .study-feedback-dismiss {color:var(--muted); border-color:var(--line); background:var(--paper)}
-.app-shell .study-feedback-dismiss:hover {color:var(--text); background:var(--soft)}
-.app-shell .study-feedback-action {color:var(--teal); background:var(--soft); border-color:var(--line)}
-
 .app-shell.auleno-startup {
   display:grid; place-items:center; min-height:100svh; padding:30px 22px; background:var(--bg);
 }
