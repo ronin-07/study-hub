@@ -340,17 +340,28 @@
 @media(prefers-reduced-motion:reduce) {.auth-content {animation:none}}
 
 /* One scene and one readiness indicator from authentication through workspace load. */
-.app-shell.auleno-startup .auleno-interior {opacity:1}
-.auleno-startup .auleno-interior img {object-position:center 50%}
+.auleno-startup {
+  --startup-art:url('/brand/final/splash-day.webp');
+  min-height:100svh; background:var(--bg); color:var(--text);
+}
+.auleno-startup.au-scene::before {content:""; opacity:1; background:var(--startup-art) center/cover no-repeat}
+html:not([data-study-hub-theme="light"]) .auleno-startup {--startup-art:url('/brand/final/splash-night.webp')}
+html:not([data-study-hub-theme="light"]) .auleno-startup.au-scene::before {opacity:1}
+html:not([data-study-hub-theme="light"]) .auleno-startup .brand-symbol {display:none}
+html:not([data-study-hub-theme="light"]) .auleno-startup .brand-symbol-reversed {display:block}
+@media(max-width:960px) {
+  .auleno-startup {--startup-art:url('/brand/final/splash-day-960.webp')}
+  html:not([data-study-hub-theme="light"]) .auleno-startup {--startup-art:url('/brand/final/splash-night-960.webp')}
+}
 .auleno-startup.au-scene::after {
   background:radial-gradient(ellipse at 50% 48%,#f7f6f2ef 0%,#f7f6f2b3 22%,#f7f6f21f 52%,transparent 74%);
 }
 html:not([data-study-hub-theme="light"]) .auleno-startup.au-scene::after {
   background:radial-gradient(ellipse at 50% 48%,#131f18d4 0%,#131f18a6 24%,#10191129 61%);
 }
-.auleno-startup .au-splash-content .brand-symbol-plain img {width:clamp(55px,9vw,100px)}
-.auleno-startup .au-splash-content .au-wordmark {font-size:clamp(2.2rem,5vw,4.45rem); color:var(--text)}
-.auleno-startup .au-loader {margin-top:16px; width:min(150px,52vw); height:3px}
+.auleno-startup .au-splash-content .brand-symbol-plain img {width:clamp(55px,9vw,104px)}
+.auleno-startup .au-splash-content .au-wordmark {font-size:clamp(2.2rem,5vw,68px); color:var(--text)}
+.auleno-startup .au-loader {margin-top:clamp(16px,3vw,32px); width:min(148px,52vw); height:3px}
 .auleno-startup .au-status {font-size:.76rem}
 @media(prefers-reduced-motion:no-preference) {
   .workspace-ready .main-area > .page-content {animation:workspace-reveal var(--au-transition) ease-out}

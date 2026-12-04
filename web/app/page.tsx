@@ -112,7 +112,8 @@ export default function Page() {
     };
   },[]);
   const [tab,setTab] = useState<Tab>('today');
-  const [theme,setTheme] = useState<'light'|'dark'>('dark');
+  const [activeTheme,setTheme] = useState<'light'|'dark'|null>(null);
+  const theme = activeTheme ?? 'dark';
   const [sidebarCollapsed,setSidebarCollapsed] = useState(false);
   const [sidebarWidth,setSidebarWidth] = useState<number|null>(null);
   const [sidebarResizing,setSidebarResizing] = useState(false);
@@ -353,9 +354,12 @@ export default function Page() {
     return ()=>{clearInterval(id);document.removeEventListener('visibilitychange',refresh);};
   },[]);
   useEffect(()=>{
-    const preference=window.localStorage.getItem('studyhub-theme');
-    setFocusMotion(window.localStorage.getItem('studyhub-focus-motion') !== 'off');
-    if(preference==='dark'||preference==='light')setTheme(preference);
+    let preference=document.documentElement.dataset.studyHubTheme;
+    try {
+      preference=window.localStorage.getItem('studyhub-theme') ?? preference;
+      setFocusMotion(window.localStorage.getItem('studyhub-focus-motion') !== 'off');
+    } catch { /* The default remains available without browser storage. */ }
+    setTheme(preference==='light'?'light':'dark');
     if(desktopBuild&&sessionStorage.getItem('studyhub-after-workspace-move')){
       sessionStorage.removeItem('studyhub-after-workspace-move');
       setTab('settings');
@@ -365,11 +369,12 @@ export default function Page() {
   // Apply the active theme to the document too: iOS Safari can expose the root
   // canvas behind the app during overscroll and around the safe areas.
   useEffect(()=>{
-    document.documentElement.dataset.studyHubTheme=theme;
-    document.documentElement.style.colorScheme=theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',aulenoBrand.themeColor[theme]);
-    if(desktopBuild)void applyDesktopTitleBar(theme==='dark').catch(()=>{});
-  },[theme]);
+    if (!activeTheme) return;
+    document.documentElement.dataset.studyHubTheme=activeTheme;
+    document.documentElement.style.colorScheme=activeTheme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',aulenoBrand.themeColor[activeTheme]);
+    if(desktopBuild)void applyDesktopTitleBar(activeTheme==='dark').catch(()=>{});
+  },[activeTheme]);
   useEffect(()=>{
     try {
       setSidebarCollapsed(window.localStorage.getItem('studyhub-sidebar-collapsed')==='true');
@@ -1349,7 +1354,7 @@ export default function Page() {
   if (useFirebase&&authReady&&!user) return <WebEntry theme={theme} onToggleTheme={toggleTheme} onSignIn={signIn}/>;
   const currentWorkspaceReady=snapshotReady&&loadedUserRef.current===(user?.uid||'local');
   if (!authReady||(!currentWorkspaceReady&&(loading||!snapshotIssue))) {
-    return <AulenoStartup theme={theme} status="Loading your workspace…"/>;
+    return <AulenoStartup status="Loading your workspace…"/>;
   }
   if (!currentWorkspaceReady&&snapshotIssue) {
     const accountIssue=snapshotIssue.kind==='auth'||snapshotIssue.kind==='access';

@@ -330,5 +330,10 @@ The 279 frontend and 14 isolated backend tests passed. TypeScript, the productio
 
 - [x] Confirmed a clean `feat/home-dashboard-spacing` at `a18e205`, with A07 source `0c0cc7f` and verification `16d7918` in history. Retain the passing dependency-audit fix.
 - [x] Located the approved Stage C Support prototype, reusable G09 browser and desktop probes, and preserved PDF fixture. Prior generated archives were cleared at the user's request. Freeze new before evidence from this branch.
-- [ ] Measure and save the application baseline and approved reference in both themes at all three release widths. Build and capture processes are started.
-- CP1 splash, CP2 recovery, CP3 notifications, CP4 regression testing and CP5 the review package are pending. A06 PDF UI changes are verification-only.
+- [x] Froze both compiled targets. The reference-width splash mark measures 100 vs 104 CSS px and the loader 150 × 3 vs 148 × 3 CSS px. The standard recovery and toast widths already match at 1060 and 410 CSS px. Save the remaining capture batches as they finish.
+
+### CP1 · Shared splash
+
+- [x] Aligned the mark, loader and type scale with Stage C. Bootstrap the saved theme from a local script before hydration, and let the shared splash select its artwork through the document palette.
+- Targeted startup tests passed 8/8. No failed tests at this checkpoint. The browser first-paint probe, shared desktop and production builds are pending CP4. Baseline and Stage C evidence are saved under the A08 review directory.
+- CP2 recovery and CP3 notifications are pending. A06 PDF UI is verification-only.
