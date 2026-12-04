@@ -14,35 +14,36 @@
 - [x] G10-A01.3 Course covers display the missed and overdue counts once. Planned-today information, progress, and course actions are preserved.
 - [x] G10-A01.4 Blank and established workspaces have distinct empty Home states. Setup, task, and Calendar destinations were verified.
 
-- Recheck the approved G01 Home composition, including the remaining footer spacing and seven-day cell proportions.
+- Deferred to G10-F desktop review. Recheck the approved G01 Home composition, including the remaining footer spacing and seven-day cell proportions.
 - [x] G10-A02.1 Refine Study artwork framing and fade using the existing light and dark assets.
 - [x] G10-A02.2 Reduce the height of the Study semester with no courses. Preserve the first-semester welcome and centered past-paper library.
 - [x] G10-A02.3 Compact Course Library and Week Resources filters. Align preview and management controls.
 - [x] G10-A02.4 Align Overview checklist buttons, progress track and attachment controls. Tighten the centered weekly and revision empty panels.
 - [x] G10-A02.5 Refine Exam Prep summary-card internals. Verify separate progress, paper actions, filters, pagination and practice.
-- Keep Exam Prep banner crowding, exam aids expansion, and cross-tab banner height and navigation stability in G10-U. The full runtime toolbar and resource actions explain remaining differences from Stage C.
+- Deferred to G10-U. Exam Prep banner crowding, exam aids expansion, and cross-tab banner height and navigation stability. Accepted deviation for the full runtime toolbar and resource actions.
 - [x] G10-A03.1 Tighten the Tasks toolbar-to-first-row spacing and reuse the A01 overview-card surface. Preserve existing type sizes and semantic statuses.
 - [x] G10-A03.2 Distinguish filtered results from the selected tab’s total. Align icons and controls for unscheduled activities while retaining real filters and actions.
 - [x] G10-A03.3 Tighten wide Calendar grid spacing and preserve the laptop grid position. Keep current and selected dates distinct.
 - [x] G10-A03.4 Simplify the selected-day surface, compact deadline rows and align metadata and actions. Verify the drawer, keyboard interactions, independent planned and due dates, and cross-page updates.
-- Retain the laptop Calendar agenda’s remaining height where date metadata wraps. The app preserves its completion, Focus, details and scheduling controls. Combined filters and mixed-date fixtures have no exact Stage C equivalent.
+- Accepted deviation. The laptop Calendar agenda wraps date metadata and retains completion, Focus, details and scheduling controls. Combined filters and mixed-date fixtures have no exact Stage C equivalent.
 - [x] G10-A04.1 Give bulk review a separate destination scroll area and reserved action footer. Verify a 30-file batch, full final-row clearance, keyboard dismissal and focus restoration.
 - [x] G10-A04.2 Compact the single-link form while keeping filename details, match confidence, all destinations and confirmation controls.
 - [x] G10-A04.3 Align source labels and document actions in the grid. Preserve complete filename access, card widths and artwork.
 - [x] G10-A04.4 Tighten the empty Added PDFs heading gap. Preserve the bookshelf and the existing discovery or upload actions.
-- Retain the difference between the Stage C inline bulk design and the native application dialog. Keep the dialog's real per-file destinations, recovery and keyboard behavior. Native pickers and live Drive remain release checks.
+- Accepted deviation for the Resources bulk dialog with real per-file destinations and recovery. Native pickers and live Drive require release verification.
 - [x] G10-A05.1 Stabilize the live standard and immersive dial positions, preserving the approved reference-width dial and typography.
 - [x] G10-A05.2 Bring setup padding, selectors, presets and the weekly goal rail closer to the reference.
 - [x] G10-A05.3 Improve the daytime ring with matte colors and local shading. Preserve both assets, breathing, pause and reduced-motion behavior.
 - [x] G10-A05.4 Refine the non-blocking illustrated completion toast. Verify duration review, retry and single persistence.
-- Retain the small G06 history-row and immersive-position differences in the desktop record. The laptop setup panel retains live controls and guidance, and the app keeps its manual review and completion toast.
+- Accepted deviation for the small G06 history-row and immersive-position differences. The laptop setup panel retains live controls and guidance, and the app keeps its manual review and completion toast.
 - G07 immersive landscape scaling resolved in G10-A06. Fit Page uses the available width and height at all three release widths. The documented desktop canvas cap and split-pane failure are resolved.
 - G07 search control balance and loading/recovery integration resolved in G10-A06. Real tab names, labeled actions, numbered thumbnails, reader footer, and contextual preparation stay distinct from the static Stage C mock. The G07 standard-reader proportions remain approved.
-- Installed Windows WebView2 and macOS WKWebView outline and scaling checks and live Drive acceptance remain open. No further desktop redesign is required for the retained functional controls.
+- Requires release verification. Installed Windows WebView2 and macOS WKWebView outline and scaling checks and live Drive acceptance remain open.
 - G08 heading position, feature copy and footer branding resolved in G10-A07. Landing, Login and Welcome headings align within 1 CSS px of Stage C at the three release sizes. The shorter desktop layout keeps the Welcome controls usable and the setup feedback scrollable.
-- Retain the existing twelve marketing screenshots and responsive variants for the G10-F final refresh. Real public links, desktop private-preview messaging and direct sample entry remain deliberate product differences from Stage C.
-- Run the cross-page desktop layout and interaction matrix on the three release viewport sizes, including typography, keyboard access, focus and scroll behavior.
-- Consolidate prior verification and remaining release gates, including native installs/upgrades and controlled Firebase and Drive checks.
+- Deferred to G10-F. Final refresh of the twelve marketing screenshots and responsive variants. Accepted deviation for real public links, desktop private-preview messaging and direct sample entry.
+- Resolved for G10-A08. Shared splash landmark sizes and first-paint theme, full recovery type hierarchy, localized notice prominence and focus, and notification accessibility and layout.
+- Accepted deviation for G10-A08. Compact contextual recovery surfaces, readiness-specific copy, the three-item notification limit, functional PDF controls and localized split failure.
+- Requires release verification in G10-F. Consolidate cross-page keyboard and scroll checks, native install/upgrade acceptance, actual screen-reader announcements and live Firebase and Drive.
 
 ### Group 07 outline-navigation status
 
@@ -355,3 +356,9 @@ The 279 frontend and 14 isolated backend tests passed. TypeScript, the productio
 - [x] 280 frontend tests, TypeScript, zero-vulnerability npm audit, sequential Web and desktop builds, and 28 isolated backend tests passed. Two initial source-pattern assertions were updated to verify the new theme and wrapper markup.
 - [x] Passed six Web and six desktop-export viewport/theme combinations, 36 shared style comparisons, and focused A06 PDF and A07 entry regressions. Confirmed theme and artwork before hydration, actual readiness, workspace preservation, retry and focus, four notice kinds, long simultaneous notices, and advancing elapsed time after an Immersive notification.
 - CP5 archive validation and GitHub installer builds are pending. Screen-reader audio, live account OAuth and live Drive, installed-app visuals and broad release acceptance remain release checks.
+
+### CP5 · Visual verification and review package
+
+- [x] Compared the saved Web and desktop exports with the approved Stage C Support prototype. The shared mark is 104 × 87.88 CSS px, loader 148 × 3, recovery frame 1060 px wide and notifications 410 px wide at all three release widths. Both themes meet the measured text and icon contrast checks.
+- [x] Saved 428 decoded PNGs in the review set, including the comparison boards, and validated the gallery links and ZIP CRC. The ZIP carries the measurements, status, changed-file and rollback reports, the raw logs and Preview checklist.
+- GitHub Web checks and Windows x64 / macOS Apple Silicon installer jobs are the publishing checks after this local checkpoint. Record their observed outcome in the review package. Consolidated release acceptance stays in G10-F.
