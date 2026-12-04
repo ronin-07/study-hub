@@ -49,7 +49,7 @@ export function WorkspaceRecovery({ theme, label, title, detail, scene, diagnost
 export function RecoveryNotice({ title, detail, icon, scene, children }: {
   title: string; detail?: string; icon: NotificationIconName; scene?: AulenoScene; children?: ReactNode;
 }) {
-  return <aside className="workspace-service-issue">
+  return <aside className="workspace-service-issue" data-notice-kind={icon}>
     {scene ? <AulenoIllustration scene={scene}/> : <span className="workspace-service-icon"><NotificationIcon name={icon}/></span>}
     <div className="workspace-service-copy" role={icon === 'offline' ? 'status' : 'alert'}>
       <strong>{title}</strong>

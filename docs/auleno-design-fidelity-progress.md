@@ -337,3 +337,9 @@ The 279 frontend and 14 isolated backend tests passed. TypeScript, the productio
 - [x] Aligned the mark, loader and type scale with Stage C. Bootstrap the saved theme from a local script before hydration, and let the shared splash select its artwork through the document palette.
 - Targeted startup tests passed 8/8. No failed tests at this checkpoint. The browser first-paint probe, shared desktop and production builds are pending CP4. Baseline and Stage C evidence are saved under the A08 review directory.
 - CP2 recovery and CP3 notifications are pending. A06 PDF UI is verification-only.
+
+### CP2 · Recovery surfaces
+
+- [x] Retained the 1060 px full recovery frame and 440 px artwork. Aligned the type scale and spacing and added semantic accents and clearer actions to the compact notices.
+- [x] Keep loaded data visible and send focus back to the workspace when a localized retry or dismissal removes its control. A06 PDF code is unchanged.
+- Snapshot and startup tests passed 15/15. No failed tests at this checkpoint. Browser retries, focus and PDF regression are pending CP4. Before measurements and Stage C support captures are retained.

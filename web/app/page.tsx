@@ -123,6 +123,7 @@ export default function Page() {
   const [snapshotReady,setSnapshotReady] = useState(false);
   const [refreshing,setRefreshing] = useState(false);
   const [snapshotIssue,setSnapshotIssue] = useState<SnapshotLoadProblem|null>(null);
+  const workspaceContent = useRef<HTMLElement>(null);
   const [desktopSetup,setDesktopSetup] = useState<DesktopSetup|null>(null);
   const [desktopDestination,setDesktopDestination] = useState<DesktopDestination|null>(null);
   const [desktopUploading,setDesktopUploading] = useState(false);
@@ -1446,12 +1447,12 @@ export default function Page() {
           <button className="topbar-theme" aria-label={theme==='light'?'Switch to dark theme':'Switch to light theme'} title={theme==='light'?'Dark theme':'Light theme'} onClick={toggleTheme}>{theme==='light'?<Moon size={17}/>:<Sun size={17}/>}</button>
         </div></header>
       {snapshotReady&&!immersive&&<WorkspaceEnvironment tab={tab} theme={theme}/>}
-      <main className={'page-content'+(tab==='today'?' dashboard-page':tab==='library'?' resources-page-content':'')}>
+      <main ref={workspaceContent} tabIndex={-1} className={'page-content'+(tab==='today'?' dashboard-page':tab==='library'?' resources-page-content':'')}>
         {!online&&!immersive&&<RecoveryNotice icon="offline" scene="offline" title="You’re offline." detail="Showing the last loaded workspace. Reconnect to refresh your study data."/>}
         {online&&snapshotIssue&&!immersive&&<RecoveryNotice icon="error" scene="resource-unavailable" title={snapshotIssue.title}
           detail="Your last loaded data is still displayed.">
-          <button type="button" className="text-button" disabled={refreshing} onClick={()=>void load(true)}>{refreshing?'Retrying…':'Retry loading'}</button>
-          <button type="button" className="icon-btn" aria-label="Dismiss workspace refresh message" onClick={()=>setSnapshotIssue(null)}><X size={15} aria-hidden="true"/></button>
+          <button type="button" className="text-button" disabled={refreshing} onClick={()=>{workspaceContent.current?.focus({preventScroll:true});void load(true);}}>{refreshing?'Retrying…':'Retry loading'}</button>
+          <button type="button" className="icon-btn" aria-label="Dismiss workspace refresh message" onClick={()=>{workspaceContent.current?.focus({preventScroll:true});setSnapshotIssue(null);}}><X size={15} aria-hidden="true"/></button>
         </RecoveryNotice>}
         {error&&<div className="alert" role="alert"><span>{error}</span><button onClick={()=>setError('')} aria-label="Dismiss error"><X size={17}/></button></div>}
           {tab==='today'&&<div className="dashboard-home">
@@ -1650,7 +1651,7 @@ export default function Page() {
                   {(driveStatusState==='idle'||driveStatusState==='loading')&&<p className="muted" role="status"><LoaderCircle size={15} className="spin"/> Checking Drive connection…</p>}
                   {driveStatusState==='error'&&<RecoveryNotice icon="error" scene="sync-paused"
                     title="Could not check the Drive connection." detail="Your PDF links remain in the library.">
-                    <button type="button" className="text-button" onClick={loadDriveStatus}>Retry connection</button>
+                    <button type="button" className="text-button" onClick={()=>{workspaceContent.current?.focus({preventScroll:true});loadDriveStatus();}}>Retry connection</button>
                   </RecoveryNotice>}
                   {driveStatusState==='ready'&&(drive.connected?<>
                     <div className="resources-source-actions">
