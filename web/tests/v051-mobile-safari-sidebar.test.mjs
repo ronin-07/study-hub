@@ -11,7 +11,7 @@ test('Safari can extend the web theme into safe areas and overscroll',()=>{
   assert.match(layout,/viewportFit: 'cover'/);
   assert.match(layout,/themeColor: aulenoBrand\.themeColor\.dark/);
   assert.match(css,new RegExp(`background-color:${aulenoBrand.themeColor.dark}`));
-  assert.match(page,/document\.documentElement\.dataset\.studyHubTheme=theme/);
+  assert.match(page,/document\.documentElement\.dataset\.studyHubTheme=activeTheme/);
   assert.match(page,/querySelector\('meta\[name="theme-color"\]'\)/);
   assert.match(css,/html\[data-study-hub-theme="dark"\]\{color-scheme:dark\}/);
   assert.match(css,/html\[data-study-hub-theme="light"\],html\[data-study-hub-theme="light"\] body\{background-color:#f7f6f2\}/);

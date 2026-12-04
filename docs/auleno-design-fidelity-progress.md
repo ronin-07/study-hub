@@ -349,3 +349,9 @@ The 279 frontend and 14 isolated backend tests passed. TypeScript, the productio
 - [x] Retained the 410 px desktop stack, semantic categories and Immersive Focus filtering. Clarified accents, line spacing and long-message overflow.
 - [x] Kept stable polite and assertive live regions before events arrive, with keyboard focus flowing to the adjacent toast or previous control on dismissal.
 - Targeted feedback tests passed 6/6. No failed tests at this checkpoint. Multiple notifications, screen-reader markup, long text and Focus continuity are pending CP4 browser verification.
+
+### CP4 · Regression and behavior verification
+
+- [x] 280 frontend tests, TypeScript, zero-vulnerability npm audit, sequential Web and desktop builds, and 28 isolated backend tests passed. Two initial source-pattern assertions were updated to verify the new theme and wrapper markup.
+- [x] Passed six Web and six desktop-export viewport/theme combinations, 36 shared style comparisons, and focused A06 PDF and A07 entry regressions. Confirmed theme and artwork before hydration, actual readiness, workspace preservation, retry and focus, four notice kinds, long simultaneous notices, and advancing elapsed time after an Immersive notification.
+- CP5 archive validation and GitHub installer builds are pending. Screen-reader audio, live account OAuth and live Drive, installed-app visuals and broad release acceptance remain release checks.
