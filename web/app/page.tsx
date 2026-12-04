@@ -1378,7 +1378,8 @@ export default function Page() {
     onRetry={()=>previewPdf(pdfOpening.fileId,pdfOpening.title,pdfOpening.resourceId,pdfOpening.page,pdfOpening.context)}/>;
 
   return <><div inert={desktopChanging} data-immersive-focus={immersive||undefined} className={`app-shell workspace-ready ${theme==='dark'?'theme-dark':''}${sidebarResizing?' sidebar-is-resizing':''}`}>
-    <FeedbackToasts messages={visibleFeedback(feedbackMessages,immersive)} dismiss={dismissFeedback}/>
+    <FeedbackToasts messages={visibleFeedback(feedbackMessages,immersive)} dismiss={dismissFeedback}
+      restoreFocus={()=>workspaceContent.current?.focus({preventScroll:true})}/>
     <aside className={'sidebar'+(sidebarCollapsed?' is-collapsed':'')} style={sidebarWidth===null?undefined:{'--sidebar-user-width':`${sidebarWidth}px`} as CSSProperties}>
       <div className="sidebar-header">
         <div className="brand"><AulenoMark/><div className="sidebar-brand-copy"><strong>{aulenoBrand.name}</strong></div></div>

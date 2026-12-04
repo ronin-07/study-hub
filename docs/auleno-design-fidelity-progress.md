@@ -343,3 +343,9 @@ The 279 frontend and 14 isolated backend tests passed. TypeScript, the productio
 - [x] Retained the 1060 px full recovery frame and 440 px artwork. Aligned the type scale and spacing and added semantic accents and clearer actions to the compact notices.
 - [x] Keep loaded data visible and send focus back to the workspace when a localized retry or dismissal removes its control. A06 PDF code is unchanged.
 - Snapshot and startup tests passed 15/15. No failed tests at this checkpoint. Browser retries, focus and PDF regression are pending CP4. Before measurements and Stage C support captures are retained.
+
+### CP3 · Notifications and accessible dismissal
+
+- [x] Retained the 410 px desktop stack, semantic categories and Immersive Focus filtering. Clarified accents, line spacing and long-message overflow.
+- [x] Kept stable polite and assertive live regions before events arrive, with keyboard focus flowing to the adjacent toast or previous control on dismissal.
+- Targeted feedback tests passed 6/6. No failed tests at this checkpoint. Multiple notifications, screen-reader markup, long text and Focus continuity are pending CP4 browser verification.

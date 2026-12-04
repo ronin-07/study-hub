@@ -60,7 +60,9 @@ test('meaningful saves are labeled and course archive has an Undo action', () =>
 test('toast placement, accessible status, persistent errors and reduced motion', () => {
   const component=read('components/feedback-toasts.tsx');
   const css=read('app/globals.css');
-  assert.match(component,/role=\{kind === 'error' \? 'alert' : 'status'\}/);
+  assert.match(component,/role="status" aria-atomic="true"/);
+  assert.match(component,/role="alert" aria-atomic="true"/);
+  assert.match(component,/message\.id > lastAnnounced\.current/);
   assert.match(component,/feedbackDismissDelay/);
   assert.match(css,/\.study-feedback-stack\{position:fixed;bottom:28px;right:26px/);
   assert.match(css,/\.study-feedback-toast\.is-warning\{--feedback-accent:var\(--au-warning\)\}/);
