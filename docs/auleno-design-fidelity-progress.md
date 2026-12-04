@@ -323,3 +323,12 @@ The source checkpoint is `0c0cc7f`. At 1920 × 1080 the Landing, Login and Deskt
 The 279 frontend and 14 isolated backend tests passed. TypeScript, the production Web build and shared desktop export passed. Chromium verified all three desktop resolutions and an additional 1366 × 640 viewport in both themes. The desktop export opened a real blank personal workspace and a separate sample workspace through the local sidecar. All 24 marketing asset files are byte-identical to the pinned checkpoint, and all 36 paired checks of the six workspace pages matched.
 
 `Auleno-polish-G10-A07-review.zip` contains 380 decoded PNGs including both comparison boards, the full screenshot gallery, CSS-pixel measurements, raw logs, the manual checklist and rollback instructions. Live Google sign-in, installed desktop WebViews and upgrades remain pending acceptance. G10-A07 is ready for approval.
+
+## G10-A08 · Splash, notifications and recovery
+
+### CP0 · Baseline and scope
+
+- [x] Confirmed a clean `feat/home-dashboard-spacing` at `a18e205`, with A07 source `0c0cc7f` and verification `16d7918` in history. Retain the passing dependency-audit fix.
+- [x] Located the approved Stage C Support prototype, reusable G09 browser and desktop probes, and preserved PDF fixture. Prior generated archives were cleared at the user's request. Freeze new before evidence from this branch.
+- [ ] Measure and save the application baseline and approved reference in both themes at all three release widths. Build and capture processes are started.
+- CP1 splash, CP2 recovery, CP3 notifications, CP4 regression testing and CP5 the review package are pending. A06 PDF UI changes are verification-only.
