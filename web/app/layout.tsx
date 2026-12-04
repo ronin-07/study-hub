@@ -19,5 +19,8 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{children: React.ReactNode}>) {
-  return <html lang="en" suppressHydrationWarning><body suppressHydrationWarning>{children}</body></html>;
+  return <html lang="en" suppressHydrationWarning>
+    <head><script src="/auleno-theme-init.js"/></head>
+    <body suppressHydrationWarning>{children}</body>
+  </html>;
 }

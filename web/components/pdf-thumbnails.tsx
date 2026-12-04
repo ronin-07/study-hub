@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
+import { PanelLeftClose } from 'lucide-react';
 
-const rowHeight = 106;
+const rowHeight = 127;
 
 function Thumbnail({ pdf, number, onRendered }: {
   pdf: PDFDocumentProxy; number: number; onRendered: (number: number) => void;
@@ -19,7 +20,7 @@ function Thumbnail({ pdf, number, onRendered }: {
       if (stopped) return;
       try {
         const source = page.getViewport({ scale: 1 });
-        const viewport = page.getViewport({ scale: Math.min(72 / source.width, 69 / source.height) });
+        const viewport = page.getViewport({ scale: Math.min(148 / source.width, 90 / source.height) });
         const ratio = Math.min(window.devicePixelRatio, 2);
         canvas.width = Math.max(1, Math.floor(viewport.width * ratio));
         canvas.height = Math.max(1, Math.floor(viewport.height * ratio));
@@ -41,8 +42,8 @@ function Thumbnail({ pdf, number, onRendered }: {
   return <canvas ref={canvasRef} aria-hidden="true" className={ready ? 'is-ready' : undefined}/>;
 }
 
-export function PdfThumbnails({ pdf, current, onPage, onRendered }: {
-  pdf: PDFDocumentProxy; current: number; onPage: (page: number) => void; onRendered: (page: number) => void;
+export function PdfThumbnails({ pdf, current, onPage, onRendered, onClose }: {
+  pdf: PDFDocumentProxy; current: number; onPage: (page: number) => void; onRendered: (page: number) => void; onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState({ first: 0, last: 0 });
@@ -74,8 +75,11 @@ export function PdfThumbnails({ pdf, current, onPage, onRendered }: {
   const pages = Array.from({ length: visible.last - visible.first }, (_, index) => visible.first + index + 1);
   if (focused !== null && !pages.includes(focused)) pages.push(focused);
 
-  return <div ref={ref} className="pdfjs-thumbnails" role="region" aria-label="Page thumbnails">
-    <div style={{ height: pdf.numPages * rowHeight }} className="pdfjs-thumbnail-list">
+  return <aside className="pdfjs-thumbnails" aria-label="Page thumbnails">
+    <header className="pdfjs-thumbnail-heading"><div><strong>Pages</strong><small>{pdf.numPages} {pdf.numPages===1?'page':'pages'}</small></div>
+      <button type="button" className="btn secondary small" aria-label="Hide thumbnails" onClick={onClose}><PanelLeftClose size={16} aria-hidden="true"/></button>
+    </header>
+    <div ref={ref} className="pdfjs-thumbnail-scroll"><div style={{ height: pdf.numPages * rowHeight }} className="pdfjs-thumbnail-list">
       {pages.map(number => <button key={number} type="button" className="btn secondary small pdfjs-thumbnail"
         style={{ top: (number - 1) * rowHeight }} aria-label={`Go to page ${number}`}
         aria-current={current === number ? 'page' : undefined} onClick={() => onPage(number)}
@@ -83,6 +87,6 @@ export function PdfThumbnails({ pdf, current, onPage, onRendered }: {
         <span className="pdfjs-thumbnail-paper"><Thumbnail pdf={pdf} number={number} onRendered={onRendered}/></span>
         <span>{number}</span>
       </button>)}
-    </div>
-  </div>;
+    </div></div>
+  </aside>;
 }

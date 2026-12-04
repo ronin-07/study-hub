@@ -6,7 +6,7 @@ const css = readFileSync(new URL('../app/globals.css', import.meta.url), 'utf8')
 const page = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8');
 
 test('all six tabs render under the same page-content wrapper', () => {
-  assert.match(page, /<main className=\{'page-content'\+\(tab==='today'\?' dashboard-page':''\)\}>/);
+  assert.match(page, /<main ref=\{workspaceContent\} tabIndex=\{-1\} className=\{'page-content'\+\(tab==='today'\?' dashboard-page':tab==='library'\?' resources-page-content':''\)\}>/);
   for (const tab of ['today', 'courses', 'tasks', 'calendar', 'focus', 'library']) {
     assert.match(page, new RegExp(`tab==='${tab}'`), `Missing navigation target: ${tab}`);
   }

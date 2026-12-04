@@ -15,11 +15,11 @@ import {
 } from '@/lib/desktop';
 import { DesktopLibrary } from '@/components/desktop-library';
 import { DesktopSettings, DesktopWelcome } from '@/components/desktop-settings';
-import { ResourceAssignmentFields, ResourceLibrary, ResourcesView } from '@/components/resources-view';
+import { ResourceAssignmentFields, ResourceLibrary, ResourcesView, resourceKindLabels } from '@/components/resources-view';
 import { formatLocalClock, formatLocalDate } from '@/lib/clock';
 import { applyMutation, bulkMutationRows, resourceRemovalRows, resourceDetachRows, preserveWorkspaceChanges, type MutationHint } from '@/lib/snapshot-cache';
 import { createSnapshotCoordinator, describeSnapshotFailure, fetchSnapshotWithRetry, type SnapshotLoadProblem } from '@/lib/snapshot-loading';
-import { Badge, Card, EmptyState, FormRow, SectionTitle, WorkspaceMetric } from '@/components/common';
+import { Badge, Card, FormRow, SectionTitle, WorkspaceMetric } from '@/components/common';
 import { PdfOpeningOverlay } from '@/components/pdf-opening-overlay';
 import { PdfFilePicker } from '@/components/pdf-file-picker';
 import type { PdfChoice } from '@/lib/pdf-library';
@@ -29,16 +29,16 @@ import type { PdfPageMark } from '@/lib/types';
 import { ProfileName } from '@/components/profile-name';
 import { AulenoMark } from '@/components/auleno-mark';
 import { WebEntry } from '@/components/auleno-entry';
-import { NotificationIcon } from '@/components/notification-icon';
 import { AulenoIllustration, AulenoStartup, EnvironmentArtwork, WorkspaceEnvironment } from '@/components/auleno-art';
+import { RecoveryNotice, WorkspaceRecovery } from '@/components/workspace-recovery';
 import { aulenoBrand } from '@/lib/brand';
 import { upcomingExams, examCountdown } from '@/lib/exam-prep';
 import { CoursePlanner } from '@/components/course-planner';
 import { ProgressTrack, ProgressValue } from '@/components/progress-motion';
 import { visibleCourseDoneCount } from '@/lib/progress-presentation';
 import { FocusElapsed, FocusDial, FocusFace } from '@/components/focus-elapsed';
-import { FocusDurationFields } from '@/components/focus-duration-fields';
-import { formatFocusDuration } from '@/lib/focus-display';
+import { FocusReviewDialog } from '@/components/focus-review-dialog';
+import { formatFocusDuration, shortHomeFocusDuration } from '@/lib/focus-display';
 import { driveLinksByFile, filterIndexedPdfs, type IndexedPdfFilter } from '@/lib/resource-view';
 import {
   previewPause, previewResume, recoverFocusClock, startFocusClock, pauseFocusClock,
@@ -48,6 +48,7 @@ import { TasksPlanner } from '@/components/tasks-planner';
 import { IllustratedEmptyState } from '@/components/illustrated-empty-state';
 import { CourseActionsMenu } from '@/components/course-actions-menu';
 import { FeedbackToasts, useFeedbackToasts, type FeedbackMessage } from '@/components/feedback-toasts';
+import { visibleFeedback } from '@/lib/feedback-queue';
 import { COMPLETION_HOLD_MS, COMPLETION_EXIT_MS, presentCompletingItems, type CompletionPhase } from '@/lib/task-completion-presentation';
 import { isActionable, isOverdue, todayPriorities, upcomingDeadlines, summarizeWork, focusTasksForContext, focusTaskLabel } from '@/lib/task-view';
 import { bulkPdfLimit, selectListedPdfs } from '@/lib/bulk-resources';
@@ -67,7 +68,7 @@ type DriveRead = 'status' | 'index' | 'folder';
 type ReadState = 'idle' | 'loading' | 'ready' | 'error';
 const empty: Snapshot = {courses:[], weeks:[], items:[], resources:[], sessions:[], semesters:[]};
 type PdfOpenContext = { weekNumber?: number; beside?: string; activity?: Item };
-type PdfOpening = {requestId:number;fileId:string;title:string;resourceId?:string;page:number;context:PdfOpenContext;status:'loading'|'error';message?:string;canRelink?:boolean};
+type PdfOpening = {requestId:number;fileId:string;title:string;resourceId?:string;page:number;context:PdfOpenContext;status:'loading'|'error';message?:string;canRelink?:boolean;offline?:boolean;progress?:number};
 type OpenPdf = StudyPdf & {
   Workspace:typeof import('@/components/pdf-workspace').PdfWorkspace;
 };
@@ -81,17 +82,24 @@ const tabs: {id:Tab; label:string; icon:typeof Home}[] = [
   {id:'library',label:'Resources',icon:Folder},
   ...(desktopBuild?[{id:'settings' as const,label:'Settings',icon:Settings}]:[]),
 ];
-function dateText(d: string|null|undefined) { return d ? formatDate(d) : '—'; }
 export default function Page() {
   const [user,setUser] = useState<User|null>(null);
   const [authReady,setAuthReady] = useState(!useFirebase);
   const [online,setOnline] = useState(true);
   const [focusMotion,setFocusMotion] = useState(true);
+  const [reducedFocusMotion,setReducedFocusMotion] = useState(false);
   const [focusImmersive,setFocusImmersive] = useState(false);
   const immersiveButton=useRef<HTMLButtonElement>(null);
   const immersiveExit=useRef<HTMLButtonElement>(null);
   const immersiveWasOpen=useRef(false);
   const fullscreenTransition=useRef(Promise.resolve());
+  useEffect(()=>{
+    const preference=window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update=()=>setReducedFocusMotion(preference.matches);
+    update();
+    preference.addEventListener('change',update);
+    return ()=>preference.removeEventListener('change',update);
+  },[]);
   useEffect(()=>{
     if(desktopBuild)return;
     const update=()=>setOnline(navigator.onLine);
@@ -104,7 +112,8 @@ export default function Page() {
     };
   },[]);
   const [tab,setTab] = useState<Tab>('today');
-  const [theme,setTheme] = useState<'light'|'dark'>('dark');
+  const [activeTheme,setTheme] = useState<'light'|'dark'|null>(null);
+  const theme = activeTheme ?? 'dark';
   const [sidebarCollapsed,setSidebarCollapsed] = useState(false);
   const [sidebarWidth,setSidebarWidth] = useState<number|null>(null);
   const [sidebarResizing,setSidebarResizing] = useState(false);
@@ -114,6 +123,7 @@ export default function Page() {
   const [snapshotReady,setSnapshotReady] = useState(false);
   const [refreshing,setRefreshing] = useState(false);
   const [snapshotIssue,setSnapshotIssue] = useState<SnapshotLoadProblem|null>(null);
+  const workspaceContent = useRef<HTMLElement>(null);
   const [desktopSetup,setDesktopSetup] = useState<DesktopSetup|null>(null);
   const [desktopDestination,setDesktopDestination] = useState<DesktopDestination|null>(null);
   const [desktopUploading,setDesktopUploading] = useState(false);
@@ -199,6 +209,7 @@ export default function Page() {
   const pdf = pdfSession.tabs.find(document=>document.key===pdfSession.active);
   const pdfOwnerVersion = useRef(0);
   const [pdfOpening,setPdfOpening] = useState<PdfOpening|null>(null);
+  const pdfOpeningTrigger = useRef<HTMLElement|null>(null);
   const pdfRequestGateRef = useRef(createPdfRequestGate());
   const [pdfCache] = useState(createPdfSessionCache);
   const pdfPendingRequestRef = useRef<string|null>(null);
@@ -232,6 +243,7 @@ export default function Page() {
   const [finishReview,setFinishReview] = useState(false);
   const [finishSeconds,setFinishSeconds] = useState('0');
   const [reviewLimit,setReviewLimit] = useState(0);
+  const [focusReviewIssue,setFocusReviewIssue] = useState('');
   const [weeklyGoal,setWeeklyGoal] = useState(20);
   const [editingFocusGoal,setEditingFocusGoal] = useState(false);
   useEffect(()=>{
@@ -256,6 +268,9 @@ export default function Page() {
   const [sourceFolder,setSourceFolder] = useState<DriveSource|null>(null);
   const [indexedFiles,setIndexedFiles] = useState<DriveIndexed[]>([]);
   const [driveIndexState,setDriveIndexState] = useState<ReadState>('idle');
+  const discoverySearch = useRef<HTMLInputElement>(null);
+  const driveSourceAction = useRef<HTMLButtonElement>(null);
+  const driveFolderHeading = useRef<HTMLElement>(null);
   const driveReads = useRef<Partial<Record<DriveRead, AbortController>>>({});
   const driveGeneration = useRef(0);
   const [scanBusy,setScanBusy] = useState(false);
@@ -340,9 +355,12 @@ export default function Page() {
     return ()=>{clearInterval(id);document.removeEventListener('visibilitychange',refresh);};
   },[]);
   useEffect(()=>{
-    const preference=window.localStorage.getItem('studyhub-theme');
-    setFocusMotion(window.localStorage.getItem('studyhub-focus-motion') !== 'off');
-    if(preference==='dark'||preference==='light')setTheme(preference);
+    let preference=document.documentElement.dataset.studyHubTheme;
+    try {
+      preference=window.localStorage.getItem('studyhub-theme') ?? preference;
+      setFocusMotion(window.localStorage.getItem('studyhub-focus-motion') !== 'off');
+    } catch { /* The default remains available without browser storage. */ }
+    setTheme(preference==='light'?'light':'dark');
     if(desktopBuild&&sessionStorage.getItem('studyhub-after-workspace-move')){
       sessionStorage.removeItem('studyhub-after-workspace-move');
       setTab('settings');
@@ -352,11 +370,12 @@ export default function Page() {
   // Apply the active theme to the document too: iOS Safari can expose the root
   // canvas behind the app during overscroll and around the safe areas.
   useEffect(()=>{
-    document.documentElement.dataset.studyHubTheme=theme;
-    document.documentElement.style.colorScheme=theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',aulenoBrand.themeColor[theme]);
-    if(desktopBuild)void applyDesktopTitleBar(theme==='dark').catch(()=>{});
-  },[theme]);
+    if (!activeTheme) return;
+    document.documentElement.dataset.studyHubTheme=activeTheme;
+    document.documentElement.style.colorScheme=activeTheme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',aulenoBrand.themeColor[activeTheme]);
+    if(desktopBuild)void applyDesktopTitleBar(activeTheme==='dark').catch(()=>{});
+  },[activeTheme]);
   useEffect(()=>{
     try {
       setSidebarCollapsed(window.localStorage.getItem('studyhub-sidebar-collapsed')==='true');
@@ -472,8 +491,7 @@ export default function Page() {
         if (signal.aborted) return false;
         const issue=describeSnapshotFailure(e,desktopBuild);
         setSnapshotIssue(issue);
-        if (hadSnapshot) setError(`Refresh failed: ${issue.title}. Your last loaded data is still displayed.`);
-        else setError('');
+        if (!hadSnapshot) setError('');
         return false;
       } finally {
         if (!signal.aborted) {setLoading(false);setRefreshing(false);}
@@ -498,7 +516,7 @@ export default function Page() {
     // An immediate ref guard prevents double submits before React commits busy=true.
     if (mutationBusyRef.current) return false;
     const removingResource=mutation?.collection==='resources'&&(mutation.removeWithLinks===true||mutation.detachLinks===true);
-    if(removingResource&&pendingItemsRef.current.size){notify({kind:'error',title:'Wait for activity saves',detail:'Try removing the resource once the activity updates finish.'});return false;}
+    if(removingResource&&pendingItemsRef.current.size){notify({kind:'warning',title:'Wait for activity saves',detail:'Try removing the resource once the activity updates finish.'});return false;}
     mutationBusyRef.current=true;
     resourceRemovalBusyRef.current=removingResource;
     setBusy(true);setError('');
@@ -578,6 +596,7 @@ export default function Page() {
   const workSummary = useMemo(()=>summarizeWork(openTasks,today),[openTasks,today]);
   const upcoming = useMemo(()=>upcomingDeadlines(openTasks,today),[openTasks,today]);
   const studyGroups = useMemo(()=>todayStudyCourses(data.courses,presentedItems,today),[data.courses,presentedItems,today]);
+  const needsStudySetup=!data.semesters.length&&!data.courses.length;
   const completedItemIds = useMemo(()=>new Set(data.items.filter(item=>item.done).map(item=>item.id)),[data.items]);
   useEffect(() => {
     // Keep carousel labels accurate across responsive breakpoints and data changes.
@@ -599,6 +618,8 @@ export default function Page() {
   const timeLabel=clockReady?formatLocalClock(now*1000):'--:--';
   const active=focusPreview??data.sessions.find(s=>s.status==='running'||s.status==='paused');
   const activeFocusItem=active?.item_id?data.items.find(i=>i.id===active.item_id):undefined;
+  const activeFocusLabel=activeFocusItem?focusTaskLabel(activeFocusItem):
+    (active&&data.courses.find(c=>c.id===active.course_id)?.title)||'General focus';
   const immersive=tab==='focus'&&focusImmersive;
   useEffect(()=>{
     if(tab!=='focus')setFocusImmersive(false);
@@ -766,7 +787,7 @@ export default function Page() {
   // change immediately, without waiting for a six-collection refresh or blocking other UI.
   const focusRequest=async(
     preview:FocusSession|null,route:string,body?:unknown,
-    onSuccess?:(saved:FocusSession)=>void,onFailure?:()=>void
+    onSuccess?:(saved:FocusSession)=>void,onFailure?:(message:string)=>void,interruptsFocus=true
   ):Promise<boolean>=>{
     if(focusBusyRef.current)return false;
     focusBusyRef.current=true;focusRevisionRef.current++;
@@ -790,8 +811,9 @@ export default function Page() {
       return true;
     }catch(e){
       if(sameUser()){
-        notify({kind:'error',title:'Focus action failed',detail:`${e instanceof Error?e.message:'Please retry.'} Refresh if another tab changed the session.`});
-        onFailure?.();
+        const detail=`${e instanceof Error?e.message:'Please retry.'} Refresh if another tab changed the session.`;
+        notify({kind:'error',interruptsFocus,title:'Focus action failed',detail});
+        onFailure?.(detail);
       }
       return false;
     }finally{
@@ -878,7 +900,7 @@ export default function Page() {
     const stopped=pauseFocusClock(existing,wallMs,monoMs);
     const seconds=Math.min(86400,focusClockSeconds(stopped,wallMs,monoMs));
     setFocusClock(stopped);
-    setReviewLimit(seconds);setFinishSeconds(String(seconds));setFinishReview(true);
+    setReviewLimit(seconds);setFinishSeconds(String(seconds));setFocusReviewIssue('');setFinishReview(true);
     if(active.status==='running'){
       // Freeze at the clicked second even if the network takes several seconds.
       void focusRequest(previewPause(active,Math.floor(wallMs/1000)),`/api/sessions/${active.id}/pause`,
@@ -916,7 +938,11 @@ export default function Page() {
       setFinishReview(false);
       notify({kind:'info',title:'Empty session discarded',detail:'No study time was recorded.'});
     }catch(e){
-      if(sameUser())notify({kind:'error',title:'Could not discard session',detail:e instanceof Error?e.message:'Please try again.'});
+      if(sameUser()){
+        const detail=e instanceof Error?e.message:'Please try again.';
+        setFocusReviewIssue(detail);
+        notify({kind:'error',title:'Could not discard session',detail});
+      }
     }finally{
       if(sameUser()){
         focusBusyRef.current=false;
@@ -928,9 +954,11 @@ export default function Page() {
     if(!active||focusBusyRef.current||active.status!=='paused')return;
     const confirmed=Number(finishSeconds);
     if(!Number.isInteger(confirmed)||confirmed<0||confirmed>reviewLimit)return;
+    setFocusReviewIssue('');
     if(confirmed===0){void discardEmptyFocus(active.id);return;}
     void focusRequest(null,`/api/sessions/${active.id}/finish`,{confirmed_seconds:confirmed},
-      ()=>{setFinishReview(false);setFocusClock(null);notify({kind:'success',icon:'achievement',title:'Focus session saved',detail:`${duration(confirmed)} recorded.`});});
+      saved=>{setFinishReview(false);setFocusClock(null);notify({kind:'success',illustration:'session-complete',title:'Focus session saved',detail:`${formatFocusDuration(saved.focus_seconds??confirmed)} recorded.`});},
+      setFocusReviewIssue,false);
   };
   const readDrive=useCallback(async<T,>(key:DriveRead,route:string,commit:(result:T)=>void,fail:(error:unknown)=>void,settled?:()=>void)=>{
     if((useFirebase&&!user)||driveReads.current[key])return;
@@ -1004,6 +1032,8 @@ export default function Page() {
     // Avoid unnecessary repeated downloads when the identical file is loading.
     const requestKey=JSON.stringify([key,readingWeek,activityId,context.beside]);
     if(pdfPendingRequestRef.current===requestKey)return;
+    const trigger=document.activeElement;
+    if(trigger instanceof HTMLElement&&!trigger.closest('.pdf-opening'))pdfOpeningTrigger.current=trigger;
     pdfPendingRequestRef.current=requestKey;
     const {requestId,controller}=pdfRequestGateRef.current.begin();
     const local = resourceId ? undefined : readLocalPdf(user?.uid ?? 'local', key);
@@ -1017,7 +1047,9 @@ export default function Page() {
         const cached=pdfCache.get(fileId);
         const download=resource?.source==='local'
           ? pdfBlob(`/api/desktop/pdfs/${encodeURIComponent(resource.id)}`,user,controller.signal)
-          : pdfBlob(`/api/drive/files/${encodeURIComponent(fileId)}/pdf`,user,controller.signal,cached);
+          : pdfBlob(`/api/drive/files/${encodeURIComponent(fileId)}/pdf`,user,controller.signal,cached,progress=>{
+            setPdfOpening(current=>current?.requestId===requestId&&current.status==='loading'?{...current,progress}:current);
+          });
         const [body, reader]=await Promise.all([download,import('@/components/pdf-workspace')]);
         if(controller.signal.aborted||!pdfRequestGateRef.current.isCurrent(requestId))return;
         if(pdfSessionRef.current.tabs.reduce((sum,tab)=>sum+tab.bytes,body.blob.size)>maxPdfTabBytes){
@@ -1037,11 +1069,13 @@ export default function Page() {
         if(cancelled)return;
         controller.abort();
         pdfCache.remove(fileId);
+        const offline=!desktopBuild&&!navigator.onLine;
         const canRelink=resource?.source==='local'&&resource.local_mode==='link'&&e instanceof ApiRequestError&&[404,415].includes(e.status);
         const message=canRelink?`The linked file is unavailable. Locate it to keep your ${aulenoBrand.name} link.`:
+          offline?'Reconnect to the internet, then try opening the PDF again.':
           timedOut?(resource?.source==='local'?'The PDF took too long to read. Try again.':'The PDF took too long to download. Try again, or open it from Google Drive.'):
           e instanceof Error?e.message:'Could not open this PDF.';
-        setPdfOpening({requestId,fileId,title,resourceId,page,context,status:'error',message,canRelink});
+        setPdfOpening({requestId,fileId,title,resourceId,page,context,status:'error',message,canRelink,offline});
       }finally{
         window.clearTimeout(timeout);
         if(pdfRequestGateRef.current.isCurrent(requestId))pdfPendingRequestRef.current=null;
@@ -1097,6 +1131,9 @@ export default function Page() {
   const cancelPdfOpening=()=>{
     pdfRequestGateRef.current.cancel();pdfPendingRequestRef.current=null;
     setPdfOpening(null);
+    const trigger=pdfOpeningTrigger.current;
+    pdfOpeningTrigger.current=null;
+    if(trigger?.isConnected)trigger.focus({preventScroll:true});
   };
   const closePdf=()=>{
     cancelPdfOpening();
@@ -1260,7 +1297,12 @@ export default function Page() {
       setVisibleCount(30);
       notify({kind:'success',icon:'file',title:'Drive scan completed',detail:`${result.count} PDFs indexed.`});
     }catch(e){
-      if(driveGeneration.current===generation)notify({kind:'error',title:'Drive scan failed',detail:e instanceof Error?e.message:'Try again.',action:{label:'Retry scan',onClick:()=>{void scanBackup();}}});
+      if(driveGeneration.current===generation){
+        const rateLimited=e instanceof ApiRequestError&&e.status===429;
+        notify({kind:rateLimited?'warning':'error',title:rateLimited?'Drive scan rate-limited':'Drive scan failed',
+          detail:rateLimited?'Wait a moment before retrying.':e instanceof Error?e.message:'Try again.',
+          action:{label:'Retry scan',onClick:()=>{void scanBackup();}}});
+      }
     }finally{
       if(driveGeneration.current===generation){scanBusyRef.current=false;setScanBusy(false);}
     }
@@ -1289,6 +1331,15 @@ export default function Page() {
   const folderBrowserVisible=drive.connected&&(foldersExpanded||(driveIndexState==='ready'&&!sourceFolder));
   const currentFolderLoaded=driveFolderLoaded===currentFolder.id;
   const listedIndexedPdfs=indexedVisible.slice(0,visibleCount);
+  const discoveryLoading=scanBusy||driveIndexState==='loading';
+  const clearDiscoveryFilters=()=>{
+    setIndexSearch('');setIndexFilter('all');setVisibleCount(30);
+    discoverySearch.current?.focus();
+  };
+  const findPdfsToLink=()=>{
+    const target=discoverySearch.current??driveFolderHeading.current??driveSourceAction.current;
+    target?.focus();
+  };
   const readerResource=pdf?.resourceId?data.resources.find(resource=>resource.id===pdf.resourceId):undefined;
   const readerCourse=pdf?.courseId?data.courses.find(course=>course.id===pdf.courseId):undefined;
   useEffect(()=>{
@@ -1304,11 +1355,31 @@ export default function Page() {
   if (useFirebase&&authReady&&!user) return <WebEntry theme={theme} onToggleTheme={toggleTheme} onSignIn={signIn}/>;
   const currentWorkspaceReady=snapshotReady&&loadedUserRef.current===(user?.uid||'local');
   if (!authReady||(!currentWorkspaceReady&&(loading||!snapshotIssue))) {
-    return <AulenoStartup theme={theme} status="Loading your workspace…"/>;
+    return <AulenoStartup status="Loading your workspace…"/>;
+  }
+  if (!currentWorkspaceReady&&snapshotIssue) {
+    const accountIssue=snapshotIssue.kind==='auth'||snapshotIssue.kind==='access';
+    const label=!online||snapshotIssue.kind==='connection'?'Connection interrupted':accountIssue?'Sign-in required':
+      snapshotIssue.kind==='service'?'Service unavailable':'Startup · Initialization';
+    return <WorkspaceRecovery theme={theme} label={label}
+      title={!online?'You’re offline.':snapshotIssue.title}
+      detail={!online?'Reconnect to the internet, then retry loading your workspace.':snapshotIssue.description}
+      scene={!online||snapshotIssue.kind==='connection'?'offline':'resource-unavailable'} diagnostics={snapshotIssue.diagnostics}>
+      <button type="button" className="btn primary" onClick={()=>void load()}><RotateCcw size={16} aria-hidden="true"/> Retry loading</button>
+      {online&&accountIssue&&useFirebase&&<button type="button" className="btn secondary" onClick={()=>void signOutUser()}>Sign out</button>}
+    </WorkspaceRecovery>;
   }
 
-  return <><div inert={desktopChanging} data-immersive-focus={immersive||undefined} className={`app-shell ${theme==='dark'?'theme-dark':''}${sidebarResizing?' sidebar-is-resizing':''}`}>
-    <FeedbackToasts messages={immersive?feedbackMessages.filter(message=>message.kind==='error'):feedbackMessages} dismiss={dismissFeedback}/>
+  const pdfOpeningOverlay = pdfOpening && <PdfOpeningOverlay title={pdfOpening.title} status={pdfOpening.status} error={pdfOpening.message}
+    requestId={pdfOpening.requestId} placement={pdf?(pdfSession.minimized?'dock':'reader'):'workspace'} onCancel={cancelPdfOpening}
+    offline={pdfOpening.offline} progress={pdfOpening.progress}
+    local={pdfOpening.fileId.startsWith('local:')} locating={relinking}
+    onLocate={pdfOpening.canRelink?()=>void locatePdf(pdfOpening):undefined}
+    onRetry={()=>previewPdf(pdfOpening.fileId,pdfOpening.title,pdfOpening.resourceId,pdfOpening.page,pdfOpening.context)}/>;
+
+  return <><div inert={desktopChanging} data-immersive-focus={immersive||undefined} className={`app-shell workspace-ready ${theme==='dark'?'theme-dark':''}${sidebarResizing?' sidebar-is-resizing':''}`}>
+    <FeedbackToasts messages={visibleFeedback(feedbackMessages,immersive)} dismiss={dismissFeedback}
+      restoreFocus={()=>workspaceContent.current?.focus({preventScroll:true})}/>
     <aside className={'sidebar'+(sidebarCollapsed?' is-collapsed':'')} style={sidebarWidth===null?undefined:{'--sidebar-user-width':`${sidebarWidth}px`} as CSSProperties}>
       <div className="sidebar-header">
         <div className="brand"><AulenoMark/><div className="sidebar-brand-copy"><strong>{aulenoBrand.name}</strong></div></div>
@@ -1377,17 +1448,14 @@ export default function Page() {
           <button className="topbar-theme" aria-label={theme==='light'?'Switch to dark theme':'Switch to light theme'} title={theme==='light'?'Dark theme':'Light theme'} onClick={toggleTheme}>{theme==='light'?<Moon size={17}/>:<Sun size={17}/>}</button>
         </div></header>
       {snapshotReady&&!immersive&&<WorkspaceEnvironment tab={tab} theme={theme}/>}
-      <main className={'page-content'+(tab==='today'?' dashboard-page':'')}>
-        {!online&&snapshotReady&&<div className="workspace-offline" role="status"><NotificationIcon name="offline"/>You’re offline. Showing the last loaded workspace.</div>}
+      <main ref={workspaceContent} tabIndex={-1} className={'page-content'+(tab==='today'?' dashboard-page':tab==='library'?' resources-page-content':'')}>
+        {!online&&!immersive&&<RecoveryNotice icon="offline" scene="offline" title="You’re offline." detail="Showing the last loaded workspace. Reconnect to refresh your study data."/>}
+        {online&&snapshotIssue&&!immersive&&<RecoveryNotice icon="error" scene="resource-unavailable" title={snapshotIssue.title}
+          detail="Your last loaded data is still displayed.">
+          <button type="button" className="text-button" disabled={refreshing} onClick={()=>{workspaceContent.current?.focus({preventScroll:true});void load(true);}}>{refreshing?'Retrying…':'Retry loading'}</button>
+          <button type="button" className="icon-btn" aria-label="Dismiss workspace refresh message" onClick={()=>{workspaceContent.current?.focus({preventScroll:true});setSnapshotIssue(null);}}><X size={15} aria-hidden="true"/></button>
+        </RecoveryNotice>}
         {error&&<div className="alert" role="alert"><span>{error}</span><button onClick={()=>setError('')} aria-label="Dismiss error"><X size={17}/></button></div>}
-        {!currentWorkspaceReady?<Card className="load-error" >
-          <AulenoIllustration scene={online ? "resource-unavailable" : "offline"}/>
-          <span className="eyebrow">WORKSPACE UNAVAILABLE</span>
-          <h2>{snapshotIssue?.title||'Could not load your workspace'}</h2>
-          <p className="muted">{!online ? 'Reconnect to the internet, then retry loading your workspace.' : snapshotIssue?.description || 'Try loading your workspace again.'}</p>
-          <div className="load-error-actions"><button className="btn primary" onClick={()=>void load()}><RotateCcw size={16}/> Retry loading</button>{useFirebase&&<button className="btn secondary" onClick={()=>void signOutUser()}>Sign out</button>}</div>
-          {snapshotIssue&&<details className="load-diagnostics"><summary>Technical details for troubleshooting</summary><code>{snapshotIssue.diagnostics}</code></details>}
-        </Card>:<>
           {tab==='today'&&<div className="dashboard-home">
             <div className="dashboard-intro">
               <span className="eyebrow">{dateLabel}</span>
@@ -1395,11 +1463,13 @@ export default function Page() {
               <p>Here’s your study plan and progress for today.</p>
             </div>
             <div className="home-layout">
-              <div className="home-stats-grid" aria-label="Study overview">
+              <div className="home-stats-grid workspace-metrics-over-art" aria-label="Study overview">
                 <WorkspaceMetric className="home-stat" icon={ListTodo} tone="planned" label="Planned today" value={workSummary.plannedToday}/>
                 <WorkspaceMetric className="home-stat" icon={AlertTriangle} tone="missed" label="Missed plans" value={workSummary.missed}/>
                 <WorkspaceMetric className="home-stat" icon={CalendarDays} tone="deadline" label="Upcoming deadlines" value={workSummary.upcoming}/>
-                <WorkspaceMetric className="home-stat" icon={BarChart3} label="Focus this week" value={<ProgressValue value={weekSeconds/3600} decimals={1} suffix=" h"/>}/>
+                {workSummary.overdue>0&&<WorkspaceMetric className="home-stat" icon={AlertTriangle} tone="overdue" label="Overdue deadlines" value={workSummary.overdue}/>}
+                <WorkspaceMetric className="home-stat" icon={BarChart3} label="Focus this week"
+                  value={shortHomeFocusDuration(weekSeconds) ?? <ProgressValue value={weekSeconds/3600} decimals={1} suffix=" h"/>}/>
               </div>
               <div className="home-main-column">
                 <section className="home-panel home-course-panel" aria-labelledby="home-courses-title">
@@ -1414,16 +1484,18 @@ export default function Page() {
                         const primaryWeek=group.weekNumbers.length===1?group.weekNumbers[0]:null;
                         const weekTopic=primaryWeek!=null?data.weeks.find(w=>w.course_id===group.course.id&&w.number===primaryWeek)?.title:null;
                         const status = summarizeWork(group.tasks,today);
-                        const catchUpCount=status.missed+status.overdue;
                         return <div key={group.course.id} className="home-course-tile">
                           <div className="home-course-cover"><img alt="" decoding="async" loading="lazy" src={/deep learning/i.test(group.course.title)?"/brand/final/cover-deep-learning.webp":"/brand/final/cover-machine-learning.webp"}/>
-                            {status.overdue>0?<span className="home-cover-status semantic-status" data-tone="overdue">{status.overdue} overdue</span>
-                              :status.missed>0?<span className="home-cover-status semantic-status" data-tone="missed">{status.missed} missed</span>:null}
+                            {(status.overdue>0||status.missed>0)&&<div className="home-cover-statuses">
+                              {status.overdue>0&&<span className="home-cover-status semantic-status" data-tone="overdue">{status.overdue} overdue</span>}
+                              {status.missed>0&&<span className="home-cover-status semantic-status" data-tone="missed">{status.missed} missed</span>}
+                            </div>}
                           </div>
                           <div className="home-course-heading"><div className="home-course-title"><h3>{group.course.code} · {group.course.title}</h3><span>{weekLabel}</span></div></div>
                           <div className="home-course-overview">
                             {weekTopic&&<p className="home-course-topic" title={weekTopic}>{weekTopic}</p>}
-                            <span className="home-course-workload">{doneCount===group.activityCount?'All caught up':todayCount>0?`${todayCount} today`:`${catchUpCount} ${catchUpCount===1?'activity':'activities'} to catch up on`}{todayCount>0&&catchUpCount>0?` · ${catchUpCount} to catch up`:''}</span>
+                            {(doneCount===group.activityCount||todayCount>0)&&
+                              <span className="home-course-workload">{doneCount===group.activityCount?'All caught up':`${todayCount} today`}</span>}
                           </div>
                           <div className="home-course-progress"><span>{todayCount>0?"Today’s progress":"Catch-up progress"} · {doneCount}/{group.activityCount} complete <b><ProgressValue value={progress}/></b></span><ProgressTrack className="home-progress-track" identity={group.course.id} label={`${group.course.title} ${todayCount>0?"today’s":"catch-up"} activity progress`} value={progress}/></div>
                           <div className="home-course-actions"><button className="home-open-course" onClick={()=>openCourse(group.course.id)}>Open course <ArrowRight size={16}/></button><CourseActionsMenu courseId={group.course.id} courseTitle={group.course.title} onViewTasks={()=>openCourse(group.course.id,undefined,undefined,'tasks')} onFocus={()=>focusOnCourse(group.course.id)} onLibrary={()=>openCourse(group.course.id,undefined,undefined,'course-library')}/></div>
@@ -1431,12 +1503,33 @@ export default function Page() {
                       })}
                     </div>
                     {studyGroups.length>3&&<div className="home-course-pagination" aria-label="Browse courses"><span>{Math.min(courseScrollIndex+1,studyGroups.length)}–{Math.min(courseScrollIndex+visibleCourseCards,studyGroups.length)} of {studyGroups.length} courses</span><div><button type="button" aria-label="Previous course cards" onClick={()=>scrollCourses(-1)} disabled={courseScrollIndex===0}><ArrowLeft size={16}/></button><button type="button" aria-label="Next course cards" onClick={()=>scrollCourses(1)} disabled={!canScrollNextCourse}><ArrowRight size={16}/></button></div></div>}
-                  </>:<IllustratedEmptyState compact scene="empty-activities" title="Your day is clear" detail={selectedCourse?'No course work scheduled today. Plan a new activity when you’re ready.':'No study tasks planned for today.'} actionLabel="Add task" onAction={()=>{setTaskForm(true);setTab('tasks');}} secondaryLabel="Open calendar" onSecondary={()=>openCalendarDate(today)}/>}
+                  </>:needsStudySetup?
+                    <IllustratedEmptyState compact scene="empty-courses" title="Set up your study workspace"
+                      detail="Create a semester and add courses to see your study plan here."
+                      actionLabel="Open Study" onAction={()=>navigate('courses')}
+                      secondaryLabel="Add task" onSecondary={()=>{setTaskForm(true);setTab('tasks');}}/>:
+                    <IllustratedEmptyState compact scene="empty-activities" title="Your day is clear"
+                      detail="No course work scheduled today." actionLabel="Add task" onAction={()=>{setTaskForm(true);setTab('tasks');}}
+                      secondaryLabel="Open calendar" onSecondary={()=>openCalendarDate(today)}/>}
                 </section>
                 <section className="home-panel home-priorities" aria-labelledby="home-priorities-title">
                   <div className="home-panel-heading"><div className="home-heading-icon"><CheckCircle2 size={21}/></div><div><h2 id="home-priorities-title">Today’s priorities</h2></div><div className="home-priority-filters" aria-label="Filter priorities">{(['all','course','personal'] as const).map(filter=><button key={filter} onClick={()=>setPriorityFilter(filter)} className={priorityFilter===filter?'active':''} aria-pressed={priorityFilter===filter}>{filter==='all'?'All':filter==='course'?'Course':'Personal'}</button>)}</div></div>
-                  {filteredPriorities.length?<div className="home-priority-list">{filteredPriorities.slice(0,6).map(i=><div key={i.id} className={'home-priority-row task-completion-row'+(activityStatus(i,today)==='overdue'?' overdue':'')+(completingIds.has(i.id)?' is-completing':'')+(exitingIds.has(i.id)?' is-exiting':'')}><input type="checkbox" aria-label={`Complete ${i.title}`} disabled={busy||pendingItems.has(i.id)||completingIds.has(i.id)} className="task-completion-check" checked={i.done||completingIds.has(i.id)} onChange={()=>toggle(i)}/><ActivityIcon kind={i.kind}/><button type="button" className="home-priority-info" aria-label={`Open ${i.title}`} onClick={()=>openDeadlineDestination(i)}><strong>{i.title}</strong><small>{i.course_id?(data.courses.find(c=>c.id===i.course_id)?.code||'Course'):'Personal'}{i.week_number?` · Week ${i.week_number}`:''}{activityReference(i)?` · ${activityReference(i)}`:''}{i.due_date&&i.due_date<today?` · Due ${dateText(i.due_date)}`:i.planned_date&&i.planned_date<today?` · Planned ${dateText(i.planned_date)}`:''}</small></button>{(activityStatus(i,today)==='overdue'||activityStatus(i,today)==='past-plan')&&<span className={"home-priority-tag "+activityStatus(i,today)}>{activityStatusLabel(activityStatus(i,today))}</span>}
-                  {i.due_date&&<span className="home-priority-deadline" data-tone={i.due_date<today?'overdue':'deadline'}>Due {shortStudyDate(i.due_date)}</span>}{activityResources(i,data.resources).length>0&&<button className="home-row-action" aria-label={`Open resource for ${i.title}`} disabled={busy} onClick={()=>openTaskResource(i)} title="Open linked resource"><BookOpen size={16}/></button>}<button className="home-row-action" aria-label={`Focus on ${i.title}`} disabled={busy} onClick={()=>startFrom(i)} title="Focus on task"><Play size={15}/></button></div>)}</div>:completedPriorities.length?<div className="home-list-empty"><CheckCircle2 size={19}/> All priorities completed!</div>:studyGroups.length&&priorityFilter==='all'?<IllustratedEmptyState compact scene="empty-activities" title="All caught up" detail="No priorities scheduled for today." actionLabel="Add task" onAction={()=>{setTaskForm(true);setTab('tasks');}}/>:<div className="home-list-empty"><CheckCircle2 size={19}/> {priorityFilter==='all'?'No priorities for today.':`No ${priorityFilter} priorities for today.`}</div>}
+                  {filteredPriorities.length?<div className="home-priority-list">{filteredPriorities.slice(0,6).map(i=>{
+                    const status=activityStatus(i,today);
+                    const reference=activityReference(i);
+                    return <div key={i.id} className={'home-priority-row task-completion-row'+(status==='overdue'?' overdue':'')+(completingIds.has(i.id)?' is-completing':'')+(exitingIds.has(i.id)?' is-exiting':'')}>
+                      <input type="checkbox" aria-label={`Complete ${i.title}`} disabled={busy||pendingItems.has(i.id)||completingIds.has(i.id)} className="task-completion-check" checked={i.done||completingIds.has(i.id)} onChange={()=>toggle(i)}/>
+                      <ActivityIcon kind={i.kind} examQuestions={i.kind==='questions'&&/\bexam\b/i.test(i.title)}/>
+                      <button type="button" className="home-priority-info" aria-label={`Open ${i.title}`} onClick={()=>openDeadlineDestination(i)}>
+                        <strong>{i.title}</strong>
+                        <small>{i.course_id?(data.courses.find(c=>c.id===i.course_id)?.code||'Course'):'Personal'}{i.week_number?` · Week ${i.week_number}`:''}{reference?` · ${reference}`:''}{i.planned_date?` · Planned ${shortStudyDate(i.planned_date)}`:''}</small>
+                      </button>
+                      {(status==='overdue'||status==='past-plan')&&<span className={'home-priority-tag '+status}>{activityStatusLabel(status)}</span>}
+                      {i.due_date&&<span className="home-priority-deadline" data-tone={i.due_date<today?'overdue':'deadline'}>Due {shortStudyDate(i.due_date)}</span>}
+                      {activityResources(i,data.resources).length>0&&<button className="home-row-action" aria-label={`Open resource for ${i.title}`} disabled={busy} onClick={()=>openTaskResource(i)} title="Open linked resource"><BookOpen size={16}/></button>}
+                      <button className="home-row-action" aria-label={`Focus on ${i.title}`} disabled={busy} onClick={()=>startFrom(i)} title="Focus on task"><Play size={15}/></button>
+                    </div>;
+                  })}</div>:completedPriorities.length?<div className="home-list-empty"><CheckCircle2 size={19}/> All priorities completed!</div>:studyGroups.length&&priorityFilter==='all'?<IllustratedEmptyState compact scene="empty-activities" title="All caught up" detail="No priorities scheduled for today." actionLabel="Add task" onAction={()=>{setTaskForm(true);setTab('tasks');}}/>:<div className="home-list-empty"><CheckCircle2 size={19}/> {priorityFilter==='all'?'No priorities for today.':`No ${priorityFilter} priorities for today.`}</div>}
                   {openTasks.length>0&&<button className="home-panel-link home-list-footer" onClick={()=>navigate('tasks')}>View all tasks <ArrowRight size={14}/></button>}
                   {completedPriorities.length>0&&<details className="home-completed-priorities" key={today+'-'+priorityFilter}>
                     <summary><ChevronDown size={16}/><CheckCircle2 size={17}/> Completed today ({completedPriorities.length})</summary>
@@ -1480,28 +1573,35 @@ export default function Page() {
             </header>}
             <div className="page-heading premium-focus-heading">
               <div><span className="eyebrow">A calm space for focused learning</span><h1>Deep Work</h1><p>Set a focus target or track your study time.</p></div>
-              <div className="focus-heading-actions"><button type="button" className="btn secondary small" aria-label="Animate focus timer" aria-pressed={focusMotion}
+              <div className="focus-heading-actions"><button type="button" className="btn secondary small" aria-label="Animate focus timer"
+                aria-pressed={focusMotion&&!reducedFocusMotion} disabled={reducedFocusMotion}
+                title={reducedFocusMotion?'Reduced motion is enabled in your system settings':undefined}
                 onClick={()=>{const enabled=!focusMotion;setFocusMotion(enabled);window.localStorage.setItem('studyhub-focus-motion',enabled?'on':'off');}}>
-                Motion {focusMotion?'on':'off'}
+                Motion {focusMotion&&!reducedFocusMotion?'on':'off'}
               </button><button ref={immersiveButton} type="button" className="btn primary small" onClick={()=>setFocusImmersive(true)}>Immersive focus</button></div>
             </div>
             <div className="focus-layout"><Card className="focus-card">
-              <div className="focus-session-heading"><div><span className="eyebrow">YOUR FOCUS SESSION</span><h2>Make time for what matters.</h2></div>
-                {!active&&<span className="semantic-status" data-tone="deadline"><span className="live-dot" aria-hidden="true"/> Ready</span>}
+              <div className="focus-session-heading"><div><span className="eyebrow">{practiceMode&&!active?'Exam practice · '+(practiceMode==='free'?'Stopwatch':practiceMode+' min'):'YOUR FOCUS SESSION'}</span><h2>Make time for what matters.</h2></div>
+                <span className="semantic-status" data-tone={active?.status==='paused'?'missed':'deadline'}>
+                  {active?.status!=='paused'&&<span className="live-dot" aria-hidden="true"/>}
+                  {active?(active.status==='paused'?'Paused':'Focusing'):'Ready'}
+                </span>
               </div>
-              {!active&&<div className="focus-settings">
-                <FormRow label="Course (optional)"><select value={focusCourse} onChange={e=>{setFocusCourse(e.target.value);setFocusItem('');setPracticeMode(null);}}><option value="">General / personal</option>{data.courses.filter(c=>!c.archived).map(c=><option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}</select></FormRow>
-                <FormRow label="Focus task (optional)"><select value={focusItem} onChange={e=>{setFocusItem(e.target.value);setPracticeMode(null);}}><option value="">No linked task</option>{focusTasksForContext(data.items,focusCourse,focusItem).map(i=><option key={i.id} value={i.id}>{focusTaskLabel(i)}</option>)}</select></FormRow>
-              </div>}
-              {active&&<div className="focus-context">
-                <Badge tone={active.status==='paused'?'warning':'good'}>{active.status==='paused'?'Paused':'Focusing'}</Badge>
-                <strong>{activeFocusItem?focusTaskLabel(activeFocusItem):data.courses.find(c=>c.id===active.course_id)?.title||'General focus'}</strong>
-              </div>}
-              {active?<div className="focus-target-summary">{active.mode==='free'?'Stopwatch session':`${active.mode}-minute target`}</div>
-                :<div className="focus-modes">
-                  {practiceMode&&<div className="focus-target-summary">Exam practice · {practiceMode==='free'?'Stopwatch':`${practiceMode} min`}</div>}
-                  {(['25','50','90','free'] as const).map(m=><button key={m} className={preparedFocusMode===m?'current':''} aria-pressed={preparedFocusMode===m} onClick={()=>{setFocusMode(m);setPracticeMode(practiceMode?m:null);}}>{m==='free'?'Stopwatch':`${m} min`}</button>)}
+              <div className="focus-session-prelude">
+                <div className="focus-setup-controls" inert={!!active}>
+                  <div className="focus-settings">
+                    <FormRow label="Course (optional)"><select value={focusCourse} onChange={e=>{setFocusCourse(e.target.value);setFocusItem('');setPracticeMode(null);}}><option value="">General / personal</option>{data.courses.filter(c=>!c.archived).map(c=><option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}</select></FormRow>
+                    <FormRow label="Focus task (optional)"><select value={focusItem} onChange={e=>{setFocusItem(e.target.value);setPracticeMode(null);}}><option value="">No linked task</option>{focusTasksForContext(data.items,focusCourse,focusItem).map(i=><option key={i.id} value={i.id}>{focusTaskLabel(i)}</option>)}</select></FormRow>
+                  </div>
+                  <div className="focus-modes" role="group" aria-label="Focus duration">
+                    {(['25','50','90','free'] as const).map(m=><button key={m} className={preparedFocusMode===m?'current':''} aria-pressed={preparedFocusMode===m} onClick={()=>{setFocusMode(m);setPracticeMode(practiceMode?m:null);}}>{m==='free'?'Stopwatch':`${m} min`}</button>)}
+                  </div>
+                </div>
+                {(active||immersive)&&<div className="focus-active-summary">
+                  <div className="focus-context"><strong title={active?activeFocusLabel:undefined}>{active?activeFocusLabel:'Ready to focus'}</strong></div>
+                  {active&&<div className="focus-target-summary">{active.mode==='free'?'Stopwatch session':`${active.mode}-minute target`}</div>}
                 </div>}
+              </div>
               {active?<FocusDial session={active} anchor={focusClock} motion={focusMotion}/>:<FocusFace
                 label={preparedFocusMode==='free'?'Stopwatch':'Focus target'}
                 time={formatFocusDialTime(preparedFocusMode==='free'?0:Number(preparedFocusMode)*60)} detail="Ready when you are"/>}
@@ -1524,7 +1624,9 @@ export default function Page() {
                 {data.sessions.filter(s=>s.status==='finished'&&(s.focus_seconds||0)>0).sort((a,b)=>(b.ended_at||0)-(a.ended_at||0)).slice(0,5).map(s=><div className="session-row" key={s.id}>
                   <span><Check size={15}/></span><div className="session-main"><strong>{data.items.find(i=>i.id===s.item_id)?.title||'Focus session'}</strong><small>{data.courses.find(c=>c.id===s.course_id)?`${data.courses.find(c=>c.id===s.course_id)?.code} · ${data.courses.find(c=>c.id===s.course_id)?.title} · `:''}{new Date(s.started_at*1000).toLocaleDateString()}</small></div><b className="session-duration">{formatFocusDuration(s.focus_seconds||0)}</b>
                 </div>)}
-                {!data.sessions.some(s=>s.status==='finished'&&(s.focus_seconds||0)>0)&&<div className="focus-history-empty"><AulenoIllustration scene="history-empty"/><p className="muted">Your finished sessions will appear here.</p></div>}
+                {!data.sessions.some(s=>s.status==='finished'&&(s.focus_seconds||0)>0)&&<div className="focus-history-empty">
+                  <AulenoIllustration scene="history-empty"/><h4>No focus sessions yet</h4><p className="muted">Your finished sessions will appear here.</p>
+                </div>}
               </Card>
             </div></div>
           </section>}
@@ -1541,24 +1643,33 @@ export default function Page() {
           {tab==='library'&&!desktopBuild&&<ResourcesView>
             <div className="resources-layout">
               <div className="stack resources-list-column">
-                {driveStatusState==='ready'&&!drive.connected&&data.resources.length===0&&<IllustratedEmptyState compact scene="empty-resources" title="No resources yet" detail="Link slides, books, and notes from your courses." actionLabel="Open Study" onAction={()=>navigate('courses')}/>}
                 <Card className="resources-source-card auleno-feature">
-                  <div className="resources-source-header"><div><strong><Cloud size={17}/> Google Drive source</strong><small>{sourceFolder?`Goodnotes backup · ${sourceFolder.name}`:'Choose your Goodnotes backup folder'}</small></div>
-                    {driveStatusState==='ready'&&<Badge tone={drive.connected?'good':'muted'}>{drive.connected?'Connected':'Not connected'}</Badge>}
-                  </div>
+                  <SectionTitle title="Google Drive source" icon={Cloud} aside={driveStatusState==='ready'&&
+                    <span className="resources-drive-status" data-connected={drive.connected}>
+                      <span className="live-dot" aria-hidden="true"/>{drive.connected?'Connected privately':'Not connected'}
+                    </span>}/>
+                  <p className="resources-source-folder">{sourceFolder?`Goodnotes backup · ${sourceFolder.name}`:'Choose your Goodnotes backup folder'}</p>
                   {(driveStatusState==='idle'||driveStatusState==='loading')&&<p className="muted" role="status"><LoaderCircle size={15} className="spin"/> Checking Drive connection…</p>}
-                  {driveStatusState==='error'&&<div className="workspace-service-issue" role="alert"><AulenoIllustration scene="sync-paused"/><p>Could not check the Drive connection. <button type="button" className="text-button" onClick={loadDriveStatus}>Retry</button></p></div>}
+                  {driveStatusState==='error'&&<RecoveryNotice icon="error" scene="sync-paused"
+                    title="Could not check the Drive connection." detail="Your PDF links remain in the library.">
+                    <button type="button" className="text-button" onClick={()=>{workspaceContent.current?.focus({preventScroll:true});loadDriveStatus();}}>Retry connection</button>
+                  </RecoveryNotice>}
                   {driveStatusState==='ready'&&(drive.connected?<>
-                    <div className="resources-source-actions"><span className="resources-index-count"><FileText size={14}/> {driveIndex.length} indexed PDFs · {driveIndex.filter(f=>f.links.length>0).length} linked</span>
-                      <button className="btn secondary small" type="button" onClick={()=>setFoldersExpanded(v=>!v)} aria-expanded={foldersExpanded}>{foldersExpanded?'Hide Drive folders':'Change / browse folder'}</button>
-                      {sourceFolder&&<button className="btn primary small" disabled={scanBusy||busy} onClick={()=>void scanBackup()}>{scanBusy?<LoaderCircle size={14} className="spin"/>:<ScanSearch size={14}/>} {scanBusy?'Scanning…':'Scan PDFs'}</button>}
+                    <div className="resources-source-actions">
+                      {sourceFolder&&<span className="resources-index-count"><FileText size={15} aria-hidden="true"/> {driveIndex.length} indexed PDFs · {driveIndex.filter(f=>f.links.length>0).length} linked</span>}
+                      <div className="resources-source-buttons">
+                        {sourceFolder&&<><button ref={driveSourceAction} className="btn secondary small" type="button" onClick={()=>setFoldersExpanded(v=>!v)} aria-expanded={foldersExpanded}>
+                          <Folder size={15} aria-hidden="true"/>{foldersExpanded?'Hide Drive folders':'Browse Drive folders'}
+                        </button>
+                        <button className="btn primary small" disabled={scanBusy||busy} onClick={()=>void scanBackup()}>{scanBusy?<LoaderCircle size={14} className="spin"/>:<ScanSearch size={14}/>} {scanBusy?'Scanning…':'Scan PDFs'}</button></>}
+                        <button className="text-button" disabled={busy||scanBusy} onClick={()=>{if(confirm('Disconnect Google Drive and erase the local folder index? Existing linked resources will remain.'))disconnectDrive();}}>Disconnect</button>
+                      </div>
                     </div>
-                    <div className="resources-connection-line"><span className="live-dot"/> Connected privately <button className="text-button" disabled={busy||scanBusy} onClick={()=>{if(confirm('Disconnect Google Drive and erase the local folder index? Existing linked resources will remain.'))disconnectDrive();}}>Disconnect</button></div>
-                    {(driveIndexState==='idle'||driveIndexState==='loading')&&<p className="muted" role="status"><LoaderCircle size={15} className="spin"/> Loading indexed PDFs…</p>}
-                    {driveIndexState==='error'&&<p className="muted" role="alert">Could not load indexed PDFs. <button className="text-button" onClick={loadIndex}>Retry</button></p>}
+                    {!sourceFolder&&(driveIndexState==='idle'||driveIndexState==='loading')&&<p className="muted" role="status"><LoaderCircle size={15} className="spin"/> Loading indexed PDFs…</p>}
+                    {!sourceFolder&&driveIndexState==='error'&&<p className="muted" role="alert">Could not load indexed PDFs. <button className="text-button" onClick={loadIndex}>Retry</button></p>}
                     {folderBrowserVisible&&<div className="resources-folder-browser">
                       <div className="folder-picker-heading">
-                        <strong>Browse Drive folders</strong>
+                        <strong ref={driveFolderHeading} tabIndex={-1}>Browse Drive folders</strong>
                         <div className="folder-picker-header-actions">
                           <button type="button" className="btn secondary small" onClick={()=>bulkMode?clearBulk():setBulkMode(true)}>
                             {bulkMode?'Cancel selection':'Select files'}
@@ -1580,65 +1691,90 @@ export default function Page() {
                     </div>}
                   </>:<>
                     <p className="muted compact">Use your existing Goodnotes PDF backup. Only file names and folder paths are indexed, not copied notes.</p>
-                    <button className="btn primary" disabled={!drive.configured||busy} onClick={connectDrive}><Cloud size={16}/> Connect my Drive</button>
+                    <button ref={driveSourceAction} className="btn primary" disabled={!drive.configured||busy} onClick={connectDrive}><Cloud size={16}/> Connect my Drive</button>
                     {!drive.configured&&<div className="subtle-notice">Configure Google OAuth in the backend to connect your Drive.</div>}
                   </>)}
                 </Card>
+                {driveStatusState==='ready'&&!drive.connected&&<Card className="resources-index-card">
+                  <SectionTitle title="Discovered backup PDFs" icon={ScanSearch}/>
+                  <IllustratedEmptyState centered scene="empty-drive" title="Connect Drive to discover backups"
+                    detail="Connect your account and choose your Goodnotes backup folder." actionLabel="Go to Drive connection"
+                    onAction={drive.configured?findPdfsToLink:undefined}/>
+                </Card>}
                 {drive.connected&&sourceFolder&&<Card className="resources-index-card">
                   <SectionTitle title="Discovered backup PDFs" icon={ScanSearch} aside={<Badge>{driveIndex.length} indexed</Badge>}/>
                   <p className="muted compact">Suggestions are based on filenames. Review each course and week before linking.</p>
-                  <div className="resources-index-toolbar"><button className="btn secondary small" onClick={()=>bulkMode?clearBulk():setBulkMode(true)}>{bulkMode?'Cancel selection':'Select files'}</button>{bulkMode&&<button className="btn secondary small" disabled={selectListedPdfs(bulkFiles,listedIndexedPdfs)===bulkFiles} onClick={()=>selectBulkVisible(listedIndexedPdfs)}>Select visible (up to {bulkPdfLimit})</button>}
-                    <label className="resources-search"><Search size={16}/><input type="search" aria-label="Search indexed PDFs" placeholder="Search filenames or folders" value={indexSearch} onChange={e=>{setIndexSearch(e.target.value);setVisibleCount(30);}}/></label>
+                  <div className="resources-index-toolbar"><button className="btn secondary small" aria-pressed={bulkMode} onClick={()=>bulkMode?clearBulk():setBulkMode(true)}>{bulkMode?'Cancel selection':'Select files'}</button>{bulkMode&&<button className="btn secondary small" disabled={selectListedPdfs(bulkFiles,listedIndexedPdfs)===bulkFiles} onClick={()=>selectBulkVisible(listedIndexedPdfs)}>Select visible (up to {bulkPdfLimit})</button>}
+                    <label className="resources-search"><Search size={16} aria-hidden="true"/><input ref={discoverySearch} type="search" aria-label="Search indexed PDFs" placeholder="Search filenames or folders" value={indexSearch} onChange={e=>{setIndexSearch(e.target.value);setVisibleCount(30);}}/></label>
                     <label className="resources-filter-label">Show <select aria-label="Filter indexed PDFs" value={indexFilter} onChange={e=>{setIndexFilter(e.target.value as typeof indexFilter);setVisibleCount(30);}}><option value="unlinked">Unlinked</option><option value="suggested">Suggested</option><option value="linked">Linked</option><option value="all">All files</option></select></label>
-                    <button className="icon-btn" title="Refresh indexed PDFs" onClick={()=>void loadIndex()}><RotateCcw size={16}/></button>
+                    <button className="icon-btn" aria-label="Refresh indexed PDFs" title="Refresh indexed PDFs" disabled={discoveryLoading} onClick={loadIndex}><RotateCcw size={16} aria-hidden="true"/></button>
                   </div>
-                  <div className="resources-index-rows" role="region" tabIndex={0} aria-label="Discovered PDF files">
+                  {discoveryLoading?<div className="resources-discovery-loading" role="status">
+                    <span><LoaderCircle size={15} className="spin" aria-hidden="true"/> {scanBusy?'Scanning Drive for PDFs…':'Loading indexed PDFs…'}</span>
+                    <div aria-hidden="true"/><div aria-hidden="true"/>
+                  </div>:driveIndexState==='error'?<p className="muted" role="alert">Could not load indexed PDFs. <button className="text-button" onClick={loadIndex}>Retry</button></p>:
+                    indexedVisible.length>0?<><div className="resources-index-rows" role="region" tabIndex={0} aria-label="Discovered PDF files">
                     {listedIndexedPdfs.map(f=><div className={`resources-index-row${(bulkMode?bulkFiles.some(row=>row.id===f.id):selectedPdfId===f.id)?' selected':''}`} key={f.id}>
                       {bulkMode&&<input type="checkbox" aria-label={`Select ${f.name}`} className="task-completion-check" checked={bulkFiles.some(row=>row.id===f.id)} onChange={()=>toggleBulkFile(f)} disabled={bulkFiles.length>=bulkPdfLimit&&!bulkFiles.some(row=>row.id===f.id)}/>}<button type="button" className="resources-select-pdf" onClick={()=>choosePdf(f)} aria-pressed={bulkMode?bulkFiles.some(row=>row.id===f.id):selectedPdfId===f.id}>
                         <span className="resource-icon"><FileText size={18}/></span><span className="resources-file-content"><strong title={f.name}>{f.name}</strong><small title={f.path}>{f.path}{f.modifiedTime?` · Updated ${new Date(f.modifiedTime).toLocaleDateString()}`:''}</small>
-                          {f.links.length>0?<span className="resources-suggestion-label">Linked</span>:f.suggestion?<span className="resources-suggestion-label"><Sparkles size={13}/> Suggested: {f.suggestion.course_code} · Week {f.suggestion.week_number} · {f.suggestion.kind}</span>:<span className="resources-suggestion-label">Needs manual matching</span>}
+                          {f.links.length>0?<span className="resources-suggestion-label">Linked</span>:f.suggestion?<span className="resources-suggestion-label"><Sparkles size={13}/> Suggested: {f.suggestion.course_code} · Week {f.suggestion.week_number} · {resourceKindLabels[f.suggestion.kind]}</span>:<span className="resources-suggestion-label needs-review">Needs manual matching</span>}
                         </span>
                       </button>
                       <div className="resources-row-actions">
                         <button type="button" className="btn secondary small" aria-label={`Preview ${f.name}`} onClick={()=>previewPdf(f.id,f.name)}><BookOpen size={15}/> Preview</button>
-                        {!bulkMode&&!f.links.length&&<button type="button" className="btn primary small" aria-label={`Link ${f.name}`} onClick={()=>choosePdf(f)}><Link2 size={15}/> Link</button>}
+                        {!bulkMode&&<button type="button" className={`btn small ${f.links.length?'secondary':'primary'}`} aria-label={`${f.links.length?'Review':'Link'} ${f.name}`} onClick={()=>choosePdf(f)}><Link2 size={15} aria-hidden="true"/> {f.links.length?'Review':'Link'}</button>}
                       </div>
                     </div>)}
                   </div>
-                  {indexedVisible.length===0&&(driveIndex.length===0?<IllustratedEmptyState compact scene="empty-drive" title="No backup PDFs yet" detail="Scan your Goodnotes folder to discover PDF files." actionLabel="Scan folder" onAction={()=>void scanBackup()}/>:<EmptyState icon={<AulenoIllustration scene="empty-search"/>} title="No matching files" detail="Try another search or filter."
-                    action={<button type="button" className="btn secondary small" onClick={()=>{setIndexSearch('');setIndexFilter('all');setVisibleCount(30);}}>Clear search and filters</button>}/>)}
-                  {indexedVisible.length>visibleCount&&<button className="btn secondary full" onClick={()=>setVisibleCount(n=>n+30)}>Show more ({indexedVisible.length-visibleCount} remaining)</button>}
+                  {indexedVisible.length>visibleCount&&<button className="btn secondary full" onClick={()=>setVisibleCount(n=>n+30)}>Show more ({indexedVisible.length-visibleCount} remaining)</button>}</>:
+                    driveIndex.length===0?<IllustratedEmptyState centered scene="empty-drive" title="No backup PDFs yet" detail="Scan your Goodnotes folder to discover PDF files." actionLabel="Scan folder" onAction={()=>void scanBackup()} disabled={busy}/>:
+                    <IllustratedEmptyState centered scene="empty-search" title={indexSearch.trim()?'No matching files':indexFilter==='unlinked'?'No unlinked PDFs':'No PDFs match this filter'}
+                      detail="Search for another filename or show all indexed PDFs." actionLabel="Clear search and filters" onAction={clearDiscoveryFilters}/>}
                 </Card>}
               </div>
               <div className={`resources-link-column${selectedPdf||bulkMode?'':' is-empty'}`} ref={linkPanelRef}><Card className="resources-link-card">
                 <SectionTitle title={bulkMode?"Link multiple documents":"Link document"} icon={Link2}/>
-                {bulkMode?<><p role="status">{bulkFiles.length} / {bulkPdfLimit} selected</p><div className="exam-resource-actions"><button className="btn secondary small" onClick={()=>setBulkFiles([])} disabled={!bulkFiles.length}>Clear</button><button className="btn primary small" disabled={!bulkFiles.length||busy} onClick={()=>setBulkReview(true)}>Review selected</button></div><p className="muted">Choose PDFs in the folder or index and review their destinations.</p></>:!selectedPdf?<div className="resources-no-selection"><AulenoIllustration scene="empty-drive"/><strong>Select a PDF to link</strong><p>Choose a file from Discovered PDFs or the Drive folder browser. You'll review its course and week here before confirming.</p></div>:<>
+                {bulkMode?<div className="resources-link-bulk">
+                  <div className="resources-bulk-summary"><p role="status">{bulkFiles.length} / {bulkPdfLimit} selected</p>
+                    <p className="muted">Choose PDFs in the folder or index and review their destinations.</p>
+                  </div>
+                  {bulkFiles.length>0&&<ul className="resources-bulk-files" aria-label="Selected PDFs">{bulkFiles.map(file=><li key={file.id}><FileText size={16} aria-hidden="true"/><span>{file.name}</span></li>)}</ul>}
+                  <div className="resources-link-actions"><button className="btn secondary small" onClick={()=>setBulkFiles([])} disabled={!bulkFiles.length}>Clear</button><button className="btn primary small" disabled={!bulkFiles.length||busy} onClick={()=>setBulkReview(true)}>Review selected</button></div>
+                </div>:!selectedPdf?<div className="resources-no-selection"><AulenoIllustration scene="empty-drive"/><h3>Select a PDF to link</h3>
+                  <p>{drive.connected?'Choose a discovered PDF or browse your Drive folder. Review its course and week before confirming.':'Connect Google Drive to find PDFs and review where to link them.'}</p>
+                </div>:<>
                   <div className="resources-selected-file"><FileText size={18}/><div><strong title={selectedPdf.name}>{selectedPdf.name}</strong><small>Selected PDF · {selectedIndexed?.path||'Drive folder'}</small></div><button className="icon-btn" aria-label="Clear selected PDF" onClick={()=>setSelectedPdfId(null)}><X size={16}/></button></div>
                     {resourceLinks.has(selectedPdf.id) ? <div className="subtle-notice">This PDF is already linked. Open it from its course resources or Exam Prep, or select another document.</div>:<>
                     {selectedPdfSuggestion&&<div className="resources-match-context"><Sparkles size={16}/><div><strong>Suggested: {selectedPdfSuggestion.course_code} · Week {selectedPdfSuggestion.week_number}</strong><small>{selectedPdfSuggestion.confidence} confidence · Review before linking</small></div></div>}
-                    <ResourceAssignmentFields courses={data.courses} courseId={linkCourse}
+                    <div className="form-grid resources-link-fields"><ResourceAssignmentFields courses={data.courses} courseId={linkCourse}
                       week={linkScope==='week'?linkWeek:0} kind={linkKind}
                       onCourse={id=>{setLinkCourse(id);setLinkWeek(1);setLinkItem('');setLinkPaper('');}}
                       onWeek={week=>{setLinkScope(week?'week':'course');if(week)setLinkWeek(week);setLinkItem('');}}
                       onKind={kind=>{setLinkKind(kind);setLinkPaper('');}}/>
                     {linkScope==='week'&&!isExamResource(linkKind)&&<FormRow label="Attach to study item (optional)"><select value={linkItem} onChange={e=>setLinkItem(e.target.value)}><option value="">Entire week</option>{data.items.filter(i=>i.course_id===linkCourse&&i.week_number===linkWeek).map(i=><option key={i.id} value={i.id}>{i.title}</option>)}</select></FormRow>}
                     {linkKind==='exam_solution'&&<FormRow label="Corresponding question paper"><select value={linkPaper} onChange={e=>setLinkPaper(e.target.value)}><option value="">Link question paper later</option>{unavailableLinkPaper&&<option value={linkPaper} disabled>Selected paper unavailable</option>}{linkPaperOptions.map(r=><option key={r.id} value={r.id}>{r.title}</option>)}</select></FormRow>}
-                    <button className="btn primary full" disabled={!linkCourse||busy||!!linkingFileId||unavailableLinkPaper} aria-busy={linkingFileId===selectedPdf.id} onClick={()=>linkDriveFile(selectedPdf)}>{linkingFileId===selectedPdf.id?<LoaderCircle size={16} className="spin"/>:<Link2 size={16}/>} {linkingFileId===selectedPdf.id?'Linking…':'Confirm link'}</button>
+                    </div>
                     <p className="resources-link-help">Only the selected PDF will be linked. Nothing is linked automatically.</p>
+                    <div className="resources-link-actions">
+                      <button type="button" className="btn secondary small" disabled={!!linkingFileId} onClick={()=>setSelectedPdfId(null)}>Cancel</button>
+                      <button className="btn primary small" disabled={!linkCourse||busy||!!linkingFileId||unavailableLinkPaper} aria-busy={linkingFileId===selectedPdf.id} onClick={()=>linkDriveFile(selectedPdf)}>{linkingFileId===selectedPdf.id?<LoaderCircle size={16} className="spin"/>:<Link2 size={16}/>} {linkingFileId===selectedPdf.id?'Linking…':'Confirm link'}</button>
+                    </div>
                   </>}
                 </>}
               </Card></div>
             </div>
             <ResourceLibrary courses={data.courses} resources={data.resources} selection={resourceCourseFilter}
-              onFilter={setResourceCourseFilter} onOpen={openStudyResource}/>
+              onFilter={setResourceCourseFilter} onOpen={openStudyResource}
+              onAdd={driveStatusState==='ready'&&(drive.connected||drive.configured)?findPdfsToLink:undefined}/>
           </ResourcesView>}
-        </>}
       </main>
       {bulkReview&&tab==='library'&&<BulkResourceLinker key={bulkFiles.map(f=>f.id).join(',')} files={bulkFiles} data={data} initialCourse={linkCourse} user={user} busy={busy} run={act} onClose={()=>setBulkReview(false)} onSaved={clearBulk}/>}
-      {finishReview&&active&&<div className="dialog-backdrop" role="presentation"><div className="dialog focus-review-dialog" role="dialog" aria-modal="true" aria-label="Review focus session"><button className="dialog-close" onClick={()=>setFinishReview(false)} aria-label="Cancel and keep paused"><X size={18}/></button><h2>Review focus session</h2><p>How much of this session was focused study?</p><div className="focus-review-duration"><span>Recorded active time</span><strong>{duration(reviewLimit)}</strong></div><FocusDurationFields seconds={finishSeconds} maximum={reviewLimit} onChange={setFinishSeconds}/><p className="focus-review-help">Adjust for idle time if needed. Maximum: {formatFocusDuration(reviewLimit)}.</p><div className="dialog-actions"><button className="btn secondary" onClick={()=>setFinishReview(false)}>Keep paused</button><button className="btn primary" disabled={focusBusy||active.status!=='paused'||!Number.isInteger(Number(finishSeconds))||Number(finishSeconds)<0||Number(finishSeconds)>reviewLimit} onClick={finish}>{focusBusy?(Number(finishSeconds)===0?'Discarding…':'Saving timer…'):(Number(finishSeconds)===0?'Discard empty session':'Save session')}</button></div></div></div>}
+      {finishReview&&active&&<FocusReviewDialog seconds={finishSeconds} maximum={reviewLimit}
+        paused={active.status==='paused'} busy={focusBusy} issue={focusReviewIssue} onChange={setFinishSeconds}
+        onClose={()=>setFinishReview(false)} onSave={finish}/>}
     </div>
     <nav className="mobile-nav" aria-label="Mobile navigation">{tabs.map(t=><button key={t.id} className={tab===t.id?'current':''} disabled={desktopChanging} onClick={()=>navigate(t.id)}><t.icon size={19}/><span>{t.label}</span></button>)}</nav>
-    {pdf&&<pdf.Workspace pdf={pdf} session={pdfSession} opening={!!pdfOpening||pdfPickerOpen} items={presentedItems} pendingItems={pendingItems} completingIds={completingIds}
+    {pdf&&<pdf.Workspace pdf={pdf} session={pdfSession} openingOverlay={pdfOpeningOverlay} pickerOpen={pdfPickerOpen} items={presentedItems} pendingItems={pendingItems} completingIds={completingIds}
       resource={readerResource} course={readerCourse} resources={data.resources}
       onBrowseCourse={readerCourse&&!readerCourse.archived?()=>{minimizeReading();openCourse(readerCourse.id,pdf.weekNumber,undefined,readerResource&&isExamResource(readerResource.kind)?'exam':'course-library');}:undefined}
       onClose={closePdf} onCloseTab={closePdfTab} onSelectTab={key=>updatePdfSession(state=>selectPdf(state,key))}
@@ -1655,11 +1791,7 @@ export default function Page() {
       driveError={driveStatusState==='error'||driveIndexState==='error'}
       onRetryDrive={driveStatusState==='error'?loadDriveStatus:loadIndex}
       onClose={()=>setPdfPickerOpen(false)} onChoose={chooseReaderPdf} onAddLocalPdfs={desktopBuild?()=>goToLocalPdfs({courseId:pdf.courseId}):undefined}/>}
-    {pdfOpening&&<PdfOpeningOverlay title={pdfOpening.title} status={pdfOpening.status} error={pdfOpening.message}
-      requestId={pdfOpening.requestId} compact={!!pdf&&pdfSession.minimized} onCancel={cancelPdfOpening}
-      local={pdfOpening.fileId.startsWith('local:')} locating={relinking}
-      onLocate={pdfOpening.canRelink?()=>void locatePdf(pdfOpening):undefined}
-      onRetry={()=>previewPdf(pdfOpening.fileId,pdfOpening.title,pdfOpening.resourceId,pdfOpening.page,pdfOpening.context)}/>}
+    {!pdf&&pdfOpeningOverlay}
   </div>{desktopChanging&&<div className="desktop-workspace-shield" role="status">
     <LoaderCircle size={18} className="spin" aria-hidden="true"/> Updating workspace…
   </div>}</>;

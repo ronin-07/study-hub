@@ -26,6 +26,14 @@ const cadenceLabel:Record<Repeat,string>={none:'Does not repeat',daily:'Daily',w
 const fullDateFormatter=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const monthFormatter=new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric'});
 
+function countTaskTabs(items: readonly Item[], today: string) {
+  const counts={today:0,upcoming:0,completed:0};
+  for(const item of items) {
+    counts[item.done?'completed':belongsToToday(item,today)?'today':'upcoming']++;
+  }
+  return counts;
+}
+
 function monthDays(year:number,month:number){
   const first=new Date(year,month,1,12);
   first.setDate(first.getDate()-(first.getDay()+6)%7);
@@ -54,6 +62,7 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
   const [month,setMonth]=useState(()=>{const d=asDate(today);return {year:d.getFullYear(),index:d.getMonth()};});
   const [selectedCourse,setSelectedCourse]=useState('all');
   const [query,setQuery]=useState('');
+  const taskSearchRef=useRef<HTMLInputElement>(null);
   const [draft,setDraft]=useState<Draft>(()=>blank(today));
   const [editing,setEditing]=useState<Item|null>(null);
   const taskDialogRef=useRef<HTMLDialogElement>(null);
@@ -84,8 +93,8 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
   },[open,today]);
   const search=query.trim().toLocaleLowerCase();
   const matches=useMemo(()=>search?filtered.filter(item=>item.title.toLocaleLowerCase().includes(search)):filtered,[filtered,search]);
-  const tabCounts={today:0,upcoming:0,completed:0};
-  for(const item of matches) tabCounts[item.done?'completed':belongsToToday(item,today)?'today':'upcoming']++;
+  const taskFiltersActive=!!search||selectedCourse!=='all';
+  const tabCounts=countTaskTabs(matches,today);
   const listed=useMemo(()=>{
     if(mode==='completed')return matches.filter(i=>i.done).sort((a,b)=>(b.planned_date||'').localeCompare(a.planned_date||''));
     return mode==='today'?todayPriorities(matches,today):[];
@@ -96,7 +105,15 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
     ()=>mode==='upcoming'?upcomingSections(matches,today):{scheduled:[],unscheduled:[]},
     [mode,matches,today],
   );
-  const searchEmpty=!!search&&(mode==='upcoming'?!upcomingPlanned.length&&!upcomingUnscheduled.length:!listed.length);
+  const hasTaskResults=mode==='upcoming'?upcomingPlanned.length+upcomingUnscheduled.length>0:listed.length>0;
+  const searchEmpty=taskFiltersActive&&!hasTaskResults;
+  const caughtUp=mode==='today'&&!hasTaskResults&&!searchEmpty&&filtered.some(item=>
+    item.done&&item.completed_at!=null&&dateKey(new Date(item.completed_at*1000))===today&&belongsToToday({...item,done:false},today));
+  const clearTaskFilters=()=>{
+    setQuery('');
+    setSelectedCourse('all');
+    taskSearchRef.current?.focus();
+  };
   const monthCells=useMemo(()=>isCalendar?monthDays(month.year,month.index):[],[isCalendar,month.year,month.index]);
   const monthLabel=useMemo(()=>isCalendar?monthFormatter.format(new Date(month.year,month.index,1)):'',[isCalendar,month.year,month.index]);
   const selectedDayLabel=useMemo(()=>isCalendar?fullDateFormatter.format(asDate(selectedDay)):'',[isCalendar,selectedDay]);
@@ -109,6 +126,7 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
     };
   },[filtered,isCalendar,selectedDay]);
   const inbox=useMemo(()=>isCalendar?open.filter(i=>!i.planned_date):[],[open,isCalendar]);
+  const selectedDayDeadlines=due.length+scheduled.filter(item=>item.due_date===selectedDay).length;
   const calendarBuckets=useMemo(()=>{
     const map=new Map<string,{planned:number;missed:number;due:number;overdue:number}>();
     if(!isCalendar)return map;
@@ -123,6 +141,13 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
     }
     return map;
   },[filtered,isCalendar,today]);
+  const monthPrefix=dateKey(new Date(month.year,month.index,1,12)).slice(0,7);
+  const monthHasEvents=[...calendarBuckets.keys()].some(key=>key.startsWith(monthPrefix))
+    ||exams.some(course=>course.exam_date?.startsWith(monthPrefix));
+  const selectedDayIsEmpty=!scheduled.length&&!due.length&&!dayExams.length;
+  const selectionHasHiddenEvents=selectedDayIsEmpty&&selectedCourse!=='all'&&(
+    items.some(item=>item.planned_date===selectedDay||item.due_date===selectedDay)
+    ||availableCourses.some(course=>course.exam_date===selectedDay));
   const changeMonth=(offset:number)=>{
     const nextDay=shiftCalendarMonth(selectedDay,offset);
     const d=asDate(nextDay);
@@ -215,24 +240,29 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
     const course=availableCourses.find(c=>c.id===i.course_id);
     const status=activityStatus(i,today);
     const missedCalendarPlan=calendarRole==='planned'&&!i.done&&selectedDay<today;
-    return <div className={'planner-v05-task task-completion-row'+(!calendarOnly?' planner-v052-task-row':'')+(activityStatus(i,today)==='overdue'?' planner-task-overdue':'')+(highlightedTask===i.id?' planner-target-item':'')+(completingIds.has(i.id)?' is-completing':'')+(removeOnComplete&&exitingIds.has(i.id)?' is-exiting':'')} ref={highlightedTask===i.id?highlightedRef:undefined} key={i.id} draggable={drag&&!busy&&!i.done&&!pendingItems.has(i.id)&&!completingIds.has(i.id)} aria-busy={pendingItems.has(i.id)}
+    const linkedDocuments=activityResources(i,resources);
+    const completedDate=i.done&&i.completed_at!=null?dateKey(new Date(i.completed_at*1000)):'';
+    return <div className={'planner-v05-task task-completion-row'+(!calendarOnly?' planner-v052-task-row':'')+(activityStatus(i,today)==='overdue'?' planner-task-overdue':'')+(highlightedTask===i.id?' planner-target-item':'')+(completingIds.has(i.id)?' is-completing':'')+(removeOnComplete&&exitingIds.has(i.id)?' is-exiting':'')} ref={highlightedTask===i.id?highlightedRef:undefined} key={i.id} data-unscheduled={unscheduled||undefined} draggable={drag&&!busy&&!i.done&&!pendingItems.has(i.id)&&!completingIds.has(i.id)} aria-busy={pendingItems.has(i.id)}
         onDragStart={e=>{if(drag){e.dataTransfer.setData('text/plain',i.id);e.dataTransfer.effectAllowed='move';setDraggedTaskId(i.id);setDragNotice('');}}}
         onDragEnd={()=>{setDraggedTaskId(null);setHoverDay('');}}>
       {drag&&<GripVertical className="planner-v05-drag" size={15} aria-hidden="true"/>}
       <input type="checkbox" className="task-completion-check" checked={i.done||completingIds.has(i.id)} disabled={busy||pendingItems.has(i.id)||completingIds.has(i.id)} aria-label={`Complete ${i.title}`} onChange={()=>onToggle(i)}/>
       <div className="planner-v05-taskbody">
-        <div className="planner-v05-task-heading"><ActivityIcon kind={i.kind}/><strong className={i.done?'complete':''}>{i.title}</strong>{!calendarRole&&status!=='none'&&!(mode==='today'&&status==='today')&&!(mode==='completed'&&status==='completed')&&<span className={`planner-v05-context-status ${status}`}>{activityStatusLabel(status)}</span>}</div>
+        <div className="planner-v05-task-heading"><ActivityIcon kind={i.kind}/><strong className={i.done?'complete':''}>{i.title}</strong>{!calendarRole&&status!=='none'&&!(mode==='today'&&status==='today')&&!(mode==='completed'&&status==='completed')&&<span className={`planner-v05-context-status ${status}`}>{status==='overdue'?'Deadline overdue':activityStatusLabel(status)}</span>}</div>
         <div className="planner-v05-task-context">{course?.code||'Personal'}{i.week_number!=null?` · Week ${i.week_number}`:''}{i.week_number===null&&i.course_id&&i.kind==='revision'?' · Exam prep':i.kind==='assignment'?' · Assignment':''}{i.repeat&&i.repeat!=='none'?` · ${cadenceLabel[i.repeat]}`:''}</div>
         {calendarRole?<>
           {activityReference(i)&&<span className="planner-v05-task-reference">{activityReference(i)}</span>}
-          <div className="planner-v05-calendar-role semantic-status" data-tone={calendarRole==='due'?(status==='overdue'?'overdue':'deadline'):missedCalendarPlan?'missed':'planned'}>{calendarRole==='due'?'Deadline':missedCalendarPlan?'Plan missed':'Planned'}</div>
-          {calendarRole==='planned'&&i.due_date===selectedDay&&<span className="semantic-status" data-tone={status==='overdue'?'overdue':'deadline'}>Deadline</span>}
-          {(i.page_start!=null||i.notes?.trim()||activityResources(i,resources).length>0||(calendarRole==='planned'&&i.due_date)||(calendarRole==='due'&&i.planned_date))&&<details className="planner-v05-task-extra"><summary>View activity details</summary>
+          <div className="planner-calendar-row-metadata">
+            <span className="planner-v05-calendar-role semantic-status" data-tone={i.done?undefined:calendarRole==='due'?(status==='overdue'?'overdue':'deadline'):missedCalendarPlan?'missed':'planned'}>
+              {i.done?'Completed':calendarRole==='due'?(status==='overdue'?'Deadline overdue':'Deadline'):missedCalendarPlan?'Plan missed':'Planned'}
+            </span>
+            {calendarRole==='planned'&&i.due_date===selectedDay&&!i.done&&<span className="semantic-status" data-tone={status==='overdue'?'overdue':'deadline'}>{status==='overdue'?'Deadline overdue':'Deadline'}</span>}
+            {i.planned_date&&i.planned_date!==selectedDay&&<small>Planned {shortStudyDate(i.planned_date)}</small>}
+            {i.due_date&&i.due_date!==selectedDay&&<small data-tone={status==='overdue'?'overdue':'deadline'}>Due {shortStudyDate(i.due_date)}</small>}
+          </div>
+          {(i.page_start!=null||i.notes?.trim())&&<details className="planner-v05-task-extra"><summary>View activity details</summary>
             {i.page_start!=null&&<span>Pages {i.page_start}{i.page_end!=null&&i.page_end!==i.page_start?`–${i.page_end}`:''}</span>}
-            {i.planned_date&&i.planned_date!==selectedDay&&<span>Planned {shortStudyDate(i.planned_date)}</span>}
-            {i.due_date&&i.due_date!==selectedDay&&<span>Due {shortStudyDate(i.due_date)}</span>}
             {i.notes?.trim()&&<p>{i.notes}</p>}
-            {activityResources(i,resources).length>0&&<button type="button" onClick={()=>onOpenResource(i)} className="planner-v05-inline-resource"><BookOpen size={14}/> Open linked document</button>}
           </details>}
         </>:<>
           {activityReference(i)&&<div className="planner-v05-task-reference">{activityReference(i)}</div>}
@@ -244,13 +274,14 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
         </>}
       </div>
       {!calendarOnly&&<div className="planner-v052-row-date" aria-label={`Dates for ${i.title}`}>
+        {completedDate&&<span className="planner-v052-date-line"><CalendarDays size={14} aria-hidden="true"/>Completed {shortStudyDate(completedDate)}</span>}
         {i.planned_date&&<span className="planner-v052-date-line" data-tone={!i.done&&i.planned_date<today?'missed':'planned'}><CalendarDays size={14} aria-hidden="true"/>{i.planned_date===today?'Planned today':`Planned ${shortStudyDate(i.planned_date)}`}</span>}
         {i.due_date&&<span className="planner-v052-date-line due" data-tone={status==='overdue'?'overdue':'deadline'}><CalendarDays size={14} aria-hidden="true"/>Due {shortStudyDate(i.due_date)}</span>}
-        {!i.planned_date&&<span className="planner-v052-date-line muted">{i.due_date?'Needs planning':'Not scheduled'}</span>}
+        {!i.planned_date&&!completedDate&&<span className="planner-v052-date-line muted">{i.due_date?'Needs planning':'Not scheduled'}</span>}
       </div>}
       <div className="planner-v05-row-actions">
-        {unscheduled&&<button className="btn secondary small planner-v052-plan" type="button" disabled={busy||pendingItems.has(i.id)} onClick={()=>openEdit(i)}><CalendarPlus size={15}/> Plan</button>}
-        {activityResources(i,resources).length>0&&<button className="icon-btn" disabled={busy} title="Open linked notes or textbook" aria-label={`Open resource for ${i.title}`} onClick={()=>onOpenResource(i)}><BookOpen size={16}/></button>}
+        {unscheduled&&<button className="btn secondary small planner-v052-plan" type="button" disabled={busy||pendingItems.has(i.id)} onClick={()=>openEdit(i)}><CalendarPlus size={15}/> {calendarOnly?'Schedule':'Plan'}</button>}
+        {linkedDocuments.length>0&&<button type="button" className="icon-btn planner-task-resource-action" disabled={busy} title="Open linked document" aria-label={`Open resource for ${i.title}`} onClick={()=>onOpenResource(i)}><BookOpen size={16}/>{!calendarOnly&&<span>Resource</span>}</button>}
         <button className="icon-btn planner-focus-action" disabled={busy||i.done||completingIds.has(i.id)} title="Focus on this task" aria-label={`Focus on ${i.title}`} onClick={()=>onFocus(i)}><Timer size={16}/></button>
         <TaskActionsMenu item={i} busy={busy||pendingItems.has(i.id)} onEdit={()=>openEdit(i)} onPlan={()=>openEdit(i)}
           onRemove={i.course_id&&i.week_number!==null?()=>void removeFromTasks(i):undefined}
@@ -258,25 +289,40 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
       </div>
     </div>;
   };
+  const taskContext=mode==='upcoming'?{kicker:'Looking ahead',title:'Plan your next steps',detail:`${upcomingPlanned.length} scheduled · ${upcomingUnscheduled.length} to plan`,count:tabCounts.upcoming}
+    :mode==='completed'?{kicker:'Your learning progress',title:'Every step counts',detail:'Review the work you’ve finished.',count:tabCounts.completed}
+    :{kicker:fullDateFormatter.format(asDate(today)),title:"Today's priorities",
+      detail:`${summary.plannedToday} planned today · ${summary.missed} missed ${summary.missed===1?'plan':'plans'} · ${summary.overdue} overdue ${summary.overdue===1?'deadline':'deadlines'}`,
+      count:tabCounts.today};
+  const totalTaskCount=taskFiltersActive&&mode!=='calendar'?countTaskTabs(items,today)[mode]:taskContext.count;
+  const taskCountLabel=mode==='upcoming'?(totalTaskCount===1?'upcoming task':'upcoming tasks'):
+    mode==='completed'?(totalTaskCount===1?'completed task':'completed tasks'):totalTaskCount===1?'open priority':'open priorities';
+  const overviewScope=selectedCourse==='all'?'All tasks':selectedCourse==='personal'?'Personal tasks':availableCourses.find(c=>c.id===selectedCourse)?.title;
   return <>
-    <div className="page-heading work-page-heading"><div><span className="eyebrow"><CalendarDays size={13}/> {calendarOnly?'YOUR STUDY CALENDAR':'YOUR TASKS & PLANS'}</span><h1>{calendarOnly?'Calendar':'Tasks'}</h1><p>{calendarOnly?'Plan study around your deadlines.':'Keep plans and deadlines in view.'}</p></div>
+    <div className={`page-heading work-page-heading ${calendarOnly?'calendar-page-heading':'tasks-page-heading'}`}><div><span className="eyebrow"><CalendarDays size={13}/> {calendarOnly?'YOUR STUDY CALENDAR':'YOUR TASKS & PLANS'}</span><h1>{calendarOnly?'Calendar':'Tasks'}</h1><p>{calendarOnly?'Plan study around your deadlines.':'Keep plans and deadlines in view.'}</p></div>
       {!calendarOnly&&<button className="btn primary" onClick={()=>startCreate(today)}><Plus size={16}/> New task</button>}</div>
-    {!calendarOnly&&<div className="planner-v05-summary">
+    {!calendarOnly&&<div className="planner-v05-summary workspace-metrics-over-art" role="group" aria-label={overviewScope?overviewScope+' overview':'Task overview'}>
       <WorkspaceMetric label="Planned today" value={summary.plannedToday} icon={CalendarDays} tone="planned"/>
       <WorkspaceMetric label="Missed plans" value={summary.missed} icon={Clock} tone="missed"/>
       <WorkspaceMetric label="Upcoming deadlines" value={summary.upcoming} icon={CalendarPlus} tone="deadline"/>
       <WorkspaceMetric label="Overdue deadlines" value={summary.overdue} icon={AlertTriangle} tone={summary.overdue?'overdue':undefined}/>
     </div>}
-    <Card className={'planner-v05-shell'+(calendarOnly?' calendar-workspace-card':'')}>
+    <Card className={'planner-v05-shell'+(calendarOnly?' calendar-workspace-card':' planner-tasks-workspace')}>
       <div className="planner-v05-toolbar">
         {!calendarOnly&&<div className="segmented">{(['today','upcoming','completed'] as const).map(m=><button key={m} className={mode===m?'selected':''} aria-pressed={mode===m} onClick={()=>setMode(m)}>{m==='today'?'Today':m==='upcoming'?'Upcoming':'Completed'} <span className="task-tab-count" aria-hidden="true">{tabCounts[m]}</span></button>)}</div>}
-        {!calendarOnly&&<label className="resources-search task-list-search"><Search size={15} aria-hidden="true"/><input type="search" aria-label="Search tasks" placeholder="Search tasks" value={query} onChange={event=>setQuery(event.target.value)}/></label>}
+        {!calendarOnly&&<label className="resources-search task-list-search"><Search size={15} aria-hidden="true"/><input ref={taskSearchRef} type="search" aria-label="Search tasks" placeholder="Search tasks" value={query} onChange={event=>setQuery(event.target.value)}/></label>}
         <label className="planner-v05-filter"><span>Show</span><select value={selectedCourse} onChange={e=>setSelectedCourse(e.target.value)}><option value="all">All tasks</option><option value="personal">Personal only</option>{availableCourses.map(c=><option key={c.id} value={c.id}>{c.code} · {c.title}</option>)}</select></label>
-        {isCalendar&&<div className="planner-v052-calendar-summary" aria-label="Calendar work summary"><span data-tone="planned"><CalendarDays size={15}/>{summary.plannedToday} planned today</span><span data-tone="missed"><Clock size={15}/>{summary.missed} missed plans</span><span data-tone="deadline"><CalendarPlus size={15}/>{summary.dueThisWeek} deadlines next 7 days</span>{summary.overdue>0&&<span data-tone="overdue"><AlertTriangle size={15}/>{summary.overdue} overdue</span>}</div>}
+        {isCalendar&&<div className="planner-v052-calendar-summary calendar-legend" aria-label="Calendar summary and legend">
+          <span data-tone="planned"><i aria-hidden="true"/>{summary.plannedToday} planned today</span>
+          <span data-tone="missed"><i aria-hidden="true"/>{summary.missed} missed plans</span>
+          <span data-tone="deadline"><i aria-hidden="true"/>{summary.dueThisWeek} deadlines next 7 days</span>
+          <span data-tone="overdue" className={summary.overdue?undefined:'calendar-no-overdue'}><i aria-hidden="true"/>{summary.overdue} overdue deadlines</span>
+          {exams.length>0&&<span className="calendar-exam-key"><i aria-hidden="true"/>Exam</span>}
+        </div>}
       </div>
       {isCalendar?<div className="planner-v052-calendar-workspace">
         <div className="planner-v05-calendar-layout"><div>
-        <div className="planner-v05-calendar-heading"><h3>{monthLabel}</h3>
+        <div className="planner-v05-calendar-heading"><div><h3>{monthLabel}</h3><p className="calendar-month-caption">{monthHasEvents?'Your academic schedule at a glance':'No scheduled activities this month'}</p></div>
           <div className="planner-v05-cal-nav"><button className="btn secondary small" onClick={()=>changeMonth(-1)} aria-label="Previous month"><ArrowLeft size={16}/></button><button className="btn secondary small" onClick={gotoToday}>Today</button><button className="btn secondary small" onClick={()=>changeMonth(1)} aria-label="Next month"><ArrowRight size={16}/></button></div></div>
         <div className="planner-v05-weekdays">{days.map(day=><span key={day}>{day}</span>)}</div>
         <div className="planner-v05-grid">{monthCells.map(day=>{
@@ -284,42 +330,62 @@ export function TasksPlanner({items,resources,courses,user,busy,pendingItems,com
           const examCount=exams.filter(c=>c.exam_date===day.key).length;
           const blocked=draggedTask&&!canPlanOnDate(draggedTask,day.key);
           return <button key={day.key} className={`planner-v05-day ${day.outside?'outside':''} ${day.key===today?'today':''} ${day.key===selectedDay?'selected':''} ${draggedTask&&hoverDay===day.key?(blocked?'drop-blocked':'drop-target'):''}`}
-            title={blocked?`Cannot plan after ${formatDate(draggedTask!.due_date!)}`:`Select ${day.label}; drop tasks here to plan them`} aria-current={day.key===today?'date':undefined} aria-pressed={day.key===selectedDay} aria-label={`${day.label} — ${counts?.planned||0} planned, ${counts?.missed||0} missed plans, ${(counts?.due||0)+(counts?.overdue||0)} due, ${examCount} exams${blocked?' — after task deadline':''}`}
+            title={blocked?`Cannot plan after ${formatDate(draggedTask!.due_date!)}`:`Select ${day.label}; drop tasks here to plan them`} aria-current={day.key===today?'date':undefined} aria-pressed={day.key===selectedDay} aria-label={`${day.label} — ${counts?.planned||0} planned, ${counts?.missed||0} missed plans, ${counts?.due||0} due, ${counts?.overdue||0} overdue deadlines, ${examCount} exams${blocked?' — after task deadline':''}`}
             onClick={()=>selectCalendarDay(day.key)}
             onDragOver={e=>{if(draggedTask){e.preventDefault();e.dataTransfer.dropEffect=blocked?'none':'move';setHoverDay(previous=>previous===day.key?previous:day.key);}}}
             onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setHoverDay(previous=>previous===day.key?'':previous);}}
             onDrop={e=>drop(e,day.key)}>
             <span className="planner-v05-day-number">{day.day}</span>
-            <div className="planner-v05-day-markers">{!!examCount&&<span className="exam-marker">{examCount} exam</span>}{!!counts?.planned&&<span className="semantic-status" data-tone="planned">{counts.planned} plan</span>}{!!counts?.missed&&<span className="semantic-status" data-tone="missed">{counts.missed} missed</span>}{!!counts?.due&&<span className="semantic-status" data-tone="deadline">{counts.due} due</span>}{!!counts?.overdue&&<span className="semantic-status" data-tone="overdue">{counts.overdue} due</span>}</div>
+            <div className="planner-v05-day-markers" aria-hidden="true">{!!examCount&&<span className="exam-marker">{examCount}<span> exam</span></span>}{!!counts?.planned&&<span className="semantic-status" data-tone="planned">{counts.planned}<span> plan</span></span>}{!!counts?.missed&&<span className="semantic-status" data-tone="missed">{counts.missed}<span> missed</span></span>}{!!counts?.due&&<span className="semantic-status" data-tone="deadline">{counts.due}<span> due</span></span>}{!!counts?.overdue&&<span className="semantic-status" data-tone="overdue">{counts.overdue}<span> overdue</span></span>}</div>
           </button>;
         })}</div>
         <div className="calendar-grid-footer">
-          <p className="planner-v05-hint">Drag tasks to schedule. Use Edit on mobile.</p>
-          <div className="calendar-legend" aria-label="Calendar legend">{([['planned','Planned'],['missed','Missed plan'],['deadline','Deadline'],['overdue','Overdue']] as const).map(([tone,label])=><span key={tone} data-tone={tone}><i aria-hidden="true"/>{label}</span>)}</div>
+          <p className="planner-v05-hint">Drag tasks to schedule, or use Schedule and Edit.</p>
         </div>
         {draggedTask&&hoverDay&&!canPlanOnDate(draggedTask,hoverDay)&&<p role="status" className="planner-v05-drop-notice"><AlertTriangle size={15} aria-hidden="true"/> Cannot plan after {formatDate(draggedTask.due_date!)}. Choose an earlier day.</p>}
         {dragNotice&&<p role="alert" className="planner-v05-drop-notice"><AlertTriangle size={15} aria-hidden="true"/> {dragNotice}</p>}
-      </div><div className="planner-v05-agenda"><div className="planner-v05-agenda-title auleno-feature"><div><span>SELECTED DAY</span><h3>{selectedDayLabel}</h3><small>{scheduled.length+due.length} activities · {dayExams.length} exams</small></div>
-        {(scheduled.length>0||due.length>0)&&<button type="button" className="btn secondary small planner-v052-day-add" onClick={()=>startCreate(selectedDay)} aria-label={`Plan task for ${selectedDayLabel}`}><Plus size={16}/> Plan task</button>}</div>
+      </div><div className="planner-v05-agenda"><div className="planner-v05-agenda-title auleno-feature"><div><span>SELECTED DAY</span><h3>{selectedDayLabel}</h3><small>{scheduled.length} planned · {selectedDayDeadlines} {selectedDayDeadlines===1?'deadline':'deadlines'}{dayExams.length>0&&` · ${dayExams.length} ${dayExams.length===1?'exam':'exams'}`}</small></div>
+        {!selectedDayIsEmpty&&<button type="button" className="btn secondary small planner-v052-day-add" onClick={()=>startCreate(selectedDay)} aria-label={`Plan task for ${selectedDayLabel}`}><Plus size={16}/> Plan task</button>}</div>
         {dayExams.length>0&&<><h4>Exams <span>{dayExams.length}</span></h4>{dayExams.map(c=><button key={c.id} className="exam-agenda-row" onClick={()=>onOpenExam?.(c.id)}><strong>{c.code} · {c.title}</strong><small>{[c.exam_time?.slice(0,5),c.exam_format,c.exam_location].filter(Boolean).join(' · ')||'Exam · time not set'}</small><ArrowRight size={16}/></button>)}</>}
-        {!scheduled.length&&!due.length&&!dayExams.length?<IllustratedEmptyState compact scene="calendar-empty" title="Your calendar is free" detail="Nothing planned or due on this day." actionLabel="Add task" onAction={()=>startCreate(selectedDay)}/>:<>
+        {selectedDayIsEmpty?<IllustratedEmptyState compact scene="calendar-empty"
+          title={selectionHasHiddenEvents?'No matching activities':'Your calendar is free'}
+          detail={selectionHasHiddenEvents?'Show all tasks to see other activities on this date.':'Nothing planned or due on this day.'}
+          actionLabel={selectionHasHiddenEvents?'Clear filter':'Add task'}
+          onAction={()=>selectionHasHiddenEvents?setSelectedCourse('all'):startCreate(selectedDay)}/>:<>
           {scheduled.length>0&&<><h4>Planned work <span>{scheduled.length}</span></h4>{scheduled.map(i=>showRow(i,true,false,'planned'))}</>}
           {due.length>0&&<><h4>Other deadlines <span>{due.length}</span></h4>{due.map(i=>showRow(i,false,false,'due'))}</>}
         </>}
       </div></div>
       <section className="planner-v052-unscheduled" aria-label="Unscheduled tasks">
-        <button type="button" className="planner-v05-inbox-toggle" aria-expanded={showInbox} aria-controls="planner-v052-unscheduled-list" onClick={()=>setShowInbox(!showInbox)}><Inbox size={17}/>{showInbox?'Hide':'Show'} unscheduled tasks ({inbox.length}) <ChevronDown size={15} aria-hidden="true"/></button>
-        {showInbox&&<div id="planner-v052-unscheduled-list" className="planner-v05-inbox">{inbox.length?inbox.map(i=>showRow(i,true,true,undefined,true)):<IllustratedEmptyState compact scene="calendar-unscheduled" title="Your inbox is clear" detail="Unscheduled activities appear here." actionLabel="Add task" onAction={()=>startCreate()}/>}</div>}
-      </section></div>:<div className="planner-v05-list">{searchEmpty
-      ?<IllustratedEmptyState compact scene="empty-search" title="No matching tasks" detail="Search for a different title or clear the search." actionLabel="Clear search" onAction={()=>setQuery('')}/>
+        <button type="button" className="planner-v05-inbox-toggle" aria-expanded={showInbox} aria-controls="planner-v052-unscheduled-list"
+          aria-label={`${showInbox?'Hide':'Show'} unscheduled tasks (${inbox.length})`} onClick={()=>setShowInbox(!showInbox)}>
+          <span className="workspace-section-icon"><Inbox size={17} aria-hidden="true"/></span>
+          <span className="calendar-inbox-copy"><strong>Unscheduled activities <span className="calendar-inbox-count">{inbox.length}</span></strong><small>Give work without a planned date a place on your calendar.</small></span>
+          <span className="calendar-inbox-label">{showInbox?'Hide activities':'Show activities'}</span><ChevronDown size={16} aria-hidden="true"/>
+        </button>
+        {showInbox&&<div id="planner-v052-unscheduled-list" className={`planner-v05-inbox${inbox.length?' calendar-inbox-grid':''}`}>{inbox.length?inbox.map(i=>showRow(i,true,true,undefined,true)):<IllustratedEmptyState compact scene="calendar-unscheduled" title="No unscheduled activities" detail="There are no activities waiting for a planned date."/>}</div>}
+      </section></div>:<div className="planner-v05-list" data-task-mode={mode}>
+        <div className="planner-v05-list-heading task-priority-summary auleno-feature">
+          <div><span className="eyebrow">{taskContext.kicker}</span><h3>{taskContext.title}</h3><p>{taskContext.detail}</p></div>
+          <div className="task-priority-total" role="status" aria-atomic="true">
+            <strong>{taskContext.count}</strong><span>{taskFiltersActive&&'of '+totalTaskCount+' '}{taskCountLabel}</span>
+          </div>
+        </div>
+        {searchEmpty
+      ?<IllustratedEmptyState centered scene="empty-search" title="No matching tasks" detail="Try a different title or clear your filters." actionLabel="Clear filters" onAction={clearTaskFilters}/>
+      :!hasTaskResults?<IllustratedEmptyState centered scene={caughtUp?'tasks-complete':'tasks-empty'}
+        title={caughtUp?'You’re all caught up.':mode==='completed'?'Your progress starts here.':mode==='upcoming'?'A clear path ahead.':'A little room to breathe.'}
+        detail={caughtUp?'Your priorities for today are complete.':mode==='completed'?'Completed tasks will appear here as you work through your plans.':mode==='upcoming'?'No upcoming tasks are scheduled.':'There are no tasks planned for today.'}
+        actionLabel={caughtUp?'View upcoming':mode==='completed'?'View today':'New task'}
+        onAction={()=>caughtUp?setMode('upcoming'):mode==='completed'?setMode('today'):startCreate()}/>
       :mode==='upcoming'?<>
         <div className="planner-v05-list-heading"><h3>Upcoming</h3><span>{upcomingPlanned.length} scheduled</span></div>
         {upcomingPlanned.length?upcomingPlanned.map(i=>showRow(i,false,true)):<p className="planner-v05-hint">No upcoming planned work.</p>}
         <div className="planner-v05-list-heading planner-v052-subsection"><h3>Unscheduled</h3><span>{upcomingUnscheduled.length} tasks</span></div>
         {upcomingUnscheduled.length?upcomingUnscheduled.map(i=>showRow(i,false,true,undefined,true)):<p className="planner-v05-hint">No unscheduled tasks.</p>}
       </>:<>
-        <div className="planner-v05-list-heading task-priority-summary auleno-feature"><div><span className="eyebrow">{mode==='today'?fullDateFormatter.format(asDate(today)):'YOUR PROGRESS'}</span><h3>{mode==='today'?"Today's priorities":'Completed tasks'}</h3><p>{mode==='today'?'Today’s work and plans to catch up on.':'Review the work you’ve finished.'}</p></div><div className="task-priority-total"><strong>{listed.length}</strong><span>{listed.length===1?'task':'tasks'}</span></div></div>
-        {listed.length?<>{currentPriorities.map(i=>showRow(i,false,mode!=='completed'))}{pastPlans.length>0&&<section aria-label="Missed plans"><h4 className="task-missed-heading" data-tone="missed"><Clock size={16}/> Missed plans <span>{pastPlans.length}</span></h4>{pastPlans.map(i=>showRow(i,false,true))}</section>}</>:<IllustratedEmptyState scene={mode==='completed'?'tasks-complete':'tasks-empty'} title={mode==='completed'?'No completed tasks yet':'Your day is clear'} detail={mode==='completed'?'Finished tasks will appear here as you make progress.':'Create a study task or add a personal reminder.'} actionLabel={mode==='completed'?"View today's tasks":"Add task"} onAction={()=>mode==='completed'?setMode('today'):startCreate()}/>}
+        {currentPriorities.map(i=>showRow(i,false,mode!=='completed'))}
+        {pastPlans.length>0&&<section aria-label="Missed plans"><h4 className="task-missed-heading" data-tone="missed"><Clock size={16}/> Missed plans <span>{pastPlans.length}</span></h4>{pastPlans.map(i=>showRow(i,false,true))}</section>}
       </>}</div>}
     </Card>
     {formVisible&&<dialog ref={taskDialogRef} className="planner-v05-dialog dialog" aria-label={editing?'Edit task':'Create task'}

@@ -1,7 +1,6 @@
 'use client';
 
 import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
-import { AulenoIllustration } from '@/components/auleno-art';
 import { type FocusSession, duration } from '@/lib/types';
 import {
   type FocusClockAnchor, recoverFocusClock, focusClockDisplaySeconds, focusClockProgress, formatFocusDialTime,
@@ -70,12 +69,12 @@ export function FocusFace({ time, label, detail, progress = 0, running = false, 
     role={description ? 'timer' : undefined} aria-label={description}>
     <span className="au-focus-pulse" aria-hidden="true"/>
     <svg className="au-focus-ring" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-      <circle className="au-ring-track" cx="50" cy="50" r="46"/>
-      {progress > 0 && <circle className="au-ring-progress" cx="50" cy="50" r="46" pathLength="100"
+      <circle className="au-ring-track" cx="50" cy="50" r="44.375"/>
+      {progress > 0 && <circle className="au-ring-progress" cx="50" cy="50" r="44.375" pathLength="100"
         style={{'--au-ring-offset': 100 * (1 - progress)} as CSSProperties}/>}
     </svg>
     <div className="au-focus-inner">
-      <span className="au-focus-label">{label}</span>
+      <span className="au-focus-label au-focus-eyebrow">{label}</span>
       <strong className="au-focus-time">{time}</strong>
       <span className="au-focus-label">{detail}</span>
     </div>
@@ -104,12 +103,10 @@ export const FocusDial = memo(function FocusDial({session, anchor, motion}: {
 
   return <>
     <FocusFace time={time}
-      label={clock.status === 'paused' ? 'Paused' : targetReached ? 'Target reached' : 'Focus session'}
-      detail={stopwatch ? 'Elapsed time' : targetReached ? 'Finish when you’re ready' : 'Time remaining'}
-      progress={progress} running={clock.status==='running'&&!targetReached} motion={motion}
+      label={stopwatch ? 'Stopwatch' : 'Focus target'}
+      detail={targetReached ? 'Target reached · Finish when you’re ready' : clock.status === 'paused' ? 'Paused' : stopwatch ? 'Elapsed time' : 'Time remaining'}
+      progress={progress} running={clock.status==='running'&&!targetReached} motion={motion&&!stopwatch}
       description={`Focus timer ${clock.status}, ${time} ${stopwatch?'elapsed':'remaining'}`}/>
-    {showCompletion && <div className="focus-target-note" role="status">
-      <AulenoIllustration scene="session-complete"/><span>Focus target reached</span>
-    </div>}
+    {showCompletion && <div className="workspace-sr-only" role="status">Focus target reached</div>}
   </>;
 });

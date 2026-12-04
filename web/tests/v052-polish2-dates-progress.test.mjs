@@ -44,7 +44,7 @@ test('calendar has separate unscheduled tray, concise selected day and date-pref
   assert.match(tasks,/due\.map\(i=>showRow\(i,false,false,'due'\)\)/);
   assert.match(tasks,/onClick=\{\(\)=>startCreate\(selectedDay\)\}/);
   assert.match(tasks,/body:\{planned_date:date\}/);
-  assert.match(tasks,/mode==='completed'\?"View today's tasks"/);
+  assert.match(tasks,/mode==='completed'\?'View today'/);
   assert.match(tasks,/upcomingUnscheduled\.map/);
   assert.doesNotMatch(tasks,/Upcoming & unscheduled/);
 });

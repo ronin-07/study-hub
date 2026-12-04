@@ -32,7 +32,7 @@ const workspaceArt = {
 } as const;
 
 type ArtworkTheme = 'light' | 'dark';
-type ArtworkName = 'home' | 'study' | 'tasks' | 'calendar' | 'resources' | 'focus' | 'splash' | 'courtyard' | 'auth';
+type ArtworkName = 'home' | 'study' | 'tasks' | 'calendar' | 'resources' | 'focus' | 'courtyard' | 'auth';
 
 export function EnvironmentArtwork({ scene, theme, className = '', compact, priority = false }: {
   scene: ArtworkName; theme: ArtworkTheme; className?: string; compact?: boolean; priority?: boolean;
@@ -52,14 +52,13 @@ export function WorkspaceEnvironment({ tab, theme }: { tab: string; theme: Artwo
 }
 
 
-export function AulenoStartup({ theme, status }: { theme: 'light' | 'dark'; status: string }) {
-  return <main className={`app-shell theme-${theme} au-scene au-splash auleno-startup`}>
-    <EnvironmentArtwork scene="splash" theme={theme} compact priority className="auleno-interior"/>
+export function AulenoStartup({ status }: { status: string }) {
+  return <main className="au-scene au-splash auleno-startup">
     <div className="au-splash-content">
-      <AulenoMark size={88} plain/>
+      <AulenoMark size={104} plain/>
       <h1 className="au-wordmark">{aulenoBrand.name}</h1>
       <p className="au-splash-tag">{aulenoBrand.tagline}</p>
-      <div className="au-loader" data-indeterminate="true" aria-hidden="true"><span className="au-loader-fill"/></div>
+      <div className="au-loader" data-indeterminate="true" role="progressbar" aria-label="Workspace loading"><span className="au-loader-fill"/></div>
       <p className="au-status" role="status">{status}</p>
     </div>
   </main>;

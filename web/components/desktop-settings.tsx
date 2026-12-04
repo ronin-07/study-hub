@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { FolderInput, LoaderCircle } from 'lucide-react';
+import { ArrowRight, BookOpen, FolderInput, LoaderCircle } from 'lucide-react';
 import { Card, SectionTitle } from '@/components/common';
 import { AuthFrame } from '@/components/auleno-entry';
 import { aulenoBrand } from '@/lib/brand';
@@ -21,20 +21,29 @@ export function DesktopWelcome({ theme, onToggleTheme, onSetup, onSample }: {
     finally { setPending(null); }
   };
 
-  return <AuthFrame theme={theme} onToggleTheme={onToggleTheme}>
+  return <AuthFrame theme={theme} screen="welcome" onToggleTheme={onToggleTheme}>
     <span className="eyebrow">Welcome to Auleno</span>
-    <h1>Make room for knowledge.</h1>
-    <p>Choose how to begin. Your desktop workspace is available offline.</p>
-    {error&&<p role="alert" className="alert">{error}</p>}
+    <h1>Make room<br className="entry-heading-break"/> for knowledge.</h1>
+    <p className="auth-lead">Choose how to begin. Your desktop workspace is available offline.</p>
     <div className="auth-choices">
-      <button type="button" className="btn primary" disabled={!!pending} onClick={()=>void begin('personal',onSetup)}>
-        {pending==='personal'&&<LoaderCircle size={16} className="spin" aria-hidden="true"/>}
+      <button type="button" className="btn primary auth-choice-card auleno-feature" disabled={!!pending} onClick={()=>void begin('personal',onSetup)}>
+        <span className="entry-feature-icon">
+          {pending==='personal'?<LoaderCircle size={19} className="spin" aria-hidden="true"/>:<FolderInput size={19} aria-hidden="true"/>}
+        </span>
         <span><strong>Create your workspace</strong><small>Start blank with your own courses and materials.</small></span>
+        <ArrowRight size={16} aria-hidden="true"/>
       </button>
-      {onSample&&<button type="button" className="btn secondary" disabled={!!pending} onClick={()=>void begin('sample',onSample)}>
-        {pending==='sample'&&<LoaderCircle size={16} className="spin" aria-hidden="true"/>}
+      {onSample&&<button type="button" className="btn secondary auth-choice-card" disabled={!!pending} onClick={()=>void begin('sample',onSample)}>
+        <span className="entry-feature-icon">
+          {pending==='sample'?<LoaderCircle size={19} className="spin" aria-hidden="true"/>:<BookOpen size={19} aria-hidden="true"/>}
+        </span>
         <span><strong>Explore a sample workspace</strong><small>Try existing features with sample courses and PDFs.</small></span>
+        <ArrowRight size={16} aria-hidden="true"/>
       </button>}
+    </div>
+    <div className="auth-feedback" tabIndex={error?0:undefined} role={error?'region':undefined} aria-label={error?'Workspace setup feedback':undefined}>
+      {pending&&<p role="status">{pending==='personal'?'Creating your workspace…':'Opening the sample workspace…'}</p>}
+      {error&&<p role="alert" className="alert">{error}</p>}
     </div>
   </AuthFrame>;
 }

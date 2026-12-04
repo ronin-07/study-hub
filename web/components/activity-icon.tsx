@@ -1,4 +1,4 @@
-import { BookOpen, ClipboardCheck, Dumbbell, FileQuestion, ListTodo, NotebookPen, Presentation, Repeat2 } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Dumbbell, FileQuestion, GraduationCap, ListTodo, NotebookPen, Presentation, Repeat2 } from 'lucide-react';
 import type { Item } from '@/lib/types';
 
 const icons = {
@@ -12,7 +12,7 @@ const icons = {
   personal: ListTodo,
 };
 
-export function ActivityIcon({ kind }: { kind: Item['kind'] }) {
-  const Icon = icons[kind];
-  return <span className="activity-type-icon" data-kind={kind} aria-hidden="true"><Icon size={16}/></span>;
+export function ActivityIcon({ kind, examQuestions = false }: { kind: Item['kind']; examQuestions?: boolean }) {
+  const Icon = examQuestions ? GraduationCap : icons[kind];
+  return <span className="activity-type-icon" data-kind={examQuestions ? 'exam-questions' : kind} aria-hidden="true"><Icon size={16}/></span>;
 }

@@ -12,6 +12,7 @@ const profile=read('../components/profile-name.tsx');
 const require=createRequire(import.meta.url);
 // Node strips TypeScript from the pure request coordinator, matching other project tests.
 const {createPdfRequestGate}=require('../lib/pdf-preview.ts');
+const {pdfBlob}=require('../lib/api.ts');
 
 test('PDF request gate aborts the older request, and only the latest selection may win',()=>{
   const gate=createPdfRequestGate();
@@ -31,11 +32,39 @@ test('PDF request gate aborts the older request, and only the latest selection m
 test('open starts loading immediately and stale requests cannot cache bytes or create a blob URL',()=>{
   assert.match(page,/pdfPendingRequestRef\.current===requestKey\)return/);
   assert.match(page,/setPdfOpening\(\{requestId,fileId,title,resourceId,page,context,status:'loading'\}\)/);
-  assert.match(page,/pdfBlob\(`\/api\/drive\/files\/\$\{encodeURIComponent\(fileId\)\}\/pdf`,user,controller\.signal,cached\)/);
+  assert.match(page,/pdfBlob\(`\/api\/drive\/files\/\$\{encodeURIComponent\(fileId\)\}\/pdf`,user,controller\.signal,cached,progress=>/);
+  assert.match(page,/current\?\.requestId===requestId&&current\.status==='loading'\?\{\.\.\.current,progress\}:current/);
   assert.match(page,/if\(controller\.signal\.aborted\|\|!pdfRequestGateRef\.current\.isCurrent\(requestId\)\)return;[\s\S]*?pdfCache\.store[\s\S]*?URL\.createObjectURL\(body\.blob\)/);
   assert.match(page,/PDF_FETCH_TIMEOUT_MS/);
   assert.match(api,/signal\?: AbortSignal/);
   assert.match(api,/cache: 'no-store', signal/);
+});
+
+test('PDF download reports measured bytes and preserves verified cache metadata', async t=>{
+  const etag='"sha256-'+'a'.repeat(64)+'"';
+  const bytes=new TextEncoder().encode('%PDF-test');
+  const progress=[];
+  t.mock.method(globalThis,'fetch',async()=>new Response(new ReadableStream({
+    start(controller) {
+      controller.enqueue(bytes.slice(0,3));
+      controller.enqueue(bytes.slice(3));
+      controller.close();
+    },
+  }),{headers:{'content-type':'application/pdf','content-length':String(bytes.length),etag}}));
+  const result=await pdfBlob('/api/pdf',null,undefined,undefined,fraction=>progress.push(fraction));
+  assert.deepEqual(progress,[3/bytes.length,1]);
+  assert.equal(await result.blob.text(),'%PDF-test');
+  assert.equal(result.etag,etag);
+});
+
+test('PDF download stays indeterminate without a trustworthy response length', async t=>{
+  const progress=[];
+  t.mock.method(globalThis,'fetch',async()=>new Response('%PDF-test',{
+    headers:{'content-type':'application/pdf','content-length':'5','content-encoding':'gzip'},
+  }));
+  const result=await pdfBlob('/api/pdf',null,undefined,undefined,fraction=>progress.push(fraction));
+  assert.deepEqual(progress,[]);
+  assert.equal(await result.blob.text(),'%PDF-test');
 });
 
 test('PDF load failure has retry, cancel, file identity and no fake percentage',()=>{

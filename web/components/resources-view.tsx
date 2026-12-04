@@ -1,10 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { BookOpen, Check, ChevronDown, Circle, ExternalLink, FileText, LayoutGrid, List, Search, Trash2 } from 'lucide-react';
-import { Badge, Card, EmptyState, FormRow, SectionTitle } from '@/components/common';
-import { AulenoIllustration } from '@/components/auleno-art';
+import { Badge, Card, FormRow, SectionTitle } from '@/components/common';
 import { IllustratedEmptyState } from '@/components/illustrated-empty-state';
 import { WorkspaceActionsMenu } from '@/components/task-actions-menu';
 import { isExamResource, resourcePdfId } from '@/lib/resource-links';
@@ -17,7 +16,7 @@ export function ResourcesView({ action, children, dropping }: { action?: ReactNo
   </div>;
 }
 
-export function ResourceLibrary({ courses, resources, personalId, selection, onFilter, onOpen, onRemove, onAdd, busy }: {
+export function ResourceLibrary({ courses, resources, personalId, selection, onFilter, onOpen, onRemove, onAdd, busy, adding }: {
   courses: Course[];
   resources: Resource[];
   personalId?: string;
@@ -27,9 +26,11 @@ export function ResourceLibrary({ courses, resources, personalId, selection, onF
   onRemove?: (resource: Resource) => void;
   onAdd?: () => void;
   busy?: boolean;
+  adding?: boolean;
 }) {
   const [search, setSearch] = useState('');
   const [view, setView] = useState<'list'|'grid'>('list');
+  const searchInput = useRef<HTMLInputElement>(null);
   const files = resources.filter(resource => resourcePdfId(resource) || /\.pdf(?:[?#]|$)/i.test(resource.url ?? ''))
     .sort((first, second) => first.title.localeCompare(second.title, undefined, { numeric: true }));
   const courseIds = new Set(files.map(file => file.course_id));
@@ -39,10 +40,22 @@ export function ResourceLibrary({ courses, resources, personalId, selection, onF
   const query = search.trim().toLocaleLowerCase();
   const filteredFiles = filter ? files.filter(file => file.course_id === filter) : files;
   const shownFiles = filteredFiles.filter(file => file.title.toLocaleLowerCase().includes(query));
+  const total = files.length;
+  const clearFilters = () => {
+    setSearch('');
+    onFilter('');
+    searchInput.current?.focus();
+  };
 
-  return <Card>
+  return <Card className={total === 0 ? 'resource-library-card is-empty-library' : 'resource-library-card'}>
     <div className="resource-library-list-heading">
-      <SectionTitle title="Added PDFs" icon={FileText} aside={<Badge>{shownFiles.length} {shownFiles.length===1?'file':'files'}</Badge>}/>
+      <SectionTitle title="Added PDFs" icon={FileText}
+        aside={<Badge>{shownFiles.length === total ? total : `${shownFiles.length} of ${total}`} {total === 1 ? 'file' : 'files'}</Badge>}/>
+    </div>
+    {(total > 0 || personalId) && <div className="resource-library-tools">
+      {total > 0 && <label className="resources-search resource-library-search"><Search size={16} aria-hidden="true"/>
+        <input ref={searchInput} type="search" aria-label="Search added PDFs" placeholder="Search your library" value={search} onChange={event=>setSearch(event.target.value)}/>
+      </label>}
       <div className="resource-library-filters" role="group" aria-label="Filter added PDFs">
         <button type="button" className={`btn small ${filter === '' ? 'primary' : 'secondary'}`}
           aria-pressed={filter === ''} onClick={() => onFilter('')}>All PDFs</button>
@@ -66,17 +79,14 @@ export function ResourceLibrary({ courses, resources, personalId, selection, onF
           <button type="button" className={view==='grid'?'selected':''} aria-pressed={view==='grid'} aria-label="Grid view" onClick={()=>setView('grid')}><LayoutGrid size={16}/></button>
         </div>}
       </div>
-    </div>
-    {files.length > 0 && <label className="resources-search resource-library-search"><Search size={16} aria-hidden="true"/>
-      <input type="search" aria-label="Search added PDFs" placeholder="Search your library" value={search} onChange={event=>setSearch(event.target.value)}/>
-    </label>}
-    {shownFiles.length === 0 && (query && filteredFiles.length
-      ? <IllustratedEmptyState compact scene="empty-search" title="No matching PDFs" detail="Try a different filename." actionLabel="Clear search" onAction={()=>setSearch('')}/>
-      : filter
-      ? <EmptyState icon={<AulenoIllustration scene="no-results"/>} title="No PDFs in this location" detail="Show all PDFs to see your other files."
-          action={<button type="button" className="btn secondary small" onClick={() => onFilter('')}>Show all PDFs</button>}/>
-      : onAdd ? <IllustratedEmptyState compact scene="empty-library" title="No PDFs added yet" detail="Link a file in place or import a copy into your workspace."
-          actionLabel="Add PDFs" onAction={onAdd} disabled={busy}/> : <p className="muted">PDFs you link to a course appear here.</p>)}
+    </div>}
+    {shownFiles.length === 0 && (total > 0 && (query || filter)
+      ? <IllustratedEmptyState centered scene="empty-search" title={query ? 'No matching PDFs' : 'No PDFs in this location'}
+          detail={query ? 'Try another filename or clear your filters.' : 'Show all PDFs to see your other files.'}
+          actionLabel={query ? 'Clear filters' : 'Show all PDFs'} onAction={clearFilters}/>
+      : <IllustratedEmptyState centered scene="empty-library" title="No PDFs added yet"
+          detail={personalId ? 'Link a file in place or import a copy into your workspace.' : 'PDFs you link from Google Drive appear here.'}
+          actionLabel={personalId ? 'Upload file' : 'Find PDFs to link'} onAction={adding ? undefined : onAdd} disabled={busy}/>)}
     {shownFiles.length>0&&<div className="resource-library-results" data-view={view}>{shownFiles.map(resource => {
       const course = courses.find(entry => entry.id === resource.course_id);
       const location = resource.course_id === personalId ? 'My PDFs' : [
@@ -86,17 +96,20 @@ export function ResourceLibrary({ courses, resources, personalId, selection, onF
       const source = resource.local_mode === 'link' ? 'Linked' : resource.local_mode === 'copy' ? 'Imported' :
         resource.drive_file_id?.startsWith('prototype-') ? 'Sample PDF' : resource.source === 'drive' ? 'Google Drive' : 'Link';
       const OpenIcon = resourcePdfId(resource) ? BookOpen : ExternalLink;
+      const actionLabel = resourcePdfId(resource) ? 'Preview' : 'Open link';
       return <div key={resource.id} className="resource-library-file">
-        <button type="button" className="planner-resource-preview-row" onClick={() => onOpen(resource)}>
-          <span className="planner-resource-preview-icon"><FileText size={17} aria-hidden="true"/></span>
-          <span className="planner-resource-preview-copy"><strong>{resource.title}</strong><small>{location}</small></span>
+        <span className="resource-icon"><FileText size={18} aria-hidden="true"/></span>
+        <span className="resource-library-file-copy"><strong title={resource.title}>{resource.title}</strong><small>{location}</small></span>
+        <div className="resource-library-file-actions">
           <small className="resource-library-file-source">{source}</small>
-          <span className="resource-preview-label" aria-hidden="true"><OpenIcon size={16}/> {resourcePdfId(resource)?'Preview':'Open link'}</span>
-        </button>
-        {onRemove && resource.source === 'local' && !course?.archived && <button type="button" className="icon-btn danger-hover"
-          disabled={busy} aria-label={`Remove ${resource.title}`} onClick={() => onRemove(resource)}>
-          <Trash2 size={16} aria-hidden="true"/>
-        </button>}
+          <button type="button" className="btn secondary small resource-library-preview" aria-label={`${actionLabel} ${resource.title}`} onClick={() => onOpen(resource)}>
+            <OpenIcon size={15} aria-hidden="true"/> {actionLabel}
+          </button>
+          {onRemove && resource.source === 'local' && !course?.archived && <button type="button" className="icon-btn danger-hover"
+            disabled={busy} aria-label={`Remove ${resource.title}`} onClick={() => onRemove(resource)}>
+            <Trash2 size={16} aria-hidden="true"/>
+          </button>}
+        </div>
       </div>;
     })}</div>}
   </Card>;

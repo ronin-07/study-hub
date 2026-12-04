@@ -13,6 +13,11 @@ export function focusDurationParts(seconds: number) {
   return { hours: Math.floor(value / 3600), minutes: Math.floor((value % 3600) / 60), seconds: value % 60 };
 }
 
+/** Use precise short durations below the first tenth of an hour on Home. */
+export function shortHomeFocusDuration(seconds: number): string | null {
+  return seconds > 0 && seconds < 360 ? formatFocusDuration(seconds) : null;
+}
+
 export function setFocusDurationPart(total: number, part: 'hours'|'minutes'|'seconds', raw: string, maximum: number): number {
   const value = Math.max(0, Math.floor(Number(raw) || 0));
   const current = focusDurationParts(total);

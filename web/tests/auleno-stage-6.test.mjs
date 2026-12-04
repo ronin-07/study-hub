@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const card = read('components/illustrated-empty-state.tsx');
@@ -20,9 +21,23 @@ test('workspace illustrations are local decorative artwork with separate text an
 });
 
 test('startup stays visible through authentication and the first real workspace response', () => {
-  assert.match(art, /<EnvironmentArtwork scene="splash" theme=\{theme\} compact priority/);
+  assert.match(read('app/auleno-final.css'), /splash-day\.webp/);
+  assert.match(read('app/auleno-final.css'), /splash-night\.webp/);
   assert.match(art, /role="status">\{status\}/);
   assert.match(page, /!authReady\|\|\(!currentWorkspaceReady&&\(loading\|\|!snapshotIssue\)\)/);
+});
+
+test('startup resolves the saved palette before hydration and tolerates blocked storage', () => {
+  const bootstrap = read('public/auleno-theme-init.js');
+  for (const [value, expected] of [['light','light'], ['dark','dark'], [null,'dark'], ['blocked','dark']]) {
+    const root = { dataset: {}, style: {} };
+    runInNewContext(bootstrap, {
+      document: { documentElement: root },
+      localStorage: { getItem() { if (value === 'blocked') throw Error('Unavailable'); return value; } },
+    });
+    assert.equal(root.dataset.studyHubTheme, expected);
+    assert.equal(root.style.colorScheme, expected);
+  }
 });
 
 test('startup progress honors reduced motion and cannot delay the workspace', () => {
